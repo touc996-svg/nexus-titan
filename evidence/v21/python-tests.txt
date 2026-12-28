@@ -1,6 +1,6 @@
 npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
 
-> nexus-titan@0.2.0 test:ml
+> nexus-titan@0.2.1 test:ml
 > python3 -m unittest ml.test_engine -v
 
 test_A01_multilayer_mlp (ml.test_engine.ModelAcceptance.test_A01_multilayer_mlp) ... ok
@@ -17,6 +17,6 @@ test_A11_low_rank_frozen_base_adaptation (ml.test_engine.OptimizationAcceptance.
 test_A12_distillation_student_compression (ml.test_engine.OptimizationAcceptance.test_A12_distillation_student_compression) ... ok
 
 ----------------------------------------------------------------------
-Ran 12 tests in 0.954s
+Ran 12 tests in 0.921s
 
 OK
