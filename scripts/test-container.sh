@@ -8,10 +8,11 @@ cleanup() { if test -n "$container"; then docker rm -f "$container" >/dev/null 2
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-docker build --pull -t "$tag" .
+docker build --pull --no-cache -t "$tag" .
+image_id=$(docker image inspect --format '{{.Id}}' "$tag")
 # Ephemeral isolated container; no production secrets and no published ports.
 key=$(node -e 'console.log(require("node:crypto").randomBytes(32).toString("hex"))')
-container=$(docker run -d --network none --read-only --cap-drop ALL --security-opt no-new-privileges --memory 1g --cpus 2 --tmpfs /tmp:rw,nosuid,nodev,noexec,size=128m --tmpfs /app/data:rw,nosuid,nodev,noexec,size=128m,uid=1000,gid=1000 -e TITAN_KEY="$key" -e TITAN_REQUIRE_MFA=1 "$tag")
+container=$(docker run -d --pull never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --memory 1g --cpus 2 --tmpfs /tmp:rw,nosuid,nodev,noexec,size=128m --tmpfs /app/data:rw,nosuid,nodev,noexec,size=128m,uid=1000,gid=1000 -e TITAN_KEY="$key" -e TITAN_REQUIRE_MFA=1 "$image_id")
 unset key
 n=0
 until docker exec "$container" node -e "fetch('http://127.0.0.1:8080/health').then(async r=>{const b=await r.json();if(!r.ok||b.status!=='ok')process.exit(1)}).catch(()=>process.exit(1))" >/dev/null 2>&1; do
@@ -23,6 +24,12 @@ printf '{"capabilityId":"TITAN-0252","imageBuilt":true,"health":200}\n'
 printf '{"capabilityId":"TITAN-0253","uid":1000,"rootWriteDenied":true,"dataWriteAllowed":true}\n'
 test "$(docker inspect --format '{{.HostConfig.ReadonlyRootfs}}' "$container")" = true
 test "$(docker inspect --format '{{.HostConfig.NetworkMode}}' "$container")" = none
+test "$(docker exec "$container" id -g)" = 1000
+docker exec "$container" sh /usr/local/share/titan/ubuntu-security-floors.sh
+docker exec -e OPENBLAS_NUM_THREADS=1 "$container" /opt/titan-venv/bin/python -m unittest ml.test_engine -v
+docker exec "$container" node scripts/container-runtime-inventory.mjs
+test "$(docker image inspect --format '{{.Id}}' "$tag")" = "$image_id"
+printf '{"smokeImageId":"%s","mlRegression":12,"uid":1000,"gid":1000}\n' "$image_id"
 echo 'PASS: real image build and nonroot/network-isolated/read-only runtime health check; not an image vulnerability scan or cluster deployment.'
 # The scanner is independently installed/pinned by operator or CI; fail if a requested scan cannot run.
 if test "${TITAN_CONTAINER_SCAN:-NO}" = YES; then

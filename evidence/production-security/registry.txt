@@ -1,0 +1,36 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> nexus-titan@0.3.0-alpha.7 registry
+> node scripts/check-registry.mjs
+
+{
+  "total": 1000,
+  "distribution": {
+    "V1": 300,
+    "V2": 200,
+    "V3": 500
+  },
+  "v1Groups": [
+    60,
+    40,
+    35,
+    35,
+    40,
+    35,
+    30,
+    25
+  ],
+  "deliveryScope": {
+    "total": 1000,
+    "priority": 350,
+    "backlog": 650,
+    "priorityEvidenceLinked": 350,
+    "priorityWithoutEvidence": 0,
+    "priorityReleaseAccepted": 0,
+    "scope": "Evidence links are not independent release acceptance; backlog is not disabled."
+  },
+  "byStatus": {
+    "local_evidence": 350,
+    "specified": 650
+  }
+}

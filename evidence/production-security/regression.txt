@@ -1,0 +1,15 @@
+Exact baseline 6707dcd. Full executor regression rerun after production container changes; no new Docker execution.
+ℹ tests 330
+ℹ suites 0
+ℹ pass 330
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 53976.866506
+test_A12_distillation_student_compression (ml.test_engine.OptimizationAcceptance.test_A12_distillation_student_compression) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 1.081s
+
+OK

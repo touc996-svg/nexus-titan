@@ -1,5 +1,5 @@
 """Map only actual successful local container receipts after mandatory scan. No independent acceptance."""
-import json
+import json, hashlib
 from pathlib import Path
 root=Path('evidence/priority-closeout')
 logs=root/'final-validation'
@@ -8,6 +8,16 @@ report=json.loads(scan.read_text())
 assert report['passed'] is True and not any(report['severityCounts'].get(x,0) for x in ('HIGH','CRITICAL'))
 assert report['imageId']==(root/'security/image/image-id.txt').read_text().strip()
 assert (root/'security/image/trivy-after.json').is_file() and (root/'security/image/image.cdx.json').is_file()
+# A raw scan pass alone must never promote a new container. The stricter
+# gate also validates runtime coverage, historical severity and vendor holds.
+strict=json.loads((root/'security/image/production-gate.json').read_text())
+assert strict['passed'] is True and strict['originalTrivyGatePassed'] is True
+assert strict['imageId']==report['imageId']
+assert strict['sourceSha256']['report']==hashlib.sha256((root/'security/image/trivy-after.json').read_bytes()).hexdigest()
+assert strict['sourceSha256']['inventory']==hashlib.sha256((root/'security/image/runtime-inventory.json').read_bytes()).hexdigest()
+assert strict['sourceSha256']['sbom']==hashlib.sha256((root/'security/image/image.cdx.json').read_bytes()).hexdigest()
+assert strict['sourceSha256']['baseline']==hashlib.sha256((root/'security/trivy-after-inventory.json').read_bytes()).hexdigest()
+
 specs={
  '0252':('container.txt',{'imageBuilt':True,'health':200},'Dockerfile; scripts/test-container.sh'),
  '0253':('container.txt',{'uid':1000,'rootWriteDenied':True,'dataWriteAllowed':True},'Dockerfile; scripts/test-container.sh'),

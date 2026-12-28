@@ -1,0 +1,69 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {spawnSync} from 'node:child_process'
+import {readFileSync} from 'node:fs'
+
+test('production security gate retains actual baseline and rejects lower-severity historic findings, vendor holds, omitted packages and image mismatches',()=>{
+ const code=`
+import copy,json,runpy
+m=runpy.run_path('scripts/production-container-gate.py')
+old=json.load(open('evidence/priority-closeout/security/trivy-after-inventory.json'))
+assert len(old['blockingFindings']) == 78
+image='sha256:'+'d'*64
+system=[dict(name=x,version='1') for x in ['libc6','dpkg','util-linux','libsqlite3-0','libexpat1','python3.12-minimal','libpython3.12-stdlib','libstdc++6','mount','libmount1','libtinfo6','base-files']]
+node=[dict(name='pg',version='8.16.3'),dict(name='@simplewebauthn/server',version='13.3.3')]
+python=[dict(name='numpy',version='2.3.5'),dict(name='Pillow',version='13.0.0')]
+inv=dict(imageId=image,os=dict(id='ubuntu',version='24.04'),uid=1000,gid=1000,architecture='arm64',system=system,node=node,python=dict(packages=python))
+def result(kind,items): return dict(Type=kind,Class='os-pkgs' if kind=='ubuntu' else 'lang-pkgs',Packages=[dict(Name=p['name'].lower(),Version=p['version']) for p in items],Vulnerabilities=[])
+report=dict(ArtifactType='container_image',CreatedAt='2026-12-28',Metadata=dict(ImageID=image,OS=dict(Family='ubuntu',Name='24.04')),Results=[result('ubuntu',system),result('node-pkg',node),result('python-pkg',python)])
+run=lambda r,i=inv:m['evaluate'](r,i,old,image)
+clean=run(report)
+assert clean['originalTrivyGatePassed'] and not clean['passed'] and len(clean['vendorHolds'])==4
+assert not clean['coverageErrors']
+assert len(clean['historicalComparison'])==26
+assert all(r['status']=='not_reported_not_independently_proven_fixed' for r in clean['historicalComparison'])
+r=copy.deepcopy(report);r['Results'][0]['Packages'].pop()
+assert 'ubuntu' in run(r)['coverageErrors']
+r=copy.deepcopy(report);r['Results'][1]['Packages']=[]
+assert 'node-pkg' in run(r)['coverageErrors']
+r=copy.deepcopy(report);r['Results'][2]['Packages'][0]['Version']='0'
+assert 'python-pkg' in run(r)['coverageErrors']
+r=copy.deepcopy(report);r['Results'][0]['Vulnerabilities']=[dict(VulnerabilityID=old['blockingFindings'][0]['VulnerabilityID'],PkgName='util-linux',Severity='LOW',InstalledVersion='1')]
+assert run(r)['originalTrivyGatePassed'] and len(run(r)['additionalSeverityOrHistoricalBlocks'])==1
+r=copy.deepcopy(report);r['Results'][0]['Vulnerabilities']=[dict(VulnerabilityID='TEST-OTHER',PkgName='dpkg',Severity='MEDIUM',VendorSeverity={'nvd':3})]
+assert len(run(r)['additionalSeverityOrHistoricalBlocks'])==1
+r['Results'][0]['Vulnerabilities'][0]['Severity']='HIGH'
+assert not run(r)['originalTrivyGatePassed']
+def deny(r,i):
+    try: run(r,i)
+    except ValueError:return
+    raise AssertionError('invalid input was accepted')
+deny(report,dict(inv,imageId='sha256:'+'a'*64))
+deny(report,dict(inv,uid=0))
+r=copy.deepcopy(report);r['Results'][0]['ModifiedFindings']=[{'id':'suppressed'}]
+deny(r,inv)
+print('PASS: 78 real prior findings, 26 CVEs, synthetic candidate coverage and blocking controls; no image scan claimed')
+`
+ const r=spawnSync(process.env.TITAN_PYTHON||'python3',['-c',code],{encoding:'utf8'})
+ assert.equal(r.status,0,r.stderr);console.log(r.stdout.trim())
+})
+
+test('production image keeps package metadata, old security floors plus vendor backports, nonroot and strict CI gate wiring',()=>{
+ const docker=readFileSync('Dockerfile','utf8'),scan=readFileSync('scripts/scan-container.sh','utf8'),ci=readFileSync('.github/workflows/titan-ci.yml','utf8'),floors=readFileSync('scripts/ubuntu-security-floors.sh','utf8')
+ assert.match(docker,/ARG OS_IMAGE=ubuntu:24\.04/)
+ assert.match(docker,/FROM os-runtime AS python-deps/)
+ assert.match(docker,/FROM os-runtime AS runtime/)
+ assert.match(docker,/USER 1000:1000/)
+ assert.match(docker,/find \/ -xdev -type f -perm \/6000/)
+ assert.doesNotMatch(docker,/rm[^\n]*\/var\/lib\/dpkg/)
+ for(const term of ['2.39.3-9ubuntu6.7','2.6.1-2ubuntu0.8','3.45.1-1ubuntu2.12','2.39-0ubuntu8.14','3.12.3-1ubuntu0.18'])assert.ok(floors.includes(term))
+ assert.match(scan,/--ignore-unfixed=false/)
+ assert.match(scan,/--list-all-pkgs/)
+ assert.match(scan,/--severity UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL/)
+ assert.match(scan,/vulnerability-gate\.py/)
+ assert.match(scan,/production-container-gate\.py/)
+ assert.match(scan,/test "\$raw_status" -eq 0 && test "\$strict_status" -eq 0/)
+ assert.match(ci,/sh scripts\/scan-container\.sh/)
+ assert.match(ci,/if: always\(\)/)
+ console.log('PASS: static security wiring assertions only; actual Docker/Trivy required')
+})
