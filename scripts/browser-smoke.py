@@ -14,7 +14,7 @@ with tempfile.TemporaryDirectory() as tmp:
     with sync_playwright() as p:
       browser=p.chromium.launch(headless=True)
       page=browser.new_page(viewport={'width':1440,'height':900})
-      page.goto(url);page.locator('[name=tenant]').fill('browser-fixture');page.locator('[name=username]').fill('manager');page.locator('[name=password]').fill(env['TITAN_PASSWORD']);page.get_by_role('button',name='Sign in',exact=True).click()
+      page.goto(url);page.locator('#login-form [name=tenant]').fill('browser-fixture');page.locator('#login-form [name=username]').fill('manager');page.locator('#login-form [name=password]').fill(env['TITAN_PASSWORD']);page.get_by_role('button',name='Sign in',exact=True).click()
       page.get_by_role('heading',name='Global Command Center').wait_for()
       page.keyboard.press('Control+k');page.locator('#palette-search').fill('Neural Architect');page.locator('#palette-results').get_by_role('button',name='Open').first.click()
       page.locator('#architecture').select_option('transformer');page.wait_for_function("document.querySelector('#config').value.includes('transformer') && document.querySelector('#status').textContent === 'Ready'");page.get_by_role('button',name='Queue actual training').click();page.get_by_role('heading',name='Model Training Laboratory').wait_for()
