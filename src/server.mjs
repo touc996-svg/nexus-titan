@@ -97,5 +97,5 @@ if(process.argv[1]&&new URL(import.meta.url).pathname===process.argv[1]){
  const store=openStore(),server=titanServer(store),port=Number(process.env.PORT||8080)
  server.requestTimeout=15000;server.headersTimeout=10000;server.listen(port,process.env.TITAN_HOST||'127.0.0.1',()=>console.log('TITAN listening on',server.address().port))
  let busy=false;const worker=process.env.TITAN_INLINE_WORKER==='1'?setInterval(async()=>{if(busy)return;busy=true;try{await workOnce(store)}catch{console.error('worker iteration failed')}finally{busy=false}},400):null
- const stop=()=>{if(worker)clearInterval(worker);server.close(()=>{const timer=setInterval(()=>{if(busy)return;clearInterval(timer);store.close()},50)})};process.on('SIGTERM',stop);process.on('SIGINT',stop)
+ let stopping=false;const stop=()=>{if(stopping)return;stopping=true;if(worker)clearInterval(worker);server.close(()=>{const timer=setInterval(()=>{if(busy)return;clearInterval(timer);store.close()},50)})};process.on('SIGTERM',stop);process.on('SIGINT',stop)
 }
