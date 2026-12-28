@@ -6,7 +6,7 @@
     "title": "Authorized dataset attestation",
     "specification": "Implement authorized dataset attestation as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Reject training when authorizedForTraining is false; a boolean is an attestation, not rights verification.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T02",
@@ -23,7 +23,7 @@
     "title": "Numeric tensor schema validation",
     "specification": "Implement numeric tensor schema validation as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Reject a three-feature architecture for two-feature samples and reject a one-feature inference request.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T02",
@@ -40,7 +40,7 @@
     "title": "Disjoint split duplicate detection",
     "specification": "Implement disjoint split duplicate detection as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Reject a holdout feature vector copied from training.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T02",
@@ -57,7 +57,7 @@
     "title": "Dataset fingerprinting",
     "specification": "Implement dataset fingerprinting as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Two repeated seeded runs must have identical split fingerprints.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T01",
@@ -134,7 +134,7 @@
     "title": "Dense binary architecture definition",
     "specification": "Implement dense binary architecture definition as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Instantiate a two-input six-hidden-unit sigmoid binary network and complete training.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T01",
@@ -151,7 +151,7 @@
     "title": "Layer dimension estimation",
     "specification": "Implement layer dimension estimation as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Assert the expected 25 trainable parameters for the fixture architecture.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T01",
@@ -238,7 +238,7 @@
     "title": "Learning-rate candidate selection",
     "specification": "Implement learning-rate candidate selection as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Execute two learning-rate experiments and record both results.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T01",
@@ -295,7 +295,7 @@
     "title": "Training cancellation",
     "specification": "Implement training cancellation as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "An already aborted signal must reject training; T03 separately cancels queued training.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T02",
@@ -312,7 +312,7 @@
     "title": "Training job persistence",
     "specification": "Implement training job persistence as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Queue via HTTP, complete via a second database connection and reopen the database.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T03",
@@ -329,7 +329,7 @@
     "title": "Model artifact digest verification",
     "specification": "Implement model artifact digest verification as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Modify a checkpoint weight and reject inference due to digest mismatch.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T01",
@@ -356,7 +356,7 @@
     "title": "Reproducibility manifest",
     "specification": "Implement reproducibility manifest as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Repeated dataset splits and checkpoint-derived artifact hashes match for fixed seeds.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T01",
@@ -373,7 +373,7 @@
     "title": "Holdout accuracy computation",
     "specification": "Implement holdout accuracy computation as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Use 24 disjoint holdout examples and assert accuracy exceeds 0.8.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T01",
@@ -400,7 +400,7 @@
     "title": "Majority baseline comparison",
     "specification": "Implement majority baseline comparison as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Holdout accuracy must exceed the majority-label baseline learned from training.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T01",
@@ -447,7 +447,7 @@
     "title": "Manager model review",
     "specification": "Implement manager model review as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Engineer review denied; manager review succeeds on draft model.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T03",
@@ -464,7 +464,7 @@
     "title": "Manager model publication",
     "specification": "Implement manager model publication as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Publication before review denied; reviewed model publication succeeds.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T03",
@@ -481,7 +481,7 @@
     "title": "Model revocation enforcement",
     "specification": "Implement model revocation enforcement as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Published model revoked; later inference denied and queued mission cancelled.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T03",
@@ -498,7 +498,7 @@
     "title": "CPU prediction",
     "specification": "Implement cpu prediction as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Predict class 1 for [1,0.1] and class 0 for [-1,0.1] using quantized artifact.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T01",
@@ -515,7 +515,7 @@
     "title": "Quantized weight artifact",
     "specification": "Implement quantized weight artifact as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Actual prediction from quantized weights produces class 0 for negative sample.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T01",
@@ -532,7 +532,7 @@
     "title": "Quantized holdout comparison",
     "specification": "Implement quantized holdout comparison as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Quantized holdout accuracy must be at least 0.8; evidence includes full and quantized metrics.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T01",
@@ -629,7 +629,7 @@
     "title": "Programmatic training endpoint",
     "specification": "Implement programmatic training endpoint as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Authenticated HTTP POST creates training job; independent worker completes it.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T03",
@@ -656,7 +656,7 @@
     "title": "Model inference integration with agent",
     "specification": "Implement model inference integration with agent as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Published model is used by inference agent and its result is recorded in completed mission.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T03",
@@ -753,7 +753,7 @@
     "title": "Durable mission submission",
     "specification": "Implement durable mission submission as a distinct, discoverable operation in Multi-Agent Intelligence and Execution. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "HTTP submission persists a job consumed by separate database connection.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T03",
@@ -770,7 +770,7 @@
     "title": "Mission request idempotency",
     "specification": "Implement mission request idempotency as a distinct, discoverable operation in Multi-Agent Intelligence and Execution. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Identical request ID and payload returns original job; changed payload conflicts.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T03",
@@ -807,7 +807,7 @@
     "title": "Expired lease recovery",
     "specification": "Implement expired lease recovery as a distinct, discoverable operation in Multi-Agent Intelligence and Execution. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Force expired running lease; worker reclaims and records attempt 2.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T05",
@@ -824,7 +824,7 @@
     "title": "Retry exhaustion",
     "specification": "Implement retry exhaustion as a distinct, discoverable operation in Multi-Agent Intelligence and Execution. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Expired job at attempt 3 becomes failed; model state becomes failed.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T05",
@@ -851,7 +851,7 @@
     "title": "Mission cancellation",
     "specification": "Implement mission cancellation as a distinct, discoverable operation in Multi-Agent Intelligence and Execution. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Revoking model cancels its queued mission.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T03",
@@ -868,7 +868,7 @@
     "title": "Inference agent execution",
     "specification": "Implement inference agent execution as a distinct, discoverable operation in Multi-Agent Intelligence and Execution. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Completed mission has three persisted steps including actual model inference.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T03",
@@ -885,7 +885,7 @@
     "title": "Verification agent replay",
     "specification": "Implement verification agent replay as a distinct, discoverable operation in Multi-Agent Intelligence and Execution. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Completed mission reports exact deterministic replay matched; no external verification claim.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T03",
@@ -902,7 +902,7 @@
     "title": "Report agent execution",
     "specification": "Implement report agent execution as a distinct, discoverable operation in Multi-Agent Intelligence and Execution. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Completed mission returns report with inference and verification.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T03",
@@ -919,7 +919,7 @@
     "title": "Persisted step results",
     "specification": "Implement persisted step results as a distinct, discoverable operation in Multi-Agent Intelligence and Execution. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Read all three step results via authenticated job endpoint.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T03",
@@ -946,7 +946,7 @@
     "title": "Human review creation",
     "specification": "Implement human review creation as a distinct, discoverable operation in Multi-Agent Intelligence and Execution. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Completed mission creates pending review task.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T03",
@@ -963,7 +963,7 @@
     "title": "Manager review approval",
     "specification": "Implement manager review approval as a distinct, discoverable operation in Multi-Agent Intelligence and Execution. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Engineer and other tenant are denied approval; tenant manager approves.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T03",
@@ -990,7 +990,7 @@
     "title": "Model revocation cancels queued missions",
     "specification": "Implement model revocation cancels queued missions as a distinct, discoverable operation in Multi-Agent Intelligence and Execution. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "A queued mission changes to cancelled when its source model is revoked.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T03",
@@ -1937,7 +1937,7 @@
     "title": "Tenant account authentication",
     "specification": "Implement tenant account authentication as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Valid scoped accounts receive sessions; unauthenticated model listing returns 401.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T03",
@@ -2004,7 +2004,7 @@
     "title": "Session logout revocation",
     "specification": "Implement session logout revocation as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Logged-out token is denied subsequent model requests.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T03",
@@ -2041,7 +2041,7 @@
     "title": "Manager role enforcement",
     "specification": "Implement manager role enforcement as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Engineer cannot review a model or approve enterprise review task.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T03",
@@ -2058,7 +2058,7 @@
     "title": "Engineer role enforcement",
     "specification": "Implement engineer role enforcement as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Employee cannot access engineering model listing; engineer can submit training.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T03",
@@ -2075,7 +2075,7 @@
     "title": "Tenant-scoped model queries",
     "specification": "Implement tenant-scoped model queries as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Other tenant receives 404 for model and empty model listing.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T03",
@@ -2092,7 +2092,7 @@
     "title": "Tenant-scoped job queries",
     "specification": "Implement tenant-scoped job queries as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Other tenant gets 404 for a mission in alpha.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T03",
@@ -2109,7 +2109,7 @@
     "title": "Tenant-scoped review queries",
     "specification": "Implement tenant-scoped review queries as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Other tenant cannot approve alpha review.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T03",
@@ -2166,7 +2166,7 @@
     "title": "Ciphertext context binding",
     "specification": "Implement ciphertext context binding as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Identical ciphertext cannot be opened with a different tenant or record AAD.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T04",
@@ -2183,7 +2183,7 @@
     "title": "Artifact integrity recheck",
     "specification": "Implement artifact integrity recheck as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Checkpoint tampering fails digest verification before inference.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T01",
@@ -2220,7 +2220,7 @@
     "title": "Security response headers",
     "specification": "Implement security response headers as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "HTTP document returns frame denial and restrictive self-only script CSP.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T06",
@@ -2427,7 +2427,7 @@
     "title": "Review decision persistence",
     "specification": "Implement review decision persistence as a distinct, discoverable operation in Enterprise Operations. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Manager approval remains approved after closing and reopening database.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T03",
@@ -2444,7 +2444,7 @@
     "title": "Approved review task audit",
     "specification": "Implement approved review task audit as a distinct, discoverable operation in Enterprise Operations. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Audit contains review.approved after approved internal task.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T03",
@@ -2791,7 +2791,7 @@
     "title": "Migration version guard",
     "specification": "Implement migration version guard as a distinct, discoverable operation in Software Engineering, Cloud and DevOps. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Reopened database has user_version 1; wrong encrypted-store key is rejected.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T03",
@@ -2808,7 +2808,7 @@
     "title": "Persistent database startup",
     "specification": "Implement persistent database startup as a distinct, discoverable operation in Software Engineering, Cloud and DevOps. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Close then reopen SQLite database and verify revoked artifact and approved review.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T03",
@@ -2835,7 +2835,7 @@
     "title": "Node runtime startup health",
     "specification": "Implement node runtime startup health as a distinct, discoverable operation in Software Engineering, Cloud and DevOps. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Separate process starts on ephemeral loopback port; health endpoint responds before training.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "DEMO",
@@ -2912,7 +2912,7 @@
     "title": "HTTP integration test execution",
     "specification": "Implement http integration test execution as a distinct, discoverable operation in Software Engineering, Cloud and DevOps. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Execute actual local HTTP lifecycle with separate durable worker connection.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T03",
@@ -2969,7 +2969,7 @@
     "title": "Database migration reopen test",
     "specification": "Implement database migration reopen test as a distinct, discoverable operation in Software Engineering, Cloud and DevOps. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Database successfully reopens and persisted state is verified.",
-    "status": "locally_tested",
+    "status": "local_evidence",
     "evidence": [
       {
         "test": "T03",

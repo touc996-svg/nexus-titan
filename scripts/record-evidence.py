@@ -58,7 +58,7 @@ catalog={
 for r in rows:
  if r['title'] in catalog:
   test,criterion=catalog[r['title']]
-  r['status']='locally_tested'
+  r['status']='local_evidence'
   r['acceptance']=criterion
   r['evidence']=[{'test':test,'source':'scripts/demo.mjs' if test=='DEMO' else 'tests/foundation.test.mjs','result':'evidence/flagship-run.json' if test=='DEMO' else 'evidence/tests.log','scope':'local fixture only; not independent release acceptance'}]
 p.write_text(json.dumps(rows,indent=2)+'\n')

@@ -16,7 +16,7 @@
     25
   ],
   "byStatus": {
-    "locally_tested": 50,
+    "local_evidence": 50,
     "specified": 950
   }
 }
