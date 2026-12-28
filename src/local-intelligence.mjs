@@ -1,3 +1,4 @@
+import {readLocalReply} from './reply-stream.mjs'
 import {requireAccess,ApiError} from './errors.mjs'
 import {sha} from './store.mjs'
 import {randomUUID} from 'node:crypto'
@@ -43,16 +44,24 @@ async function identity(c,signal){
  return matches[0].digest
 }
 function validatePrompt(prompt,maxTokens){requireAccess(typeof prompt==='string'&&prompt.trim().length>0&&prompt.length<=12000&&Number.isInteger(maxTokens)&&maxTokens>=1&&maxTokens<=256,'local_prompt_or_token_limit')}
-export async function generateLocal(u,{kind='text',prompt,maxTokens=128,image,signal}){
+export async function generateLocal(u,{kind='text',prompt,maxTokens=128,image,signal,onDelta}){
  requireAccess(kind==='text'||kind==='vision','local_kind');validatePrompt(prompt,maxTokens);const c=configuredLocal(kind)
  return guarded(u,async()=>{
  const started=performance.now(),digest=await identity(c,signal),identified=performance.now()
- const result=await jsonPeer(c,'/api/generate',{model:c.model,prompt,stream:false,options:{num_predict:maxTokens,temperature:0},...(image?{images:[image]}:{})},256000,signal)
+ let firstChunkMs=null,result
+  const payload={model:c.model,prompt,stream:!!onDelta,options:{num_predict:maxTokens,temperature:0},...(image?{images:[image]}:{}),...(onDelta?{keep_alive:'10m'}:{})}
+  if(onDelta){
+   const deadline=AbortSignal.timeout(20000),bounded=signal?AbortSignal.any([deadline,signal]):deadline
+   try{
+    const response=await fetch(new URL('/api/generate',c.url),{method:'POST',redirect:'error',headers:{'content-type':'application/json'},body:JSON.stringify(payload),signal:bounded})
+    result=await readLocalReply(response,{model:c.model,maxTokens,signal:bounded,onDelta:async delta=>{if(firstChunkMs===null)firstChunkMs=performance.now()-started;await onDelta(delta)}})
+   }catch(e){if(e.status)throw e;throw new ApiError('local_peer_unavailable',502)}
+  }else result=await jsonPeer(c,'/api/generate',payload,256000,signal)
  requireAccess(result.done===true&&result.model===c.model&&typeof result.response==='string'&&result.response.trim()&&result.response.length<=32000&&Number.isInteger(result.eval_count)&&result.eval_count>=0&&result.eval_count<=maxTokens,'local_generate_response',502)
  const generated=performance.now()
  requireAccess(await identity(c,signal)===digest,'local_model_changed',409)
  const verified=performance.now()
- return {provider:'ollama',model:c.model,modelDigest:digest,text:result.response,generatedTokens:result.eval_count,outputDigest:sha(result.response),latencyMs:verified-started,phasesMs:{identity:identified-started,generation:generated-identified,verifyIdentity:verified-generated},scope:'Local peer output; configured model identity reported by peer, not independent hardware verification.'}
+ return {provider:'ollama',model:c.model,modelDigest:digest,text:result.response,generatedTokens:result.eval_count,outputDigest:sha(result.response),latencyMs:verified-started,phasesMs:{identity:identified-started,generation:generated-identified,verifyIdentity:verified-generated,...(onDelta?{firstChunkMs}:{})},...(onDelta?{streamed:true,doneReason:result.doneReason}:{}),scope:'Local peer output; configured model identity reported by peer, not independent hardware verification.'}
  })
 }
 export async function embedLocal(u,inputs,{expectedDigest,signal}={}){
@@ -76,15 +85,15 @@ export function validateImage(v){
  const normalized=decode64(r.image,524288)
  return {image:r.image,width:r.width,height:r.height,inputDigest:hash(raw),frameDigest:hash(normalized)}
 }
-export async function visionAnalyze(s,u,b,signal){
+export async function visionAnalyze(s,u,b,signal,onDelta,authorizeCompletion){
  requireAccess(b.confirm===true&&['camera','screen','file'].includes(b.source),'frame_consent_required',403)
  requireAccess(typeof b.frameId==='string'&&/^[a-f0-9-]{36}$/.test(b.frameId),'frame_id')
  requireAccess(Number.isSafeInteger(b.capturedAt)&&Math.abs(Date.now()-b.capturedAt)<=30000,'frame_stale',409)
  requireAccess(typeof b.prompt==='string'&&b.prompt.trim().length>0&&b.prompt.length<=1000,'vision_prompt')
- const started=performance.now(),frame=validateImage(b.image),decoded=performance.now(),result=await generateLocal(u,{kind:'vision',prompt:b.prompt,maxTokens:b.maxTokens??128,image:frame.image,signal})
+ const started=performance.now(),frame=validateImage(b.image),decoded=performance.now(),result=await generateLocal(u,{kind:'vision',prompt:b.prompt,maxTokens:b.maxTokens??128,image:frame.image,signal,onDelta})
  const receipt={...result,frameId:b.frameId,source:b.source,capturedAt:b.capturedAt,width:frame.width,height:frame.height,inputDigest:frame.inputDigest,frameDigest:frame.frameDigest,receivedAt:Date.now(),mediaPersisted:false,decodeMs:decoded-started,totalLatencyMs:performance.now()-started}
  const traceId=randomUUID(),trace={kind:'vision',frameId:receipt.frameId,source:receipt.source,capturedAt:receipt.capturedAt,receivedAt:receipt.receivedAt,width:receipt.width,height:receipt.height,frameDigest:receipt.frameDigest,inputDigest:receipt.inputDigest,outputDigest:receipt.outputDigest,modelDigest:receipt.modelDigest,mediaPersisted:false,decodeMs:receipt.decodeMs,totalLatencyMs:receipt.totalLatencyMs,providerMs:receipt.latencyMs,phasesMs:receipt.phasesMs}
- saveMediaTrace(s,u,traceId,trace,'vision.current_frame')
+ authorizeCompletion?.();saveMediaTrace(s,u,traceId,trace,'vision.current_frame')
  return {...receipt,traceId,traceDigest:sha(trace)}
 }
 export function validateWav(value){

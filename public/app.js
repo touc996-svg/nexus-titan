@@ -1,3 +1,4 @@
+import {readReplyEvents,sentenceQueue,waitForFreshFrame,frameTooDark} from './reply-stream-client.js'
 import {VoiceEndpoint} from './voice-endpoint.js'
 import {conversationPrompt} from './live-context.js'
 import {SpatialGraph,layout,architectureStages,drawArchitecture,architectureError} from './spatial.js'
@@ -194,12 +195,13 @@ let liveStream=null,liveFile=null,liveKind=null,mediaEpoch=0,visionRequest=null,
 const liveState=t=>{$('live-media-state').textContent=t}
 const voiceState=t=>{$('voice-state').textContent=t}
 const stopTracks=s=>s?.getTracks().forEach(t=>t.stop())
-function resetCapture(){mediaEpoch++;if(chatUsesFrame)cancelChat();if($('turn-mode').value==='vision')$('chat-consent').checked=false;stopTracks(liveStream);liveStream=null;liveFile?.close();liveFile=null;liveKind=null;$('live-video').srcObject=null;$('live-video').hidden=true;$('live-file-preview').hidden=true;$('live-file').value='';$('vision-consent').checked=false;visionRequest?.abort();visionRequest=null;$('vision-run').disabled=!liveConfig.vision?.configured;liveState('No camera or screen active.')}
-function stopLive(){latestMediaTrace=null;$('media-trace-output').replaceChildren();resetCapture();cancelVoice();chatRequest?.abort();chatRequest=null;interruptPlayback();turns=[];$('chat-results').replaceChildren();$('vision-result').replaceChildren();$('voice-text').value='';$('vision-consent').checked=false;$('voice-consent').checked=false;$('chat-consent').checked=false;$('voice-speak').disabled=true;$('turn-mode').value='text';$('auto-speak').checked=false;$('voice-direct-turn').checked=false;updateChatButton()}
+function resetCapture(){mediaEpoch++;if(chatUsesFrame)cancelChat();if($('turn-mode').value==='vision')$('chat-consent').checked=false;stopTracks(liveStream);liveStream=null;liveFile?.close();liveFile=null;liveKind=null;$('live-video').srcObject=null;$('live-video').hidden=true;$('live-file-preview').hidden=true;$('live-file-preview').width=0;$('live-file-preview').height=0;$('live-file-preview').setAttribute('aria-label','Selected image preview');$('live-file').value='';$('vision-consent').checked=false;visionRequest?.abort();visionRequest=null;$('vision-run').disabled=!liveConfig.vision?.configured;liveState('No camera or screen active.')}
+function stopLive(){latestMediaTrace=null;$('media-trace-output').replaceChildren();resetCapture();cancelVoice();chatRequest?.abort();chatRequest=null;interruptPlayback();turns=[];$('chat-results').replaceChildren();$('vision-result').replaceChildren();$('voice-text').value='';$('vision-consent').checked=false;$('voice-consent').checked=false;$('chat-consent').checked=false;$('voice-speak').disabled=true;$('turn-mode').value='text';$('auto-speak').checked=false;$('voice-early-speak').checked=false;$('voice-direct-turn').checked=false;updateChatButton()}
 async function localApi(path,body,signal){const r=await fetch('/api/'+path,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify(body),signal});const data=await r.json();if(!r.ok)throw Error(data.error||'Request failed');return data}
+const replyStreaming=()=>liveConfig.replyStreaming?.configured===true
 const voiceConfigured=()=>!!($('voice-stream').checked?liveConfig.streamingSpeech?.configured:liveConfig.speech?.configured)
 $('voice-stream').onchange=()=>{cancelVoice();$('voice-consent').checked=false;voiceState('Select and authorize a new microphone turn.')}
-async function loadLive(){liveConfig=await api('live/status');$('voice-stream').disabled=!liveConfig.streamingSpeech?.configured;if($('voice-stream').disabled)$('voice-stream').checked=false;$('vision-provider').textContent=liveConfig.vision.configured?liveConfig.vision.model:'Vision not configured';$('voice-provider').textContent=liveConfig.speech.configured?liveConfig.speech.model:'Speech service not configured';$('vision-run').disabled=!liveConfig.vision.configured;$('voice-start').disabled=!liveConfig.speech.configured;updateChatButton()}
+async function loadLive(){liveConfig=await api('live/status');$('voice-early-speak').disabled=!replyStreaming();if(!replyStreaming())$('voice-early-speak').checked=false;else $('voice-endpoint').checked=true;$('voice-stream').disabled=!liveConfig.streamingSpeech?.configured;if($('voice-stream').disabled)$('voice-stream').checked=false;$('vision-provider').textContent=liveConfig.vision.configured?liveConfig.vision.model:'Vision not configured';$('voice-provider').textContent=liveConfig.speech.configured?liveConfig.speech.model:'Speech service not configured';$('vision-run').disabled=!liveConfig.vision.configured;$('voice-start').disabled=!liveConfig.speech.configured;updateChatButton()}
 async function startCapture(kind){
  resetCapture();const epoch=mediaEpoch;liveState('Requesting '+kind+' permission…')
  try{const stream=kind==='camera'?await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480}},audio:false}):await navigator.mediaDevices.getDisplayMedia({video:true,audio:false})
@@ -215,11 +217,8 @@ $('vision-cancel').onclick=()=>{visionRequest?.abort();visionRequest=null;$('vis
 $('vision-run').onclick=async()=>{
  if(visionRequest)return
  if(!$('vision-consent').checked||!liveKind){liveState('Select a source and explicitly authorize this frame.');return}
- const epoch=mediaEpoch,source=liveKind,src=liveFile||$('live-video'),w=liveFile?.width||src.videoWidth,h=liveFile?.height||src.videoHeight
- if(!w||!h){liveState('No current frame available yet.');return}
- const c=document.createElement('canvas'),scale=Math.min(1,640/Math.max(w,h));c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));c.getContext('2d').drawImage(src,0,0,c.width,c.height)
- const capturedAt=Date.now(),frameId=crypto.randomUUID(),controller=new AbortController();visionRequest=controller;$('vision-consent').checked=false;$('vision-run').disabled=true;liveState('Analyzing captured frame…')
- try{const blob=await new Promise(resolve=>c.toBlob(resolve,'image/jpeg',.8));if(!blob)throw Error('Frame encoding failed');if(epoch!==mediaEpoch||controller.signal.aborted)return;const r=await localApi('live/vision',{confirm:true,source,capturedAt,frameId,image:await base64(blob),prompt:$('vision-prompt').value},controller.signal);if(epoch!==mediaEpoch||visionRequest!==controller||r.frameId!==frameId)return;latestMediaTrace=r.traceId??null;const out=$('vision-result');out.replaceChildren(els('h3','Analysis of captured frame'),els('p',r.text),els('p','Captured '+time(r.capturedAt)+' · '+r.source));detail(out,[['Model',r.model],['Latency (ms)',r.latencyMs],['Dimensions',r.width+' × '+r.height],['Frame receipt',r.frameDigest.slice(0,12)]]);out.append(button('Export frame receipt',()=>download(r,'titan-vision-receipt.json')));liveState('Analysis complete. Result refers to the captured frame, not the moving preview.')}catch(e){if(!controller.signal.aborted)liveState(e.message)}finally{if(visionRequest===controller){visionRequest=null;$('vision-run').disabled=!liveConfig.vision?.configured}}
+ const epoch=mediaEpoch,controller=new AbortController();visionRequest=controller;$('vision-consent').checked=false;$('vision-run').disabled=true;liveState('Analyzing captured frame…')
+ try{const frame=await currentFrame(controller.signal);if(epoch!==mediaEpoch||controller.signal.aborted)return;const r=await localApi('live/vision',{confirm:true,...frame,prompt:$('vision-prompt').value},controller.signal);if(epoch!==mediaEpoch||visionRequest!==controller||r.frameId!==frame.frameId)return;latestMediaTrace=r.traceId??null;const out=$('vision-result');out.replaceChildren(els('h3','Analysis of captured frame'),els('p',r.text),els('p','Captured '+time(r.capturedAt)+' · '+r.source));detail(out,[['Model',r.model],['Latency (ms)',r.latencyMs],['Dimensions',r.width+' × '+r.height],['Frame receipt',r.frameDigest.slice(0,12)]]);out.append(button('Export frame receipt',()=>download(r,'titan-vision-receipt.json')));liveState('Analysis complete. Result refers to the captured frame, not the moving preview.')}catch(e){if(!controller.signal.aborted)liveState(e.message)}finally{if(visionRequest===controller){visionRequest=null;$('vision-run').disabled=!liveConfig.vision?.configured}}
 }
 let localPlayback=null,localPlaybackUrl=null,localPlaybackRequest=null
 function interruptPlayback(){playbackEpoch++;localPlaybackRequest?.abort();localPlaybackRequest=null;if(localPlayback){localPlayback.pause();localPlayback.removeAttribute('src');localPlayback=null}if(localPlaybackUrl){URL.revokeObjectURL(localPlaybackUrl);localPlaybackUrl=null}window.speechSynthesis?.cancel();$('voice-interrupt').disabled=true;$('voice-synthesis-status').textContent='Playback stopped.'}
@@ -299,20 +298,73 @@ function updateChatButton(){
  $('chat-run').textContent=vision?'Ask about current view':'Send turn'
  $('voice-text').maxLength=vision?1000:3500
 }
-function cancelChat(){chatRequest?.abort();chatRequest=null;chatUsesFrame=false;updateChatButton();interruptPlayback()}
+function cancelChat(){chatRequest?.abort();chatRequest=null;chatUsesFrame=false;clearPendingReply();updateChatButton();interruptPlayback()}
 $('turn-mode').onchange=()=>{cancelChat();$('chat-consent').checked=false;updateChatButton()}
-function renderTurns(){const t=$('chat-results');t.replaceChildren();for(const turn of turns){const e=els('article');e.append(els('strong','You'),els('p',turn.prompt),els('strong',turn.model),els('p',turn.text),els('small',fmt(turn.latencyMs)+' ms'));if(turn.frameDigest){e.append(els('small','Visual turn · '+turn.source+' · '+time(turn.capturedAt)+' · '+turn.frameDigest.slice(0,12)),button('Export frame receipt',()=>download(turn,'titan-conversation-frame.json')))}t.append(e)}$('voice-speak').disabled=!turns.length}
+let pendingReply=null
+function clearPendingReply(){pendingReply?.remove();pendingReply=null}
+function renderTurns(){clearPendingReply();const t=$('chat-results');t.replaceChildren();for(const turn of turns){const e=els('article');e.append(els('strong','You'),els('p',turn.prompt),els('strong',turn.model),els('p',turn.text),els('small',fmt(turn.latencyMs)+' ms'+(turn.streamed?' · First text '+fmt(turn.phasesMs?.firstChunkMs)+' ms':'')));if(turn.doneReason==='length')e.append(els('small','Output reached the response limit. Ask a follow-up for more detail.'));if(turn.frameDigest){e.append(els('small','Visual turn · '+turn.source+' · '+time(turn.capturedAt)+' · '+turn.frameDigest.slice(0,12)),button('Export frame receipt',()=>download(turn,'titan-conversation-frame.json')))}t.append(e)}$('voice-speak').disabled=!turns.length}
 async function currentFrame(signal){
- const epoch=mediaEpoch,source=liveKind,src=liveFile||$('live-video'),w=liveFile?.width||src.videoWidth,h=liveFile?.height||src.videoHeight
- if(!source||!w||!h)throw Error('Start camera, share screen or select an image first.')
- const c=document.createElement('canvas'),scale=Math.min(1,640/Math.max(w,h));c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));c.getContext('2d').drawImage(src,0,0,c.width,c.height)
+ const epoch=mediaEpoch,source=liveKind,src=liveFile||$('live-video')
+ if(!source)throw Error('Start camera, share screen or select an image first.')
+ if(replyStreaming()&&source!=='file'){
+  const track=liveStream?.getVideoTracks()[0]
+  if(!track||track.readyState!=='live'||!track.enabled||track.muted)throw Error('Camera or screen track is not active.')
+  await waitForFreshFrame(src,signal)
+ }
+ if(signal.aborted||epoch!==mediaEpoch)throw Error('Capture cancelled.')
+ const w=liveFile?.width||src.videoWidth,h=liveFile?.height||src.videoHeight
+ if(!w||!h)throw Error('No current frame available yet.')
+ const c=document.createElement('canvas'),scale=Math.min(1,640/Math.max(w,h));c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(src,0,0,c.width,c.height)
+ if(replyStreaming()&&source==='camera'){
+  if(frameTooDark(ctx.getImageData(0,0,c.width,c.height).data))throw Error('Camera frame is nearly black. Check lighting or camera selection.')
+ }
  const capturedAt=Date.now(),frameId=crypto.randomUUID(),blob=await new Promise(resolve=>c.toBlob(resolve,'image/jpeg',.8))
  if(!blob)throw Error('Frame encoding failed')
  if(signal.aborted||epoch!==mediaEpoch)throw Error('Capture cancelled.')
  const image=await base64(blob)
  if(signal.aborted||epoch!==mediaEpoch)throw Error('Capture cancelled.')
+ if(replyStreaming()&&source!=='file'){
+  const still=$('live-file-preview');still.width=c.width;still.height=c.height;still.getContext('2d').drawImage(c,0,0);still.setAttribute('aria-label','Captured still for this authorized turn');still.hidden=false
+  liveState('Captured still shown below live preview. This turn uses only that frame.')
+ }
  return {source,capturedAt,frameId,image}
 }
+function earlyVoice(){
+ if(!$('auto-speak').checked||!$('voice-early-speak').checked)return null
+ const language=$('voice-language').value,voices=(window.speechSynthesis?.getVoices()||[]).filter(v=>v.localService)
+ const voice=voices.find(v=>language!=='auto'&&v.lang.toLowerCase().startsWith(language))||(language==='auto'?voices[0]:null)
+ if(!voice)return null
+ const epoch=playbackEpoch
+ let pending=0,finished=false,spokenChars=0
+ const queue=sentenceQueue(sentence=>{
+  if(epoch!==playbackEpoch||spokenChars+sentence.length>4000)return;spokenChars+=sentence.length
+  const utterance=new SpeechSynthesisUtterance(sentence);utterance.voice=voice;utterance.lang=voice.lang
+  pending++;$('voice-interrupt').disabled=false
+  utterance.onstart=()=>{if(epoch===playbackEpoch)$('voice-synthesis-status').textContent='Local voice: '+voice.name+' · provisional streamed reply'}
+  let settled=false;const ended=()=>{if(settled||epoch!==playbackEpoch)return;settled=true;pending--;if(finished&&!pending){$('voice-interrupt').disabled=true;$('voice-synthesis-status').textContent='Playback complete.'}}
+  utterance.onend=ended;utterance.onerror=ended;window.speechSynthesis.speak(utterance)
+ })
+ return {push:delta=>{if(epoch===playbackEpoch)queue.push(delta)},finish(){if(epoch!==playbackEpoch)return;finished=true;queue.finish();if(!pending)$('voice-interrupt').disabled=true}}
+}
+async function liveReply(path,body,controller,question){
+ if(!replyStreaming())return localApi(path,body,controller.signal)
+ const speech=earlyVoice()
+ const article=els('article');const progress=els('p','Waiting for first text…')
+ article.append(els('strong','You'),els('p',question),els('strong','Streaming · provisional'),progress)
+ pendingReply=article;$('chat-results').append(article)
+ try{
+  const response=await fetch('/api/'+path,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({...body,stream:true}),signal:controller.signal})
+  const result=await readReplyEvents(response,{signal:controller.signal,onDelta:(delta,text)=>{
+   if(chatRequest!==controller||controller.signal.aborted)return
+   progress.textContent=text;speech?.push(delta)
+  }})
+  if(chatRequest!==controller||controller.signal.aborted)throw Error('Reply cancelled.')
+  speech?.finish()
+  return {...result,earlySpeech:!!speech}
+ }catch(e){if(chatRequest===controller)interruptPlayback();throw e}
+ finally{if(pendingReply===article){clearPendingReply()}}
+}
+
 async function speakLatest(){
  if(!turns.length)return
  const language=$('voice-language').value,voices=(window.speechSynthesis?.getVoices()||[]).filter(v=>v.localService),voice=voices.find(v=>language!=='auto'&&v.lang.toLowerCase().startsWith(language))||(language==='auto'?voices[0]:null)
@@ -346,15 +398,15 @@ $('chat-run').onclick=async()=>{
   let r
   if(visual){
    const frame=await currentFrame(controller.signal)
-   r=await localApi('live/vision',{confirm:true,...frame,prompt:question,maxTokens:256},controller.signal)
+   r=await liveReply('live/vision',{confirm:true,...frame,prompt:question,maxTokens:replyStreaming()?128:256},controller,question)
    if(r.frameId!==frame.frameId)throw Error('Frame receipt mismatch.')
   }else{
    const prompt=conversationPrompt(question,turns)
-   r=await localApi('live/chat',{confirm:true,prompt,maxTokens:256},controller.signal)
+   r=await liveReply('live/chat',{confirm:true,prompt,maxTokens:replyStreaming()?192:256},controller,question)
   }
   if(chatRequest!==controller||controller.signal.aborted)return
   if(r.traceId)latestMediaTrace=r.traceId;turns.push({prompt:question,...r});turns=turns.slice(-20);renderTurns();$('voice-text').value='';voiceState(visual?'Visual response ready. Refers to one captured frame.':'Response ready. Speak or start another turn.')
-  if($('auto-speak').checked)speakLatest()
+  if($('auto-speak').checked&&!r.earlySpeech)speakLatest()
  }catch(e){if(!controller.signal.aborted)voiceState(e.message)}
  finally{if(chatRequest===controller){chatRequest=null;chatUsesFrame=false;updateChatButton()}}
 }

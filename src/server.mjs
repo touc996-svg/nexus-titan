@@ -1,3 +1,4 @@
+import {serveReplyEvents} from './reply-stream.mjs'
 import {ttsStatus,synthesizeLocal} from './local-tts.mjs'
 import {securityIncidents,openIncident,containIncident,verifyIncident} from './security-incident.mjs'
 import {gpuStatus,gpuPropose,gpuDecide,gpuClaim,gpuList} from './gpu-authorization.mjs'
@@ -50,7 +51,7 @@ const dummy=passwordHash(randomBytes(20).toString('hex'))
 function modelConfig(s,u,row){const x=s.open(u.tenant+':'+row.id+':model-input',row.input_box);if(x.engine==='titan.automl.v1')return {...x,architecture:row.result_box?modelResult(s,row).artifact.architecture:{kind:'automl-pending'}};if(x.engine!=='titan.optimization.v1')return x;return {...x.config,architecture:row.result_box?modelResult(s,row).artifact.architecture:x.config.architecture}}
 export function titanServer(s,tls=null){
  const loginAttempts=new Map(),stepAttempts=new Map(),routeProvider=providerRouter(),telemetry=httpTelemetry(),tracer=traceExporter()
- const staticPaths={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8'],'/spatial.js':['spatial.js','text/javascript; charset=utf-8'],'/webgl.js':['webgl.js','text/javascript; charset=utf-8'],'/live-context.js':['live-context.js','text/javascript; charset=utf-8'],'/voice-endpoint.js':['voice-endpoint.js','text/javascript; charset=utf-8']}
+ const staticPaths={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8'],'/spatial.js':['spatial.js','text/javascript; charset=utf-8'],'/webgl.js':['webgl.js','text/javascript; charset=utf-8'],'/live-context.js':['live-context.js','text/javascript; charset=utf-8'],'/voice-endpoint.js':['voice-endpoint.js','text/javascript; charset=utf-8'],'/reply-stream-client.js':['reply-stream-client.js','text/javascript; charset=utf-8']}
  const headers={'Permissions-Policy':'camera=(self), microphone=(self), display-capture=(self)','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"}
  const bind=tls?handler=>createHttpsServer(tls,handler):createServer
  return bind(async(req,res)=>{
@@ -164,9 +165,23 @@ export function titanServer(s,tls=null){
  }
  if(path==='/api/providers'&&req.method==='GET'){engineering();return json(200,providerStatus())}
  if(path==='/api/providers/infer'&&req.method==='POST'){engineering();return json(200,await routeProvider(s,u,body))}
- if(path==='/api/live/status'&&req.method==='GET'){engineering();return json(200,{...localStatus(),streamingSpeech:streamingStatus(),tts:ttsStatus()})}
+ if(path==='/api/live/status'&&req.method==='GET'){engineering();return json(200,{...localStatus(),streamingSpeech:streamingStatus(),tts:ttsStatus(),replyStreaming:{configured:process.env.TITAN_LIVE_STREAM_REPLY==='YES_LOCAL_STREAM'}})}
  if(path==='/api/live/trace'&&req.method==='GET'){engineering();return json(200,mediaTrace(s,u,url.searchParams.get('id')))}
  if(path==='/api/live/trace/delete'&&req.method==='POST'){engineering();return json(200,deleteMediaTrace(s,u,body))}
+ if(['/api/live/vision','/api/live/chat'].includes(path)&&req.method==='POST'&&body.stream===true){
+  engineering();requireAccess(process.env.TITAN_LIVE_STREAM_REPLY==='YES_LOCAL_STREAM','local_stream_disabled',409)
+  const checkSession=()=>requireAccess(s.get('SELECT u.id FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.digest=? AND s.expires>? AND u.active=1 AND u.id=? AND u.tenant=? AND u.role IN (?,?)',sha(token),Date.now(),u.id,u.tenant,'manager','engineer'),'authentication_required',401)
+  return await serveReplyEvents({res,headers,signal,authorize:checkSession,run:async onDelta=>{
+   let r
+   if(path==='/api/live/vision')r=await visionAnalyze(s,u,body,signal,onDelta,checkSession)
+   else{
+    requireAccess(body.confirm===true&&typeof body.prompt==='string'&&body.prompt.length<=4000,'local_chat_consent',403)
+    r=await generateLocal(u,{prompt:body.prompt,maxTokens:body.maxTokens??128,signal,onDelta})
+    checkSession();s.audit(u.tenant,u.id,'live.chat',r.outputDigest)
+   }
+   return r
+  }})
+ }
  if(path==='/api/live/vision'&&req.method==='POST'){engineering();return json(200,await visionAnalyze(s,u,body,signal))}
  if(path.startsWith('/api/live/stream/')&&req.method==='POST'){engineering();return json(200,await streamingSpeech(s,u,token,path.slice('/api/live/stream/'.length),body,signal))}
  if(path==='/api/live/synthesize'&&req.method==='POST'){engineering();return json(200,await synthesizeLocal(s,u,body,signal))}
