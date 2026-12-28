@@ -1,0 +1,302 @@
+{
+  "baselineCommit": "f0f4d6227614779a5d9d0d5f925d5b352de924cc",
+  "priority": 350,
+  "backlog": 650,
+  "totalIds": 1000,
+  "priorEvidenceLinks": 320,
+  "newEvidenceLinks": 7,
+  "priorityEvidenceLinked": 327,
+  "priorityWithoutEvidence": 23,
+  "priorityReleaseAccepted": 0,
+  "nodeTests": {
+    "passed": 324,
+    "failed": 0,
+    "skipped": 0
+  },
+  "mlTests": {
+    "passed": 12,
+    "failed": 0
+  },
+  "security": {
+    "beforeHigh": 117,
+    "beforeCritical": 2,
+    "afterScan": "not executed; Docker and Trivy unavailable",
+    "npmAudit": "0 reported advisories, lockfile only"
+  },
+  "matrix": [
+    {
+      "id": "TITAN-0100",
+      "title": "Agent mission status UI",
+      "implementation": "UI implementation updated",
+      "source": "public/app.js; scripts/browser-priority-closeout.py",
+      "localEvidence": false,
+      "independentProductionAcceptance": false,
+      "limitations": "Actual Chromium mission controls and persisted receipt acceptance pending."
+    },
+    {
+      "id": "TITAN-0136",
+      "title": "Microphone permission control",
+      "implementation": "UI implementation updated",
+      "source": "public/app.js; scripts/browser-priority-closeout.py",
+      "localEvidence": false,
+      "independentProductionAcceptance": false,
+      "limitations": "Grant/denial in actual Chromium and physical microphone pending."
+    },
+    {
+      "id": "TITAN-0137",
+      "title": "Camera permission control",
+      "implementation": "UI implementation updated",
+      "source": "public/app.js; scripts/browser-priority-closeout.py",
+      "localEvidence": false,
+      "independentProductionAcceptance": false,
+      "limitations": "Grant/denial in actual Chromium and physical camera pending."
+    },
+    {
+      "id": "TITAN-0138",
+      "title": "Audio stream start",
+      "implementation": "UI implementation updated",
+      "source": "public/app.js; scripts/browser-priority-closeout.py",
+      "localEvidence": false,
+      "independentProductionAcceptance": false,
+      "limitations": "Actual media track start on browser/physical device pending."
+    },
+    {
+      "id": "TITAN-0139",
+      "title": "Audio stream stop",
+      "implementation": "UI implementation updated",
+      "source": "public/app.js; scripts/browser-priority-closeout.py",
+      "localEvidence": false,
+      "independentProductionAcceptance": false,
+      "limitations": "Actual media track release on browser/physical device pending."
+    },
+    {
+      "id": "TITAN-0141",
+      "title": "Speech endpoint detection",
+      "implementation": "Scoped individual local evidence",
+      "source": "public/voice-endpoint.js; tests/priority-closeout-endpoint.test.mjs",
+      "localEvidence": true,
+      "independentProductionAcceptance": false,
+      "limitations": "Generated PCM endpoint, initial silence, duration cap and invalid samples. No physical microphone accuracy."
+    },
+    {
+      "id": "TITAN-0142",
+      "title": "Streaming speech recognition",
+      "implementation": "Streaming adapter and HTTP transport implemented; fixture passed",
+      "source": "src/streaming-speech.mjs; ml/stream_asr.py; tests/priority-closeout-stream.test.mjs",
+      "localEvidence": false,
+      "independentProductionAcceptance": false,
+      "limitations": "Real Vosk model recognition of incremental speech and physical audio not executed."
+    },
+    {
+      "id": "TITAN-0145",
+      "title": "Speech synthesis playback",
+      "implementation": "Existing native synthesis preserved",
+      "source": "public/app.js",
+      "localEvidence": false,
+      "independentProductionAcceptance": false,
+      "limitations": "Actual playback through physical speakers, browser acceptance pending."
+    },
+    {
+      "id": "TITAN-0146",
+      "title": "Playback interruption",
+      "implementation": "Interruption code updated",
+      "source": "public/app.js",
+      "localEvidence": false,
+      "independentProductionAcceptance": false,
+      "limitations": "Physical playback interruption and late callback browser acceptance pending."
+    },
+    {
+      "id": "TITAN-0147",
+      "title": "Echo cancellation configuration",
+      "implementation": "Media constraints and negotiated states exposed",
+      "source": "public/app.js",
+      "localEvidence": false,
+      "independentProductionAcceptance": false,
+      "limitations": "Actual supported microphone echo cancellation tests pending."
+    },
+    {
+      "id": "TITAN-0148",
+      "title": "Voice session turn memory",
+      "implementation": "Existing turn context preserved; stream completion integrated",
+      "source": "public/app.js",
+      "localEvidence": false,
+      "independentProductionAcceptance": false,
+      "limitations": "Multi-turn human conversation and browser persistence acceptance pending."
+    },
+    {
+      "id": "TITAN-0150",
+      "title": "Voice session recovery",
+      "implementation": "Recovery and cancellation controls updated",
+      "source": "public/app.js",
+      "localEvidence": false,
+      "independentProductionAcceptance": false,
+      "limitations": "Browser/device failure and recovery acceptance pending."
+    },
+    {
+      "id": "TITAN-0152",
+      "title": "Camera frame capture",
+      "implementation": "Existing frame capture preserved; browser test expanded",
+      "source": "public/app.js; scripts/browser-priority-closeout.py",
+      "localEvidence": false,
+      "independentProductionAcceptance": false,
+      "limitations": "Browser virtual camera, actual physical camera and screen acceptance pending."
+    },
+    {
+      "id": "TITAN-0162",
+      "title": "Image generation authorization",
+      "implementation": "Local Diffusers integration and authorization test",
+      "source": "src/generative-media.mjs; ml/generate_media.py; tests/priority-closeout-generation.test.mjs",
+      "localEvidence": false,
+      "independentProductionAcceptance": false,
+      "limitations": "Authorization passed; no real image model installed or generated artifact accepted."
+    },
+    {
+      "id": "TITAN-0164",
+      "title": "Video generation authorization",
+      "implementation": "Local Diffusers integration and authorization test",
+      "source": "src/generative-media.mjs; ml/generate_media.py; tests/priority-closeout-generation.test.mjs",
+      "localEvidence": false,
+      "independentProductionAcceptance": false,
+      "limitations": "Authorization passed; no real video model installed or generated artifact accepted."
+    },
+    {
+      "id": "TITAN-0198",
+      "title": "Passkey enrollment",
+      "implementation": "Scoped individual local evidence",
+      "source": "src/passkeys.mjs; tests/consolidation.test.mjs",
+      "localEvidence": true,
+      "independentProductionAcceptance": false,
+      "limitations": "Existing actual software ES256 enrollment and signed authentication rerun; challenge replay, bad origin and revocation denied. No physical passkey or browser rerun."
+    },
+    {
+      "id": "TITAN-0203",
+      "title": "Database row-level security",
+      "implementation": "Existing PostgreSQL RLS implementation preserved",
+      "source": "postgres/schema-v5.sql; scripts/test-postgres-runtime.mjs",
+      "localEvidence": false,
+      "independentProductionAcceptance": false,
+      "limitations": "Prior Mac acceptance retained; current run blocked by missing initdb. New paths require real PostgreSQL tests."
+    },
+    {
+      "id": "TITAN-0252",
+      "title": "Container build definition",
+      "implementation": "Hardened multi-stage Dockerfile",
+      "source": "Dockerfile; scripts/test-container.sh",
+      "localEvidence": false,
+      "independentProductionAcceptance": false,
+      "limitations": "Image build and scan not executed here."
+    },
+    {
+      "id": "TITAN-0253",
+      "title": "Container nonroot user",
+      "implementation": "Explicit nonroot user and read-only smoke command",
+      "source": "Dockerfile; scripts/test-container.sh",
+      "localEvidence": false,
+      "independentProductionAcceptance": false,
+      "limitations": "Actual runtime UID and write-denial validation pending."
+    },
+    {
+      "id": "TITAN-0254",
+      "title": "Persistent volume configuration",
+      "implementation": "Existing persistence and disposable rollback volume test",
+      "source": "scripts/test-container-rollback.sh",
+      "localEvidence": false,
+      "independentProductionAcceptance": false,
+      "limitations": "Docker volume rollback persistence not executed."
+    },
+    {
+      "id": "TITAN-0256",
+      "title": "Runtime secret configuration",
+      "implementation": "Existing safe runtime injection retained; AWS configuration added",
+      "source": "Dockerfile; infra/aws; scripts/private-ecs-entry.mjs",
+      "localEvidence": false,
+      "independentProductionAcceptance": false,
+      "limitations": "Actual container and AWS runtime secret transport not validated."
+    },
+    {
+      "id": "TITAN-0259",
+      "title": "Regression test runner",
+      "implementation": "Scoped individual local evidence",
+      "source": "scripts/priority-regression.mjs; tests/priority-closeout-runner.test.mjs",
+      "localEvidence": true,
+      "independentProductionAcceptance": false,
+      "limitations": "Actual three subprocess stages and deliberate failed stage; full project suites separately passed."
+    },
+    {
+      "id": "TITAN-0268",
+      "title": "Remote GPU authorization",
+      "implementation": "Scoped individual local evidence",
+      "source": "src/gpu-authorization.mjs; tests/priority-closeout-gpu.test.mjs",
+      "localEvidence": true,
+      "independentProductionAcceptance": false,
+      "limitations": "Actual one-shot encrypted permit, cost ceiling, different approver, denial and restore quarantine. No remote dispatch, GPU training or measured costs."
+    },
+    {
+      "id": "TITAN-0274",
+      "title": "Deployment rollback verification",
+      "implementation": "Disposable image upgrade and rollback command",
+      "source": "scripts/test-container-rollback.sh; scripts/container-rollover-probe.mjs",
+      "localEvidence": false,
+      "independentProductionAcceptance": false,
+      "limitations": "Real local Docker image rollback unexecuted; ECS rollback unvalidated."
+    },
+    {
+      "id": "TITAN-0371",
+      "title": "GPU capability negotiation",
+      "implementation": "Existing GPU training and expanded device negotiation plus supplied receipt verification",
+      "source": "ml/gpu_train.py; ml/verify_gpu_receipt.py; tests/priority-closeout-mac-gpu.test.mjs",
+      "localEvidence": true,
+      "independentProductionAcceptance": false,
+      "limitations": "User-supplied Mac MPS training: 40 epochs, 6.171 s, 100% holdout; all four digests match tracked dataset/config and artifact, CPU replay 30/30, tampered artifact and unsupported GPU device denied. Not independent GPU attestation or CUDA acceptance."
+    },
+    {
+      "id": "TITAN-0781",
+      "title": "Dependency vulnerability inventory",
+      "implementation": "Scoped individual local evidence",
+      "source": "scripts/vulnerability-gate.py; tests/priority-closeout-scan.test.mjs",
+      "localEvidence": true,
+      "independentProductionAcceptance": false,
+      "limitations": "Actual supplied Mac Trivy report reconciled, blocking 119 findings; fail-closed gate tested. No new container scan; remediation remains unverified."
+    },
+    {
+      "id": "TITAN-0789",
+      "title": "Security incident playbook",
+      "implementation": "Scoped individual local evidence",
+      "source": "src/security-incident.mjs; tests/priority-closeout-incident.test.mjs",
+      "localEvidence": true,
+      "independentProductionAcceptance": false,
+      "limitations": "Actual HTTP containment revokes session, disables account, cancels queued job and verifies audit; tenant and role denial; isolated SQLite only."
+    },
+    {
+      "id": "TITAN-0790",
+      "title": "Penetration test evidence",
+      "implementation": "Local adversarial security regressions rerun",
+      "source": "tests/security-acceptance.test.mjs; tests/consolidation.test.mjs",
+      "localEvidence": false,
+      "independentProductionAcceptance": false,
+      "limitations": "Independent penetration assessor not available; no independent penetration test."
+    },
+    {
+      "id": "TITAN-0833",
+      "title": "Database failover rehearsal",
+      "implementation": "Existing physical streaming failover rehearsal extended with timing and fence denial",
+      "source": "scripts/test-postgres-failover.sh; scripts/test-postgres-pitr.sh",
+      "localEvidence": false,
+      "independentProductionAcceptance": false,
+      "limitations": "No PostgreSQL executable; current replica/promotion, PITR and application failover unexecuted."
+    },
+    {
+      "id": "TITAN-0834",
+      "title": "Split brain prevention check",
+      "implementation": "Explicit running-primary refusal and post-promotion fence check",
+      "source": "scripts/test-postgres-failover.sh",
+      "localEvidence": false,
+      "independentProductionAcceptance": false,
+      "limitations": "Actual isolated replica/fence execution unvalidated; no production fencing system."
+    }
+  ],
+  "targetedAdditionalNodeTest": {
+    "passed": 1,
+    "failed": 0
+  }
+}

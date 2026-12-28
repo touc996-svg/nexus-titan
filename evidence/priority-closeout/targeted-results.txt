@@ -1,0 +1,26 @@
+Actual local Node full-suite excerpt (baseline f0f4d62; synthetic tenant fixtures).
+✔ WebAuthn opt-in fails closed; actual software ES256 registration, signature, replay, origin and revocation (387.930397ms)
+{"capabilityId":"TITAN-0141","output":{"endpoint":"speech-end","elapsedMs":2800,"initialSilenceIgnored":true,"boundedSilence":true,"scope":"Deterministic energy endpoint on generated PCM; not semantic voice activity or physical microphone accuracy."}}
+✔ TITAN-0141 actual energy endpoint detects speech followed by silence and caps duration (10.871349ms)
+{"capabilityId":"TITAN-0162","scope":"Authorization policy only; configured path fixture, no model loaded or AI generation performed","consentRequired":true,"zeroCost":true,"roleDenied":true,"stepUp":true}
+{"capabilityId":"TITAN-0164","scope":"Authorization policy only; configured path fixture, no model loaded or AI generation performed","consentRequired":true,"zeroCost":true,"roleDenied":true,"stepUp":true}
+✔ TITAN-0162 image consent authorization rejects cost, role, step-up and unavailable configuration (87.719058ms)
+✔ TITAN-0164 video consent authorization rejects cost, role, step-up and unavailable configuration (55.667109ms)
+{"capabilityId":"TITAN-0268","scope":"Actual encrypted authorization state and one-shot claim; no remote GPU dispatch or cost verification","maxCostCents":20,"workerAssigned":true,"approved":true,"replayDenied":true,"restoreQuarantined":true}
+✔ TITAN-0268 remote GPU one-shot bounded authorization, independent approval, actor and artifact denial (282.695503ms)
+{"capabilityId":"TITAN-0789","output":{"accountDisabled":true,"sessionsRevoked":1,"jobsCancelled":1,"agentRunsCancelled":0,"approvalsQuarantined":0},"verified":{"active":false,"sessions":0,"auditInvalid":0},"tenantDenied":true,"scope":"Local account containment. Previously dispatched external actions may require independent investigation; no automated account reactivation."}
+✔ TITAN-0789 actual HTTP incident containment revokes affected login, queued work and verifies audit; tenant and role denial (585.517655ms)
+{"capabilityId":"TITAN-0259","positive":[{"name":"node-regression","exitCode":0,"elapsedMs":318,"passed":true},{"name":"python-ml","exitCode":0,"elapsedMs":131,"passed":true},{"name":"registry","exitCode":0,"elapsedMs":95,"passed":true}],"negative":[{"name":"node-regression","exitCode":1,"elapsedMs":575,"passed":false},{"name":"python-ml","exitCode":0,"elapsedMs":177,"passed":true},{"name":"registry","exitCode":0,"elapsedMs":191,"passed":true}],"scope":"Real Node, Python and registry process execution on isolated deterministic fixtures; separate full-project regression receipt."}
+✔ TITAN-0259 regression runner executes all three actual subprocess stages, records failed stage and continues (1499.250211ms)
+{"capabilityId":"TITAN-0781","output":{"HIGH":117,"CRITICAL":2},"blocking":true,"scope":"User-supplied actual Mac Trivy scan inventory plus local gate; synthetic parser positive only; new image scan not performed."}
+✔ TITAN-0781 actual imported Trivy findings reconcile and high/critical/identity gate fails closed (263.196938ms)
+{"scope":"Real HTTP transport fixture; no streaming recognizer or speech accuracy validated","partial":false,"final":true,"bytes":32000,"tenantDenied":true,"replayDenied":true}
+
+ℹ tests 324
+ℹ suites 0
+ℹ pass 324
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 62639.47938

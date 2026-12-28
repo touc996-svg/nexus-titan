@@ -77,5 +77,35 @@ jobs:
           npm run test:browser:final
           npm run test:browser:priority
           npm run test:browser:completion
+          npm run test:browser:priority-final
+          python scripts/browser-priority-closeout.py
       - name: Build and smoke-test a restricted local container (no push)
         run: sh scripts/test-container.sh
+
+      - name: Install pinned Trivy scanner and verify release checksum
+        env:
+          TRIVY_VERSION: '0.77.0'
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d)
+          cd "$work"
+          asset="trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          base="https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}"
+          curl --fail --silent --show-error --location "$base/$asset" -o "$asset"
+          curl --fail --silent --show-error --location "$base/trivy_${TRIVY_VERSION}_checksums.txt" -o checksums.txt
+          grep -E "^[a-f0-9]{64} [ *]$asset$" checksums.txt > selected.sha256
+          sha256sum -c selected.sha256
+          tar -xzf "$asset" trivy
+          mkdir -p "$HOME/.local/bin"
+          install -m 0755 trivy "$HOME/.local/bin/trivy"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Mandatory container vulnerability and SBOM gate (no push)
+        run: |
+          sh scripts/scan-container.sh "nexus-titan-acceptance:$(git rev-parse --short HEAD)" evidence/priority-closeout/security/image
+      - name: Preserve scanner reports, including failed gates
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: titan-container-security
+          path: evidence/priority-closeout/security/image
+          if-no-files-found: warn

@@ -36,7 +36,7 @@ export function quarantineRestoredEnterprise(s){
    s.audit(t,'offline-operator','batch.restore_paused',r.id)
   }
   // Restoring an older snapshot must never resurrect a consequential approval or uncertain dispatch.
-  for(const kind of ['mutation_approval','agent_delegation'])for(const r of list(s,t,kind,100))if(['pending','dispatching'].includes(r.data.state)){
+  for(const kind of ['mutation_approval','agent_delegation','gpu_permit'])for(const r of list(s,t,kind,100))if(['pending','dispatching','approved','claimed'].includes(r.data.state)){
    put(s,t,kind,r.id,{...r.data,state:'restore_quarantined'});paused++
    s.audit(t,'offline-operator',kind+'.restore_quarantined',r.id)
   }

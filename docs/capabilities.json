@@ -3743,12 +3743,20 @@
     "title": "Speech endpoint detection",
     "specification": "Implement speech endpoint detection as a distinct, discoverable operation in Live Voice, Vision and Generative AI. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise speech endpoint detection with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0141",
+        "source": "tests/priority-closeout-endpoint.test.mjs",
+        "implementation": "public/voice-endpoint.js",
+        "result": "evidence/priority-closeout/targeted-results.txt",
+        "scope": "Generated PCM endpoint, initial silence, duration cap and invalid samples. No physical microphone accuracy."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Generated PCM endpoint, initial silence, duration cap and invalid samples. No physical microphone accuracy."
     }
   },
   {
@@ -4949,12 +4957,20 @@
     "title": "Passkey enrollment",
     "specification": "Implement passkey enrollment as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise passkey enrollment with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "WebAuthn opt-in fails closed; actual software ES256 registration, signature, replay, origin and revocation",
+        "source": "tests/consolidation.test.mjs",
+        "implementation": "src/passkeys.mjs",
+        "result": "evidence/priority-closeout/targeted-results.txt",
+        "scope": "Existing actual software ES256 enrollment and signed authentication rerun; challenge replay, bad origin and revocation denied. No physical passkey or browser rerun."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Existing actual software ES256 enrollment and signed authentication rerun; challenge replay, bad origin and revocation denied. No physical passkey or browser rerun."
     }
   },
   {
@@ -6120,12 +6136,20 @@
     "title": "Regression test runner",
     "specification": "Implement regression test runner as a distinct, discoverable operation in Software Engineering, Cloud and DevOps. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise regression test runner with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0259",
+        "source": "tests/priority-closeout-runner.test.mjs",
+        "implementation": "scripts/priority-regression.mjs",
+        "result": "evidence/priority-closeout/targeted-results.txt",
+        "scope": "Actual three subprocess stages and deliberate failed stage; full project suites separately passed."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual three subprocess stages and deliberate failed stage; full project suites separately passed."
     }
   },
   {
@@ -6324,12 +6348,20 @@
     "title": "Remote GPU authorization",
     "specification": "Implement remote gpu authorization as a distinct, discoverable operation in Software Engineering, Cloud and DevOps. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise remote gpu authorization with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0268",
+        "source": "tests/priority-closeout-gpu.test.mjs",
+        "implementation": "src/gpu-authorization.mjs",
+        "result": "evidence/priority-closeout/targeted-results.txt",
+        "scope": "Actual one-shot encrypted permit, cost ceiling, different approver, denial and restore quarantine. No remote dispatch, GPU training or measured costs."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual one-shot encrypted permit, cost ceiling, different approver, denial and restore quarantine. No remote dispatch, GPU training or measured costs."
     }
   },
   {
@@ -9817,12 +9849,20 @@
     "title": "GPU capability negotiation",
     "specification": "Implement gpu capability negotiation as a distinct, discoverable operation in Distributed compute. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise gpu capability negotiation with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0371",
+        "source": "tests/priority-closeout-mac-gpu.test.mjs",
+        "implementation": "ml/gpu_train.py; ml/verify_gpu_receipt.py; ml/hardware_probe.py",
+        "result": "evidence/priority-closeout/mac-gpu-replay.txt",
+        "scope": "User-supplied Mac MPS training: 40 epochs, 6.171 s, 100% holdout; all four digests match tracked dataset/config and artifact, CPU replay 30/30, tampered artifact and unsupported GPU device denied. Not independent GPU attestation or CUDA acceptance."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "User-supplied Mac MPS training: 40 epochs, 6.171 s, 100% holdout; all four digests match tracked dataset/config and artifact, CPU replay 30/30, tampered artifact and unsupported GPU device denied. Not independent GPU attestation or CUDA acceptance."
     }
   },
   {
@@ -15656,8 +15696,20 @@
     "title": "Dependency vulnerability inventory",
     "specification": "Implement dependency vulnerability inventory as a distinct, discoverable operation in Security research. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise dependency vulnerability inventory with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0781",
+        "source": "tests/priority-closeout-scan.test.mjs",
+        "implementation": "scripts/vulnerability-gate.py",
+        "result": "evidence/priority-closeout/targeted-results.txt",
+        "scope": "Actual supplied Mac Trivy report reconciled, blocking 119 findings; fail-closed gate tested. No new container scan; remediation remains unverified."
+      }
+    ],
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Actual supplied Mac Trivy report reconciled, blocking 119 findings; fail-closed gate tested. No new container scan; remediation remains unverified."
+    }
   },
   {
     "id": "TITAN-0782",
@@ -15788,8 +15840,20 @@
     "title": "Security incident playbook",
     "specification": "Implement security incident playbook as a distinct, discoverable operation in Security research. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise security incident playbook with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0789",
+        "source": "tests/priority-closeout-incident.test.mjs",
+        "implementation": "src/security-incident.mjs",
+        "result": "evidence/priority-closeout/targeted-results.txt",
+        "scope": "Actual HTTP containment revokes session, disables account, cancels queued job and verifies audit; tenant and role denial; isolated SQLite only."
+      }
+    ],
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Actual HTTP containment revokes session, disables account, cancels queued job and verifies audit; tenant and role denial; isolated SQLite only."
+    }
   },
   {
     "id": "TITAN-0790",

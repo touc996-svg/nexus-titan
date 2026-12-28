@@ -1,0 +1,6 @@
+Chromium browser test attempted: exit failure, /usr/bin/chromium wrapper could not exec /usr/lib/chromium/chromium (not found). Playwright download failed; no screenshots generated.
+PostgreSQL runtime attempted: SQLite fixture exported successfully; initdb ENOENT, so no fresh PostgreSQL acceptance.
+Docker, Trivy, Terraform, PostgreSQL server binary absent in this environment. No fresh image scan, build, Terraform validation or failover. No AWS authorization requested or resources provisioned.
+Physical microphone, camera, speaker, screen capture, Apple MPS/CUDA, Vosk model, Diffusers image/video models and independent assessor unavailable.
+
+Subsequent Mac MPS receipt supplied by user: all four digests verified and CPU holdout replay 30/30; no GPU rerun here.

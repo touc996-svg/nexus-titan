@@ -17,10 +17,10 @@ export async function runAcceptance({mode='all',unitFile=null,output=console.log
  const runs=[]
  for(const c of commands){
   const env={...process.env};delete env.NODE_TEST_CONTEXT
-  const started=Date.now(),child=spawn(c.bin,c.args,{env,stdio:['ignore','pipe','pipe']})
+  const started=Date.now(),child=spawn(c.bin,c.args,{env,stdio:['ignore','pipe','pipe'],signal:AbortSignal.timeout(c.name==='registry'?15000:180000)})
   child.stdout.on('data',b=>output(b.toString()));child.stderr.on('data',b=>output(b.toString()))
   let code
-  try{[code]=await once(child,'exit')}catch{code=null}
+  try{[code]=await once(child,'close')}catch{code=null}
   runs.push({name:c.name,exitCode:code,elapsedMs:Date.now()-started,passed:code===0})
  }
  return {mode,files:mode==='unit'?[unitFile]:files,runs,passed:runs.every(c=>c.passed),scope:'Actual local process exit status; does not certify external acceptance.'}

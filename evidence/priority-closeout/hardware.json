@@ -1,0 +1,1 @@
+{"cpu": {"available": true, "numpy": "2.3.5", "observed": [4.0, 10.0], "machine": "x86_64"}, "gpu": {"mps": {"available": false, "reason": "torch_unavailable_or_probe_failed"}, "cuda": {"available": false, "reason": "torch_unavailable_or_probe_failed"}}}

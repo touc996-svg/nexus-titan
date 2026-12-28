@@ -42,16 +42,27 @@ until test "$(query 55445 "SELECT count(*) FROM failover_markers WHERE value='re
 done
 test "$(query 55445 'SELECT pg_is_in_recovery()')" = t
 test "$(query 55444 "SELECT count(*) FROM pg_stat_replication WHERE state='streaming'")" = 1
+# A health-only promotion is insufficient: reject while the original leader accepts SQL.
+fenced(){
+ status=0
+ pg_ctl -D "$D/primary" status >/dev/null 2>&1 || status=$?
+ test "$status" = 3 && test ! -e "$D/primary/postmaster.pid" && ! query 55444 'SELECT 1' >/dev/null 2>&1
+}
+if fenced; then echo 'Fence check incorrectly permitted a running primary' >&2; exit 1; fi
+start_ms=$(node -e 'console.log(Date.now())')
 # In the disposable fixture only: stop the original leader and verify its process and socket are gone.
 pg_ctl -D "$D/primary" -m fast -w stop >/dev/null
 status=0
 pg_ctl -D "$D/primary" status >/dev/null 2>&1 || status=$?
 test "$status" = 3
 test ! -e "$D/primary/postmaster.pid"
-if query 55444 'SELECT 1' >/dev/null 2>&1; then echo 'Unsafe leader still available; refusing promotion' >&2; exit 1; fi
+fenced || { echo "Unsafe leader still available; refusing promotion" >&2; exit 1; }
 # Deterministic automated promotion after explicit fencing, not a split-brain-prone health-only algorithm.
 pg_ctl -D "$D/standby" -w -t 60 promote >/dev/null
 test "$(query 55445 'SELECT pg_is_in_recovery()')" = f
 query 55445 "INSERT INTO failover_markers VALUES ('after-promotion')" >/dev/null
 test "$(query 55445 'SELECT string_agg(value,'"'|'"' ORDER BY value) FROM failover_markers')" = 'after-promotion|before-backup|replicated-before-fence'
+fenced || { echo "Old primary is no longer fenced" >&2; exit 1; }
+end_ms=$(node -e 'console.log(Date.now())')
+printf '{"failoverElapsedMs":%s,"replicatedMarkersLost":0,"scope":"controlled SQL fence-to-write; not application RTO or production RPO"}\n' "$((end_ms-start_ms))"
 echo 'PASS: actual streaming standby, verified leader fencing, automated promotion and post-failover writes. No production cluster, automatic failure detection, client reroute or HA claim.'

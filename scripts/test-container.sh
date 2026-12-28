@@ -24,5 +24,5 @@ echo 'PASS: real image build and nonroot/network-isolated/read-only runtime heal
 # The scanner is independently installed/pinned by operator or CI; fail if a requested scan cannot run.
 if test "${TITAN_CONTAINER_SCAN:-NO}" = YES; then
  command -v trivy >/dev/null
- trivy image --scanners vuln --severity HIGH,CRITICAL --exit-code 1 "$tag"
+ sh scripts/scan-container.sh "$tag" evidence/priority-closeout/security/image
 fi

@@ -1,0 +1,38 @@
+{
+  "imageId": "sha256:0851add7d4f2b3e5d7d0bede31088cb1f4e1f5a7aa7166235e0fe58e8e0d8e4e",
+  "createdAt": "2026-12-28T13:26:06.828029-05:00",
+  "severityCounts": {
+    "HIGH": 117,
+    "CRITICAL": 2
+  },
+  "blockingComponents": {
+    "dpkg": 1,
+    "gzip": 1,
+    "libacl1": 1,
+    "libc-bin": 1,
+    "libc6": 1,
+    "libgssapi-krb5-2": 17,
+    "libk5crypto3": 17,
+    "libkrb5-3": 17,
+    "libkrb5support0": 17,
+    "libncursesw6": 1,
+    "libpython3.11-minimal": 1,
+    "libpython3.11-stdlib": 1,
+    "libsqlite3-0": 8,
+    "libsystemd0": 1,
+    "libtinfo6": 1,
+    "libudev1": 1,
+    "ncurses-base": 1,
+    "ncurses-bin": 1,
+    "perl-base": 1,
+    "python3.11": 1,
+    "python3.11-minimal": 1,
+    "python3.11-venv": 1,
+    "zlib1g": 1,
+    "promzard": 1,
+    "tar": 22,
+    "setuptools": 2
+  },
+  "passed": false,
+  "scope": "Observed Trivy report only; no exploitability or production security certification."
+}

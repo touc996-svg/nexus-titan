@@ -1,0 +1,10 @@
+{"capabilityId":"TITAN-0371","reportedMacDevice":"mps","reportedHardware":"arm64","reportedTorch":"2.16.0","reportedElapsedMs":6170.984583004611,"epochs":40,"reportedHoldoutLoss":0.00041140540270134807,"observedCpuHoldoutLoss":0.0004114067953770781,"observedCpuHoldoutAccuracy":1,"examples":30,"artifactDigest":"091b378874869357ed05e3ef6843b5ff3cf929854bd1a94404abdd51bdfefb15","digestChecks":4,"unsupportedDeviceDenied":true,"scope":"User-supplied Mac MPS receipt; local artifact integrity and CPU holdout replay verified. Not independent GPU attestation or CUDA validation.","tamperedWeightsDenied":true}
+✔ TITAN-0371 supplied Mac MPS receipt integrity, portable holdout replay and unsupported device denial (547.907684ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 753.862759
