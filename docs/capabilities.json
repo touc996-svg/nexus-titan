@@ -2513,12 +2513,20 @@
     "title": "Agent mission status UI",
     "specification": "Implement agent mission status ui as a distinct, discoverable operation in Multi-Agent Intelligence and Execution. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise agent mission status ui with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0100",
+        "source": "scripts/browser-priority-closeout.py",
+        "implementation": "public/app.js; src/local-tts.mjs",
+        "result": "evidence/priority-closeout/final-validation/browser.txt",
+        "scope": "Real Chromium mission filter/open, completed persisted job, 3 steps and downloaded receipt."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Real Chromium mission filter/open, completed persisted job, 3 steps and downloaded receipt."
     }
   },
   {
@@ -3668,12 +3676,20 @@
     "title": "Microphone permission control",
     "specification": "Implement microphone permission control as a distinct, discoverable operation in Live Voice, Vision and Generative AI. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise microphone permission control with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0136",
+        "source": "scripts/browser-priority-closeout.py",
+        "implementation": "public/app.js; src/local-tts.mjs",
+        "result": "evidence/priority-closeout/final-validation/browser.txt",
+        "scope": "Real Chromium permission API denied/granted and unavailable state; generated WebAudio track positive fixture. Physical device not tested."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Real Chromium permission API denied/granted and unavailable state; generated WebAudio track positive fixture. Physical device not tested."
     }
   },
   {
@@ -3683,12 +3699,20 @@
     "title": "Camera permission control",
     "specification": "Implement camera permission control as a distinct, discoverable operation in Live Voice, Vision and Generative AI. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise camera permission control with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0137",
+        "source": "scripts/browser-priority-closeout.py",
+        "implementation": "public/app.js; src/local-tts.mjs",
+        "result": "evidence/priority-closeout/final-validation/browser.txt",
+        "scope": "Real Chromium permission API denied/granted and unavailable state; generated canvas track positive fixture. Physical device not tested."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Real Chromium permission API denied/granted and unavailable state; generated canvas track positive fixture. Physical device not tested."
     }
   },
   {
@@ -3698,12 +3722,20 @@
     "title": "Audio stream start",
     "specification": "Implement audio stream start as a distinct, discoverable operation in Live Voice, Vision and Generative AI. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise audio stream start with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0138",
+        "source": "scripts/browser-priority-closeout.py",
+        "implementation": "public/app.js; src/local-tts.mjs",
+        "result": "evidence/priority-closeout/final-validation/browser.txt",
+        "scope": "Actual browser WebAudio MediaStreamTrack started; generated-track fixture, not physical microphone."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual browser WebAudio MediaStreamTrack started; generated-track fixture, not physical microphone."
     }
   },
   {
@@ -3713,12 +3745,20 @@
     "title": "Audio stream stop",
     "specification": "Implement audio stream stop as a distinct, discoverable operation in Live Voice, Vision and Generative AI. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise audio stream stop with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0139",
+        "source": "scripts/browser-priority-closeout.py",
+        "implementation": "public/app.js; src/local-tts.mjs",
+        "result": "evidence/priority-closeout/final-validation/browser.txt",
+        "scope": "Actual browser WebAudio MediaStreamTrack ended; generated-track fixture, not physical microphone."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual browser WebAudio MediaStreamTrack ended; generated-track fixture, not physical microphone."
     }
   },
   {
@@ -3766,12 +3806,20 @@
     "title": "Streaming speech recognition",
     "specification": "Implement streaming speech recognition as a distinct, discoverable operation in Live Voice, Vision and Generative AI. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise streaming speech recognition with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0142",
+        "source": "scripts/test-command-asr.mjs",
+        "implementation": "ml/command_asr.py; ml/stream_asr.py; src/streaming-speech.mjs",
+        "result": "evidence/priority-closeout/final-validation/asr.txt",
+        "scope": "Real narrow three-command learned acoustic recognizer, 9 training examples, 3/3 held-out synthesized speeds, 7 nonempty partials and silence rejected through real HTTP chunks. No human microphone or general Vosk accuracy."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Real narrow three-command learned acoustic recognizer, 9 training examples, 3/3 held-out synthesized speeds, 7 nonempty partials and silence rejected through real HTTP chunks. No human microphone or general Vosk accuracy."
     }
   },
   {
@@ -3819,12 +3867,20 @@
     "title": "Speech synthesis playback",
     "specification": "Implement speech synthesis playback as a distinct, discoverable operation in Live Voice, Vision and Generative AI. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise speech synthesis playback with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0145",
+        "source": "scripts/browser-priority-closeout.py",
+        "implementation": "public/app.js; src/local-tts.mjs",
+        "result": "evidence/priority-closeout/final-validation/browser.txt",
+        "scope": "Actual offline eSpeak NG waveform decoded and played by Chromium; physical speaker not auditioned."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual offline eSpeak NG waveform decoded and played by Chromium; physical speaker not auditioned."
     }
   },
   {
@@ -3834,12 +3890,20 @@
     "title": "Playback interruption",
     "specification": "Implement playback interruption as a distinct, discoverable operation in Live Voice, Vision and Generative AI. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise playback interruption with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0146",
+        "source": "scripts/browser-priority-closeout.py",
+        "implementation": "public/app.js; src/local-tts.mjs",
+        "result": "evidence/priority-closeout/final-validation/browser.txt",
+        "scope": "Actual playing Chromium audio paused, interrupt control disabled; no physical speaker claim."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual playing Chromium audio paused, interrupt control disabled; no physical speaker claim."
     }
   },
   {
@@ -3849,12 +3913,20 @@
     "title": "Echo cancellation configuration",
     "specification": "Implement echo cancellation configuration as a distinct, discoverable operation in Live Voice, Vision and Generative AI. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise echo cancellation configuration with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0147",
+        "source": "scripts/browser-priority-closeout.py",
+        "implementation": "public/app.js; src/local-tts.mjs",
+        "result": "evidence/priority-closeout/final-validation/browser.txt",
+        "scope": "Actual browser UI forwards echo cancellation true/false to generated-track fixture; physical echo suppression not tested."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual browser UI forwards echo cancellation true/false to generated-track fixture; physical echo suppression not tested."
     }
   },
   {
@@ -3864,12 +3936,20 @@
     "title": "Voice session turn memory",
     "specification": "Implement voice session turn memory as a distinct, discoverable operation in Live Voice, Vision and Generative AI. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise voice session turn memory with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0148",
+        "source": "scripts/browser-priority-closeout.py",
+        "implementation": "public/app.js; src/local-tts.mjs",
+        "result": "evidence/priority-closeout/final-validation/browser.txt",
+        "scope": "Actual browser second text request carries bounded prior visual context; controlled local provider response, not natural conversation quality."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual browser second text request carries bounded prior visual context; controlled local provider response, not natural conversation quality."
     }
   },
   {
@@ -3894,12 +3974,20 @@
     "title": "Voice session recovery",
     "specification": "Implement voice session recovery as a distinct, discoverable operation in Live Voice, Vision and Generative AI. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise voice session recovery with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0150",
+        "source": "scripts/browser-priority-closeout.py",
+        "implementation": "public/app.js; src/local-tts.mjs",
+        "result": "evidence/priority-closeout/final-validation/browser.txt",
+        "scope": "Actual browser reset retains completed turns and requires fresh consent; generated-track fixture."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual browser reset retains completed turns and requires fresh consent; generated-track fixture."
     }
   },
   {
@@ -3924,12 +4012,20 @@
     "title": "Camera frame capture",
     "specification": "Implement camera frame capture as a distinct, discoverable operation in Live Voice, Vision and Generative AI. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise camera frame capture with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0152",
+        "source": "scripts/browser-priority-closeout.py",
+        "implementation": "public/app.js; src/local-tts.mjs",
+        "result": "evidence/priority-closeout/final-validation/browser.txt",
+        "scope": "Actual generated canvas video track current frame captured and sent by Chromium; physical camera/screen sharing not accepted."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual generated canvas video track current frame captured and sent by Chromium; physical camera/screen sharing not accepted."
     }
   },
   {
@@ -4124,12 +4220,20 @@
     "title": "Image generation authorization",
     "specification": "Implement image generation authorization as a distinct, discoverable operation in Live Voice, Vision and Generative AI. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise image generation authorization with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0162",
+        "source": "tests/priority-closeout-media-execution.test.mjs",
+        "implementation": "ml/synthetic_media.py; src/generative-media.mjs",
+        "result": "evidence/priority-closeout/final-validation/media.txt",
+        "scope": "Real 128-example trained original conditional latent image model, decoded PNG, seed variation, step-up/consent, tenant denial and deletion. Synthetic circle/square only, Diffusers unverified."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Real 128-example trained original conditional latent image model, decoded PNG, seed variation, step-up/consent, tenant denial and deletion. Synthetic circle/square only, Diffusers unverified."
     }
   },
   {
@@ -4154,12 +4258,20 @@
     "title": "Video generation authorization",
     "specification": "Implement video generation authorization as a distinct, discoverable operation in Live Voice, Vision and Generative AI. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise video generation authorization with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0164",
+        "source": "tests/priority-closeout-media-execution.test.mjs",
+        "implementation": "ml/synthetic_media.py; src/generative-media.mjs",
+        "result": "evidence/priority-closeout/final-validation/media.txt",
+        "scope": "Real 128-example trained original conditional latent video model, decoded 8-frame MP4, seed variation, step-up/consent, tenant denial and deletion. Synthetic circle/square only, Diffusers unverified."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Real 128-example trained original conditional latent video model, decoded 8-frame MP4, seed variation, step-up/consent, tenant denial and deletion. Synthetic circle/square only, Diffusers unverified."
     }
   },
   {
@@ -5079,12 +5191,20 @@
     "title": "Database row-level security",
     "specification": "Implement database row-level security as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise database row-level security with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0203",
+        "source": "scripts/test-postgres-closeout.mjs",
+        "implementation": "postgres/schema-v5.sql; postgres/enterprise-v5.sql; scripts/test-postgres-closeout.mjs",
+        "result": "evidence/priority-closeout/final-validation/postgres.txt",
+        "scope": "Actual PostgreSQL 17.12 RLS original SQL plus separate SCRAM tenant connections, cross-tenant reads/writes and spoof denied. Unix-socket app guard preserved; current runtime via direct SQL only."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual PostgreSQL 17.12 RLS original SQL plus separate SCRAM tenant connections, cross-tenant reads/writes and spoof denied. Unix-socket app guard preserved; current runtime via direct SQL only."
     }
   },
   {
@@ -15862,8 +15982,21 @@
     "title": "Penetration test evidence",
     "specification": "Implement penetration test evidence as a distinct, discoverable operation in Security research. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise penetration test evidence with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0790",
+        "source": "tests/priority-closeout-adversarial.test.mjs",
+        "implementation": "src/server.mjs; src/store.mjs",
+        "result": "evidence/priority-closeout/final-validation/adversarial.txt",
+        "scope": "Nine actual isolated HTTP adversarial assertions matched expected results; self-assessment only, independent penetration assessment remains mandatory."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Nine actual isolated HTTP adversarial assertions matched expected results; self-assessment only, independent penetration assessment remains mandatory."
+    }
   },
   {
     "id": "TITAN-0791",
@@ -16305,8 +16438,21 @@
     "title": "Database failover rehearsal",
     "specification": "Implement database failover rehearsal as a distinct, discoverable operation in Systems reliability. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise database failover rehearsal with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0833",
+        "source": "scripts/test-postgres-closeout.mjs",
+        "implementation": "postgres/schema-v5.sql; postgres/enterprise-v5.sql; scripts/test-postgres-closeout.mjs",
+        "result": "evidence/priority-closeout/final-validation/postgres.txt",
+        "scope": "Actual PostgreSQL 17.12 streaming replica, cold consistent copy, committed record replicated, fenced promotion, new SQL tenant connection and write; observed 229ms SQL fence-to-write; not production HA, PITR or application reconnection."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Actual PostgreSQL 17.12 streaming replica, cold consistent copy, committed record replicated, fenced promotion, new SQL tenant connection and write; observed 229ms SQL fence-to-write; not production HA, PITR or application reconnection."
+    }
   },
   {
     "id": "TITAN-0834",
@@ -16315,8 +16461,21 @@
     "title": "Split brain prevention check",
     "specification": "Implement split brain prevention check as a distinct, discoverable operation in Systems reliability. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise split brain prevention check with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0834",
+        "source": "scripts/test-postgres-closeout.mjs",
+        "implementation": "postgres/schema-v5.sql; postgres/enterprise-v5.sql; scripts/test-postgres-closeout.mjs",
+        "result": "evidence/priority-closeout/final-validation/postgres.txt",
+        "scope": "Actual PostgreSQL 17.12 running primary fence rejected, stopped primary fenced and old primary unreachable after promotion; local process/socket checks, no distributed fencing."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Actual PostgreSQL 17.12 running primary fence rejected, stopped primary fenced and old primary unreachable after promotion; local process/socket checks, no distributed fencing."
+    }
   },
   {
     "id": "TITAN-0835",

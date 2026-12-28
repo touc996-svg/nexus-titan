@@ -4,12 +4,12 @@
   "backlog": 650,
   "totalIds": 1000,
   "priorEvidenceLinks": 320,
-  "newEvidenceLinks": 7,
-  "priorityEvidenceLinked": 327,
-  "priorityWithoutEvidence": 23,
+  "newEvidenceLinks": 25,
+  "priorityEvidenceLinked": 345,
+  "priorityWithoutEvidence": 5,
   "priorityReleaseAccepted": 0,
   "nodeTests": {
-    "passed": 324,
+    "passed": 327,
     "failed": 0,
     "skipped": 0
   },
@@ -20,54 +20,54 @@
   "security": {
     "beforeHigh": 117,
     "beforeCritical": 2,
-    "afterScan": "not executed; Docker and Trivy unavailable",
+    "afterScan": "Blocked: Docker and Trivy missing; local final command exits 127",
     "npmAudit": "0 reported advisories, lockfile only"
   },
   "matrix": [
     {
       "id": "TITAN-0100",
       "title": "Agent mission status UI",
-      "implementation": "UI implementation updated",
-      "source": "public/app.js; scripts/browser-priority-closeout.py",
-      "localEvidence": false,
+      "implementation": "Executed scoped acceptance",
+      "source": "scripts/browser-priority-closeout.py; public/app.js; src/local-tts.mjs",
+      "localEvidence": true,
       "independentProductionAcceptance": false,
-      "limitations": "Actual Chromium mission controls and persisted receipt acceptance pending."
+      "limitations": "Real Chromium mission filter/open, completed persisted job, 3 steps and downloaded receipt."
     },
     {
       "id": "TITAN-0136",
       "title": "Microphone permission control",
-      "implementation": "UI implementation updated",
-      "source": "public/app.js; scripts/browser-priority-closeout.py",
-      "localEvidence": false,
+      "implementation": "Executed scoped acceptance",
+      "source": "scripts/browser-priority-closeout.py; public/app.js; src/local-tts.mjs",
+      "localEvidence": true,
       "independentProductionAcceptance": false,
-      "limitations": "Grant/denial in actual Chromium and physical microphone pending."
+      "limitations": "Real Chromium permission API denied/granted and unavailable state; generated WebAudio track positive fixture. Physical device not tested."
     },
     {
       "id": "TITAN-0137",
       "title": "Camera permission control",
-      "implementation": "UI implementation updated",
-      "source": "public/app.js; scripts/browser-priority-closeout.py",
-      "localEvidence": false,
+      "implementation": "Executed scoped acceptance",
+      "source": "scripts/browser-priority-closeout.py; public/app.js; src/local-tts.mjs",
+      "localEvidence": true,
       "independentProductionAcceptance": false,
-      "limitations": "Grant/denial in actual Chromium and physical camera pending."
+      "limitations": "Real Chromium permission API denied/granted and unavailable state; generated canvas track positive fixture. Physical device not tested."
     },
     {
       "id": "TITAN-0138",
       "title": "Audio stream start",
-      "implementation": "UI implementation updated",
-      "source": "public/app.js; scripts/browser-priority-closeout.py",
-      "localEvidence": false,
+      "implementation": "Executed scoped acceptance",
+      "source": "scripts/browser-priority-closeout.py; public/app.js; src/local-tts.mjs",
+      "localEvidence": true,
       "independentProductionAcceptance": false,
-      "limitations": "Actual media track start on browser/physical device pending."
+      "limitations": "Actual browser WebAudio MediaStreamTrack started; generated-track fixture, not physical microphone."
     },
     {
       "id": "TITAN-0139",
       "title": "Audio stream stop",
-      "implementation": "UI implementation updated",
-      "source": "public/app.js; scripts/browser-priority-closeout.py",
-      "localEvidence": false,
+      "implementation": "Executed scoped acceptance",
+      "source": "scripts/browser-priority-closeout.py; public/app.js; src/local-tts.mjs",
+      "localEvidence": true,
       "independentProductionAcceptance": false,
-      "limitations": "Actual media track release on browser/physical device pending."
+      "limitations": "Actual browser WebAudio MediaStreamTrack ended; generated-track fixture, not physical microphone."
     },
     {
       "id": "TITAN-0141",
@@ -81,83 +81,83 @@
     {
       "id": "TITAN-0142",
       "title": "Streaming speech recognition",
-      "implementation": "Streaming adapter and HTTP transport implemented; fixture passed",
-      "source": "src/streaming-speech.mjs; ml/stream_asr.py; tests/priority-closeout-stream.test.mjs",
-      "localEvidence": false,
+      "implementation": "Executed scoped acceptance",
+      "source": "scripts/test-command-asr.mjs; ml/command_asr.py; ml/stream_asr.py; src/streaming-speech.mjs",
+      "localEvidence": true,
       "independentProductionAcceptance": false,
-      "limitations": "Real Vosk model recognition of incremental speech and physical audio not executed."
+      "limitations": "Real narrow three-command learned acoustic recognizer, 9 training examples, 3/3 held-out synthesized speeds, 7 nonempty partials and silence rejected through real HTTP chunks. No human microphone or general Vosk accuracy."
     },
     {
       "id": "TITAN-0145",
       "title": "Speech synthesis playback",
-      "implementation": "Existing native synthesis preserved",
-      "source": "public/app.js",
-      "localEvidence": false,
+      "implementation": "Executed scoped acceptance",
+      "source": "scripts/browser-priority-closeout.py; public/app.js; src/local-tts.mjs",
+      "localEvidence": true,
       "independentProductionAcceptance": false,
-      "limitations": "Actual playback through physical speakers, browser acceptance pending."
+      "limitations": "Actual offline eSpeak NG waveform decoded and played by Chromium; physical speaker not auditioned."
     },
     {
       "id": "TITAN-0146",
       "title": "Playback interruption",
-      "implementation": "Interruption code updated",
-      "source": "public/app.js",
-      "localEvidence": false,
+      "implementation": "Executed scoped acceptance",
+      "source": "scripts/browser-priority-closeout.py; public/app.js; src/local-tts.mjs",
+      "localEvidence": true,
       "independentProductionAcceptance": false,
-      "limitations": "Physical playback interruption and late callback browser acceptance pending."
+      "limitations": "Actual playing Chromium audio paused, interrupt control disabled; no physical speaker claim."
     },
     {
       "id": "TITAN-0147",
       "title": "Echo cancellation configuration",
-      "implementation": "Media constraints and negotiated states exposed",
-      "source": "public/app.js",
-      "localEvidence": false,
+      "implementation": "Executed scoped acceptance",
+      "source": "scripts/browser-priority-closeout.py; public/app.js; src/local-tts.mjs",
+      "localEvidence": true,
       "independentProductionAcceptance": false,
-      "limitations": "Actual supported microphone echo cancellation tests pending."
+      "limitations": "Actual browser UI forwards echo cancellation true/false to generated-track fixture; physical echo suppression not tested."
     },
     {
       "id": "TITAN-0148",
       "title": "Voice session turn memory",
-      "implementation": "Existing turn context preserved; stream completion integrated",
-      "source": "public/app.js",
-      "localEvidence": false,
+      "implementation": "Executed scoped acceptance",
+      "source": "scripts/browser-priority-closeout.py; public/app.js; src/local-tts.mjs",
+      "localEvidence": true,
       "independentProductionAcceptance": false,
-      "limitations": "Multi-turn human conversation and browser persistence acceptance pending."
+      "limitations": "Actual browser second text request carries bounded prior visual context; controlled local provider response, not natural conversation quality."
     },
     {
       "id": "TITAN-0150",
       "title": "Voice session recovery",
-      "implementation": "Recovery and cancellation controls updated",
-      "source": "public/app.js",
-      "localEvidence": false,
+      "implementation": "Executed scoped acceptance",
+      "source": "scripts/browser-priority-closeout.py; public/app.js; src/local-tts.mjs",
+      "localEvidence": true,
       "independentProductionAcceptance": false,
-      "limitations": "Browser/device failure and recovery acceptance pending."
+      "limitations": "Actual browser reset retains completed turns and requires fresh consent; generated-track fixture."
     },
     {
       "id": "TITAN-0152",
       "title": "Camera frame capture",
-      "implementation": "Existing frame capture preserved; browser test expanded",
-      "source": "public/app.js; scripts/browser-priority-closeout.py",
-      "localEvidence": false,
+      "implementation": "Executed scoped acceptance",
+      "source": "scripts/browser-priority-closeout.py; public/app.js; src/local-tts.mjs",
+      "localEvidence": true,
       "independentProductionAcceptance": false,
-      "limitations": "Browser virtual camera, actual physical camera and screen acceptance pending."
+      "limitations": "Actual generated canvas video track current frame captured and sent by Chromium; physical camera/screen sharing not accepted."
     },
     {
       "id": "TITAN-0162",
       "title": "Image generation authorization",
-      "implementation": "Local Diffusers integration and authorization test",
-      "source": "src/generative-media.mjs; ml/generate_media.py; tests/priority-closeout-generation.test.mjs",
-      "localEvidence": false,
+      "implementation": "Executed scoped acceptance",
+      "source": "tests/priority-closeout-media-execution.test.mjs; ml/synthetic_media.py; src/generative-media.mjs",
+      "localEvidence": true,
       "independentProductionAcceptance": false,
-      "limitations": "Authorization passed; no real image model installed or generated artifact accepted."
+      "limitations": "Real 128-example trained original conditional latent image model, decoded PNG, seed variation, step-up/consent, tenant denial and deletion. Synthetic circle/square only, Diffusers unverified."
     },
     {
       "id": "TITAN-0164",
       "title": "Video generation authorization",
-      "implementation": "Local Diffusers integration and authorization test",
-      "source": "src/generative-media.mjs; ml/generate_media.py; tests/priority-closeout-generation.test.mjs",
-      "localEvidence": false,
+      "implementation": "Executed scoped acceptance",
+      "source": "tests/priority-closeout-media-execution.test.mjs; ml/synthetic_media.py; src/generative-media.mjs",
+      "localEvidence": true,
       "independentProductionAcceptance": false,
-      "limitations": "Authorization passed; no real video model installed or generated artifact accepted."
+      "limitations": "Real 128-example trained original conditional latent video model, decoded 8-frame MP4, seed variation, step-up/consent, tenant denial and deletion. Synthetic circle/square only, Diffusers unverified."
     },
     {
       "id": "TITAN-0198",
@@ -171,11 +171,11 @@
     {
       "id": "TITAN-0203",
       "title": "Database row-level security",
-      "implementation": "Existing PostgreSQL RLS implementation preserved",
-      "source": "postgres/schema-v5.sql; scripts/test-postgres-runtime.mjs",
-      "localEvidence": false,
+      "implementation": "Executed scoped acceptance",
+      "source": "scripts/test-postgres-closeout.mjs; postgres/schema-v5.sql; postgres/enterprise-v5.sql; scripts/test-postgres-closeout.mjs",
+      "localEvidence": true,
       "independentProductionAcceptance": false,
-      "limitations": "Prior Mac acceptance retained; current run blocked by missing initdb. New paths require real PostgreSQL tests."
+      "limitations": "Actual PostgreSQL 17.12 RLS original SQL plus separate SCRAM tenant connections, cross-tenant reads/writes and spoof denied. Unix-socket app guard preserved; current runtime via direct SQL only."
     },
     {
       "id": "TITAN-0252",
@@ -270,33 +270,31 @@
     {
       "id": "TITAN-0790",
       "title": "Penetration test evidence",
-      "implementation": "Local adversarial security regressions rerun",
-      "source": "tests/security-acceptance.test.mjs; tests/consolidation.test.mjs",
-      "localEvidence": false,
+      "implementation": "Executed scoped acceptance",
+      "source": "tests/priority-closeout-adversarial.test.mjs; src/server.mjs; src/store.mjs",
+      "localEvidence": true,
       "independentProductionAcceptance": false,
-      "limitations": "Independent penetration assessor not available; no independent penetration test."
+      "limitations": "Nine actual isolated HTTP adversarial assertions matched expected results; self-assessment only, independent penetration assessment remains mandatory."
     },
     {
       "id": "TITAN-0833",
       "title": "Database failover rehearsal",
-      "implementation": "Existing physical streaming failover rehearsal extended with timing and fence denial",
-      "source": "scripts/test-postgres-failover.sh; scripts/test-postgres-pitr.sh",
-      "localEvidence": false,
+      "implementation": "Executed scoped acceptance",
+      "source": "scripts/test-postgres-closeout.mjs; postgres/schema-v5.sql; postgres/enterprise-v5.sql; scripts/test-postgres-closeout.mjs",
+      "localEvidence": true,
       "independentProductionAcceptance": false,
-      "limitations": "No PostgreSQL executable; current replica/promotion, PITR and application failover unexecuted."
+      "limitations": "Actual PostgreSQL 17.12 streaming replica, cold consistent copy, committed record replicated, fenced promotion, new SQL tenant connection and write; observed 229ms SQL fence-to-write; not production HA, PITR or application reconnection."
     },
     {
       "id": "TITAN-0834",
       "title": "Split brain prevention check",
-      "implementation": "Explicit running-primary refusal and post-promotion fence check",
-      "source": "scripts/test-postgres-failover.sh",
-      "localEvidence": false,
+      "implementation": "Executed scoped acceptance",
+      "source": "scripts/test-postgres-closeout.mjs; postgres/schema-v5.sql; postgres/enterprise-v5.sql; scripts/test-postgres-closeout.mjs",
+      "localEvidence": true,
       "independentProductionAcceptance": false,
-      "limitations": "Actual isolated replica/fence execution unvalidated; no production fencing system."
+      "limitations": "Actual PostgreSQL 17.12 running primary fence rejected, stopped primary fenced and old primary unreachable after promotion; local process/socket checks, no distributed fencing."
     }
   ],
-  "targetedAdditionalNodeTest": {
-    "passed": 1,
-    "failed": 0
-  }
+  "additionalCloseoutEvidence": 18,
+  "priorCloseoutCommit": "c451013c52623c288487464018e6e559cb8ba921"
 }

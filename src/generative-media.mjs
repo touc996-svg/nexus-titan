@@ -12,10 +12,10 @@ const active=new Set(),digest=b=>createHash('sha256').update(b).digest('hex')
 const CHUNK=64000,MAX=4*1024*1024
 function config(kind){
  const model=process.env[kind==='image'?'TITAN_IMAGE_MODEL_DIR':'TITAN_VIDEO_MODEL_DIR']
- const device=process.env.TITAN_MEDIA_DEVICE||'cpu'
- return process.env.TITAN_MEDIA_ENABLE==='YES_LOCAL_MODELS'&&model&&isAbsolute(model)&&['cpu','mps','cuda'].includes(device)?{model,device}:null
+ const device=process.env.TITAN_MEDIA_DEVICE||'cpu',engine=process.env.TITAN_MEDIA_ENGINE||'diffusers'
+ return process.env.TITAN_MEDIA_ENABLE==='YES_LOCAL_MODELS'&&model&&isAbsolute(model)&&['diffusers','synthetic-gaussian'].includes(engine)&&['cpu','mps','cuda'].includes(device)&&(engine!=='synthetic-gaussian'||device==='cpu')?{model,device,engine}:null
 }
-export function generationStatus(){return Object.fromEntries(['image','video'].map(k=>[k,{configured:!!config(k),device:config(k)?.device??null,verified:false}]))}
+export function generationStatus(){return Object.fromEntries(['image','video'].map(k=>[k,{configured:!!config(k),device:config(k)?.device??null,engine:config(k)?.engine??null,verified:false}]))}
 export function authorizeGeneration(s,u,token,b){
  requireAccess(u.role==='manager','manager_required',403);requireStep(s,u,token)
  requireAccess(b.confirm===true&&b.localOnly===true&&b.maxCostCents===0,'media_generation_consent',403)
@@ -29,7 +29,7 @@ async function execute(c,b,signal){
  const dir=await mkdtemp(join(tmpdir(),'titan-gen-'))
  try{
   const output=join(dir,b.kind==='image'?'asset.png':'asset.mp4')
-  const cmd=fileURLToPath(new URL('../ml/generate_media.py',import.meta.url))
+  const cmd=fileURLToPath(new URL(c.engine==='synthetic-gaussian'?'../ml/synthetic_media.py':'../ml/generate_media.py',import.meta.url))
   const r=await new Promise((resolve,reject)=>{
    const env=Object.fromEntries(['PATH','HOME','TMPDIR','TMP','TEMP','SystemRoot','VIRTUAL_ENV','HF_HOME'].filter(k=>process.env[k]!==undefined).map(k=>[k,process.env[k]]))
    const child=spawn(process.env.TITAN_PYTHON||'python3',['-I',cmd],{env:{...env,HF_HUB_OFFLINE:'1',TRANSFORMERS_OFFLINE:'1',PYTORCH_ENABLE_MPS_FALLBACK:'0'},stdio:['pipe','pipe','ignore'],signal:AbortSignal.any([AbortSignal.timeout(100000),...(signal?[signal]:[])])})
@@ -51,7 +51,7 @@ export async function generateMedia(s,u,token,b,signal){
   requireAccess(!signal?.aborted,'generation_cancelled',409)
   // Check live authorization again before persisting; no late commit after session revocation.
   requireAccess(s.get('SELECT u.id FROM users u JOIN sessions ss ON ss.user_id=u.id WHERE u.tenant=? AND u.id=? AND u.active=1 AND u.role=? AND ss.digest=? AND ss.expires>?',u.tenant,u.id,'manager',sha(token),Date.now()),'generation_owner_revoked',403)
-  const id=randomUUID(),created=Date.now(),meta={owner:u.id,kind:b.kind,...receipt,promptDigest:sha(b.prompt),created,expires:created+b.ttlHours*3600000,chunks:Math.ceil(data.length/CHUNK),scope:'Local configured AI model output; SHA-256 verifies artifact bytes, not model identity or commercial licensing.'}
+  const id=randomUUID(),created=Date.now(),meta={owner:u.id,kind:b.kind,...receipt,promptDigest:sha(b.prompt),created,expires:created+b.ttlHours*3600000,chunks:Math.ceil(data.length/CHUNK),scope:receipt.scope||'Local configured AI model output; SHA-256 verifies artifact bytes, not model identity or commercial licensing.'}
   return s.tx(()=>{for(let i=0;i<meta.chunks;i++)put(s,u.tenant,'ai_media_chunk',id+':'+i,{data:data.subarray(i*CHUNK,(i+1)*CHUNK).toString('base64')});put(s,u.tenant,'ai_media',id,meta);s.audit(u.tenant,u.id,'generation.completed',receipt.sha256);return {id,...meta}})
  }finally{active.delete(u.tenant)}
 }

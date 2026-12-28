@@ -1,0 +1,11 @@
+{"capabilityId":"TITAN-0162","trainingExamples":128,"engine":"titan.synthetic.gaussian.v1","modelDigest":"09a00c4cb27537764f6dd60b04fbedf265b0c7acdfa7edc15b6408ff74dd4c72","artifactDigest":"fe954311c1adc7ee82e846a0a7a4c821868c76ece639177ff020ceeea0167520","bytes":3637,"seedVariation":true,"tenantDenied":true,"consentDenied":true,"deleted":true,"scope":"Actual trained synthetic shape generator; image decode or 8-frame MP4 decode; not general prompt-to-media or Diffusers acceptance"}
+{"capabilityId":"TITAN-0164","trainingExamples":128,"engine":"titan.synthetic.gaussian.v1","modelDigest":"09a00c4cb27537764f6dd60b04fbedf265b0c7acdfa7edc15b6408ff74dd4c72","artifactDigest":"2ff65370fc92c8faabab31288b1d2904061e14b737768a7d9e9505f53daee186","bytes":5647,"seedVariation":true,"tenantDenied":true,"consentDenied":true,"deleted":true,"scope":"Actual trained synthetic shape generator; image decode or 8-frame MP4 decode; not general prompt-to-media or Diffusers acceptance"}
+✔ TITAN-0162 and TITAN-0164 actual original trained synthetic media generation, authorization, integrity and retention (2202.062096ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2526.991165

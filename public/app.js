@@ -221,7 +221,8 @@ $('vision-run').onclick=async()=>{
  const capturedAt=Date.now(),frameId=crypto.randomUUID(),controller=new AbortController();visionRequest=controller;$('vision-consent').checked=false;$('vision-run').disabled=true;liveState('Analyzing captured frame…')
  try{const blob=await new Promise(resolve=>c.toBlob(resolve,'image/jpeg',.8));if(!blob)throw Error('Frame encoding failed');if(epoch!==mediaEpoch||controller.signal.aborted)return;const r=await localApi('live/vision',{confirm:true,source,capturedAt,frameId,image:await base64(blob),prompt:$('vision-prompt').value},controller.signal);if(epoch!==mediaEpoch||visionRequest!==controller||r.frameId!==frameId)return;latestMediaTrace=r.traceId??null;const out=$('vision-result');out.replaceChildren(els('h3','Analysis of captured frame'),els('p',r.text),els('p','Captured '+time(r.capturedAt)+' · '+r.source));detail(out,[['Model',r.model],['Latency (ms)',r.latencyMs],['Dimensions',r.width+' × '+r.height],['Frame receipt',r.frameDigest.slice(0,12)]]);out.append(button('Export frame receipt',()=>download(r,'titan-vision-receipt.json')));liveState('Analysis complete. Result refers to the captured frame, not the moving preview.')}catch(e){if(!controller.signal.aborted)liveState(e.message)}finally{if(visionRequest===controller){visionRequest=null;$('vision-run').disabled=!liveConfig.vision?.configured}}
 }
-function interruptPlayback(){playbackEpoch++;window.speechSynthesis?.cancel();$('voice-interrupt').disabled=true;$('voice-synthesis-status').textContent='Playback stopped.'}
+let localPlayback=null,localPlaybackUrl=null,localPlaybackRequest=null
+function interruptPlayback(){playbackEpoch++;localPlaybackRequest?.abort();localPlaybackRequest=null;if(localPlayback){localPlayback.pause();localPlayback.removeAttribute('src');localPlayback=null}if(localPlaybackUrl){URL.revokeObjectURL(localPlaybackUrl);localPlaybackUrl=null}window.speechSynthesis?.cancel();$('voice-interrupt').disabled=true;$('voice-synthesis-status').textContent='Playback stopped.'}
 $('voice-interrupt').onclick=interruptPlayback
 function releaseVoice(session){if(!session)return;clearTimeout(session.timer);session.processor?.disconnect();session.source?.disconnect();session.gain?.disconnect();stopTracks(session.stream);session.context?.close().catch(()=>{})}
 function cancelVoice(){voiceRequest?.abort();voiceRequest=null;const session=voiceSession;voiceSession=null;if(session){session.controller?.abort();releaseVoice(session);if(session.streamId)localApi('live/stream/cancel',{id:session.streamId}).catch(()=>{})}if(activeStreamingId){localApi('live/stream/cancel',{id:activeStreamingId}).catch(()=>{});activeStreamingId=null}$('voice-partial').textContent='';$('voice-start').disabled=!voiceConfigured();$('voice-stop').disabled=true;interruptPlayback();$('voice-device-status').textContent='Microphone not active.';voiceState('Microphone off.')}
@@ -312,10 +313,22 @@ async function currentFrame(signal){
  if(signal.aborted||epoch!==mediaEpoch)throw Error('Capture cancelled.')
  return {source,capturedAt,frameId,image}
 }
-function speakLatest(){
- if(!turns.length||!window.speechSynthesis)return
- const language=$('voice-language').value,voices=speechSynthesis.getVoices().filter(v=>v.localService),voice=voices.find(v=>language!=='auto'&&v.lang.toLowerCase().startsWith(language))||(language==='auto'?voices[0]:null)
- if(!voice){$('voice-synthesis-status').textContent='No matching local device voice available; no remote voice used.';return}
+async function speakLatest(){
+ if(!turns.length)return
+ const language=$('voice-language').value,voices=(window.speechSynthesis?.getVoices()||[]).filter(v=>v.localService),voice=voices.find(v=>language!=='auto'&&v.lang.toLowerCase().startsWith(language))||(language==='auto'?voices[0]:null)
+ if(!voice){
+  if(!liveConfig.tts?.configured){$('voice-synthesis-status').textContent='No matching local device voice available; no remote voice used.';return}
+  interruptPlayback();const epoch=playbackEpoch,controller=new AbortController();localPlaybackRequest=controller;$('voice-interrupt').disabled=false;$('voice-synthesis-status').textContent='Synthesizing locally…'
+  try{
+   const r=await localApi('live/synthesize',{confirm:true,text:turns.at(-1).text.slice(0,500),language},controller.signal)
+   if(epoch!==playbackEpoch)return
+   const bytes=Uint8Array.from(atob(r.audio),c=>c.charCodeAt(0));localPlaybackUrl=URL.createObjectURL(new Blob([bytes],{type:r.mime}));const a=new Audio(localPlaybackUrl);localPlayback=a
+   a.onplaying=()=>{if(epoch===playbackEpoch){voiceState('Speaking with local synthesis…');$('voice-synthesis-status').textContent='Local eSpeak NG voice playing.'}}
+   a.onended=()=>{if(epoch===playbackEpoch){interruptPlayback();voiceState('Playback complete.')}}
+   await a.play()
+  }catch(e){if(epoch===playbackEpoch){interruptPlayback();voiceState('Local playback unavailable: '+e.message)}}finally{if(localPlaybackRequest===controller)localPlaybackRequest=null}
+  return
+ }
  interruptPlayback();const epoch=playbackEpoch;const u=new SpeechSynthesisUtterance(turns.at(-1).text);u.voice=voice;u.lang=voice.lang
  u.onstart=()=>{if(epoch===playbackEpoch){$('voice-interrupt').disabled=false;voiceState('Speaking with a local device voice…')}};u.onend=()=>{if(epoch===playbackEpoch){$('voice-interrupt').disabled=true;voiceState('Playback complete.')}};u.onerror=()=>{if(epoch===playbackEpoch){$('voice-interrupt').disabled=true;voiceState('Local voice stopped or unavailable.')}}
  speechSynthesis.speak(u);$('voice-interrupt').disabled=false;$('voice-synthesis-status').textContent='Local voice: '+voice.name
@@ -609,7 +622,7 @@ function cancelGeneration(){generationRequest?.abort();generationRequest=null;cl
 function updateGeneration(){$('generation-start').disabled=!!generationRequest||user?.role!=='manager'||!generationConfig[$('generation-kind').value]?.configured}
 async function loadGeneration(){
  generationConfig=await api('v5/generation-status');const t=$('generation-status');t.replaceChildren()
- for(const [k,c] of Object.entries(generationConfig))detail(t,[[k,c.configured?'Configured · '+c.device:'Not configured']])
+ for(const [k,c] of Object.entries(generationConfig))detail(t,[[k,c.configured?'Configured · '+c.device+' · '+(c.engine==='synthetic-gaussian'?'trained synthetic shapes (circle / square)':c.engine||'local model'):'Not configured']])
  updateGeneration();const assets=await api('v5/ai-media'),list=$('generation-assets');list.replaceChildren()
  for(const a of assets){const row=record(list,a.kind+' · '+a.sha256.slice(0,12),fmt(a.bytes)+' bytes · expires '+time(a.expires),null,async()=>{
   const r=await api('v5/ai-media/get?id='+encodeURIComponent(a.id)),bytes=Uint8Array.from(atob(r.data),x=>x.charCodeAt(0)),blob=new Blob([bytes],{type:r.mime})

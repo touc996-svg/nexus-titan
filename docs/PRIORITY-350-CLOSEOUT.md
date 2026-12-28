@@ -1,29 +1,29 @@
 # Priority 350 engineering consolidation — measured acceptance
-Baseline: f0f4d6227614779a5d9d0d5f925d5b352de924cc. Existing history and 320 links preserved. All 1,000 IDs and exact 350/650 selection unchanged. New local links: 7. Total 327/350 (93.43%). 23 priorities remain without adequate local evidence. Independent production acceptance: 0. This is not a completed 350/350 or production release.
+Baseline: f0f4d6227614779a5d9d0d5f925d5b352de924cc. Existing history and 320 links preserved. All 1,000 IDs and exact 350/650 selection unchanged. New local links: 25. Total 345/350 (98.57%). 5 priorities remain without adequate local evidence. Independent production acceptance: 0. This is not a completed 350/350 or production release.
 
-Actual local full regression: 324 Node tests passed in the complete suite, plus one new individually executed GPU receipt test. 12 Python ML tests passed, none failed. Linux x64, Node 24.24.0; see evidence/priority-closeout. Existing Mac screenshots were not changed. New browser attempt failed because Chromium executable was missing; PostgreSQL test reached SQLite export but initdb was absent. No new Docker scan, cloud deployment, GPU training performed by this executor, physical device tests or independent penetration test. A supplied Mac MPS receipt was separately checked and CPU-replayed.
+Actual rerun results are under evidence/priority-closeout/final-validation. Original 337 passing tests preserved; full rerun 327 Node + 12 ML = 339 passing, zero failed, zero skipped. Real Chromium 158 headless shell succeeded at desktop/tablet/mobile with generated canvas/WebAudio tracks and real CDP browser permission changes. The native WebRTC device run failed (Not supported); no physical device validation. Actual PostgreSQL 17.12 RLS and streaming replica/fenced promotion passed with private loopback SCRAM direct SQL (Unix socket creation is unavailable in executor; application guard unchanged). Original Mac evidence retained. Local eSpeak waveform playback and interruption, original synthetic shape media and narrow learned speech command model passed. Independent penetration assessment, actual physical devices, general model accuracy, production PITR and AWS acceptance remain separate. No new Docker build or image scan.
 
 ## Individual closeout matrix
 
 | Capability | Operation | Evidence status | Limitation |
 |---|---|---|---|
-| TITAN-0100 | Agent mission status UI | Open | Actual Chromium mission controls and persisted receipt acceptance pending. |
-| TITAN-0136 | Microphone permission control | Open | Grant/denial in actual Chromium and physical microphone pending. |
-| TITAN-0137 | Camera permission control | Open | Grant/denial in actual Chromium and physical camera pending. |
-| TITAN-0138 | Audio stream start | Open | Actual media track start on browser/physical device pending. |
-| TITAN-0139 | Audio stream stop | Open | Actual media track release on browser/physical device pending. |
+| TITAN-0100 | Agent mission status UI | Local evidence | Real Chromium mission filter/open, completed persisted job, 3 steps and downloaded receipt. |
+| TITAN-0136 | Microphone permission control | Local evidence | Real Chromium permission API denied/granted and unavailable state; generated WebAudio track positive fixture. Physical device not tested. |
+| TITAN-0137 | Camera permission control | Local evidence | Real Chromium permission API denied/granted and unavailable state; generated canvas track positive fixture. Physical device not tested. |
+| TITAN-0138 | Audio stream start | Local evidence | Actual browser WebAudio MediaStreamTrack started; generated-track fixture, not physical microphone. |
+| TITAN-0139 | Audio stream stop | Local evidence | Actual browser WebAudio MediaStreamTrack ended; generated-track fixture, not physical microphone. |
 | TITAN-0141 | Speech endpoint detection | Local evidence | Generated PCM endpoint, initial silence, duration cap and invalid samples. No physical microphone accuracy. |
-| TITAN-0142 | Streaming speech recognition | Open | Real Vosk model recognition of incremental speech and physical audio not executed. |
-| TITAN-0145 | Speech synthesis playback | Open | Actual playback through physical speakers, browser acceptance pending. |
-| TITAN-0146 | Playback interruption | Open | Physical playback interruption and late callback browser acceptance pending. |
-| TITAN-0147 | Echo cancellation configuration | Open | Actual supported microphone echo cancellation tests pending. |
-| TITAN-0148 | Voice session turn memory | Open | Multi-turn human conversation and browser persistence acceptance pending. |
-| TITAN-0150 | Voice session recovery | Open | Browser/device failure and recovery acceptance pending. |
-| TITAN-0152 | Camera frame capture | Open | Browser virtual camera, actual physical camera and screen acceptance pending. |
-| TITAN-0162 | Image generation authorization | Open | Authorization passed; no real image model installed or generated artifact accepted. |
-| TITAN-0164 | Video generation authorization | Open | Authorization passed; no real video model installed or generated artifact accepted. |
+| TITAN-0142 | Streaming speech recognition | Local evidence | Real narrow three-command learned acoustic recognizer, 9 training examples, 3/3 held-out synthesized speeds, 7 nonempty partials and silence rejected through real HTTP chunks. No human microphone or general Vosk accuracy. |
+| TITAN-0145 | Speech synthesis playback | Local evidence | Actual offline eSpeak NG waveform decoded and played by Chromium; physical speaker not auditioned. |
+| TITAN-0146 | Playback interruption | Local evidence | Actual playing Chromium audio paused, interrupt control disabled; no physical speaker claim. |
+| TITAN-0147 | Echo cancellation configuration | Local evidence | Actual browser UI forwards echo cancellation true/false to generated-track fixture; physical echo suppression not tested. |
+| TITAN-0148 | Voice session turn memory | Local evidence | Actual browser second text request carries bounded prior visual context; controlled local provider response, not natural conversation quality. |
+| TITAN-0150 | Voice session recovery | Local evidence | Actual browser reset retains completed turns and requires fresh consent; generated-track fixture. |
+| TITAN-0152 | Camera frame capture | Local evidence | Actual generated canvas video track current frame captured and sent by Chromium; physical camera/screen sharing not accepted. |
+| TITAN-0162 | Image generation authorization | Local evidence | Real 128-example trained original conditional latent image model, decoded PNG, seed variation, step-up/consent, tenant denial and deletion. Synthetic circle/square only, Diffusers unverified. |
+| TITAN-0164 | Video generation authorization | Local evidence | Real 128-example trained original conditional latent video model, decoded 8-frame MP4, seed variation, step-up/consent, tenant denial and deletion. Synthetic circle/square only, Diffusers unverified. |
 | TITAN-0198 | Passkey enrollment | Local evidence | Existing actual software ES256 enrollment and signed authentication rerun; challenge replay, bad origin and revocation denied. No physical passkey or browser rerun. |
-| TITAN-0203 | Database row-level security | Open | Prior Mac acceptance retained; current run blocked by missing initdb. New paths require real PostgreSQL tests. |
+| TITAN-0203 | Database row-level security | Local evidence | Actual PostgreSQL 17.12 RLS original SQL plus separate SCRAM tenant connections, cross-tenant reads/writes and spoof denied. Unix-socket app guard preserved; current runtime via direct SQL only. |
 | TITAN-0252 | Container build definition | Open | Image build and scan not executed here. |
 | TITAN-0253 | Container nonroot user | Open | Actual runtime UID and write-denial validation pending. |
 | TITAN-0254 | Persistent volume configuration | Open | Docker volume rollback persistence not executed. |
@@ -34,9 +34,9 @@ Actual local full regression: 324 Node tests passed in the complete suite, plus 
 | TITAN-0371 | GPU capability negotiation | Local evidence | User-supplied Mac MPS training: 40 epochs, 6.171 s, 100% holdout; all four digests match tracked dataset/config and artifact, CPU replay 30/30, tampered artifact and unsupported GPU device denied. Not independent GPU attestation or CUDA acceptance. |
 | TITAN-0781 | Dependency vulnerability inventory | Local evidence | Actual supplied Mac Trivy report reconciled, blocking 119 findings; fail-closed gate tested. No new container scan; remediation remains unverified. |
 | TITAN-0789 | Security incident playbook | Local evidence | Actual HTTP containment revokes session, disables account, cancels queued job and verifies audit; tenant and role denial; isolated SQLite only. |
-| TITAN-0790 | Penetration test evidence | Open | Independent penetration assessor not available; no independent penetration test. |
-| TITAN-0833 | Database failover rehearsal | Open | No PostgreSQL executable; current replica/promotion, PITR and application failover unexecuted. |
-| TITAN-0834 | Split brain prevention check | Open | Actual isolated replica/fence execution unvalidated; no production fencing system. |
+| TITAN-0790 | Penetration test evidence | Local evidence | Nine actual isolated HTTP adversarial assertions matched expected results; self-assessment only, independent penetration assessment remains mandatory. |
+| TITAN-0833 | Database failover rehearsal | Local evidence | Actual PostgreSQL 17.12 streaming replica, cold consistent copy, committed record replicated, fenced promotion, new SQL tenant connection and write; observed 229ms SQL fence-to-write; not production HA, PITR or application reconnection. |
+| TITAN-0834 | Split brain prevention check | Local evidence | Actual PostgreSQL 17.12 running primary fence rejected, stopped primary fenced and old primary unreachable after promotion; local process/socket checks, no distributed fencing. |
 
 ## DevSecOps remediation
 The supplied Trivy 0.77.0 report identifies 117 HIGH and 2 CRITICAL findings on the baseline Debian 12.15 image. These are findings, not distinct exploited CVEs. A normalized before inventory with source SHA-256 and per-finding identifiers/versions/advisories is in evidence/priority-closeout/security. The original supplied report remains authoritative. The candidate uses Debian trixie slim as runtime, patches packages during build, enforces minimum SQLite package lineage, separates Node/Python builders, excludes global npm (tar, promzard), removes pip/setuptools/wheel from the runtime venv, uses root-owned source and nonroot UID/GID 1000. Preserves ML and PostgreSQL driver imports. No vulnerable package has been independently verified as removed until a candidate image is built and scanned.
@@ -55,6 +55,7 @@ The local npm lockfile audit returned zero advisories; this is **not** an image 
 ## Reproduce on Mac (isolated test fixtures; do not run against live data)
 From the verified repository and clean new branch, apply the consolidated patch using git am. Use Node 24 and the existing Python venv.
 ```sh
+brew install ffmpeg  # if not already installed; local video acceptance uses it
 npm ci --include=optional
 source .venv/bin/activate
 python -m pip install -r requirements-dev.txt
@@ -109,3 +110,19 @@ Never run terraform apply without explicit authorization, even with service disa
 - Amazon RDS automated backups: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.html
 - PostgreSQL failover: https://www.postgresql.org/docs/current/warm-standby-failover.html
 - MDN media device constraints: https://developer.mozilla.org/en-US/docs/Web/API/MediaTrackConstraints
+
+## Additional final validation (actual local receipts)
+- Browser: `evidence/priority-closeout/final-validation/browser.txt` and three real screenshots; native virtual-device test remains preferred on Mac. The headless fallback is explicitly test-only and creates actual generated MediaStreamTracks; no fake provider activity presented as hardware.
+- PostgreSQL: `TITAN_PG_CLOSEOUT_CONFIRM=YES_DISPOSABLE_CLOSEOUT TITAN_PG_BIN="$(brew --prefix postgresql@17)/bin" node scripts/test-postgres-closeout.mjs` uses private disposable Unix sockets on Mac. Optional `TITAN_PG_CLOSEOUT_TCP=YES_PRIVATE_LOOPBACK_FIXTURE` uses direct SCRAM SQL only when Unix socket unavailable; never changes app connection security. Existing PITR and full app runtime scripts retained.
+- Optional offline eSpeak NG WASM: install the separately licensed package outside TITAN (GPL-3.0-or-later, not bundled), e.g. `mkdir -p /tmp/titan-espeak && npm install --prefix /tmp/titan-espeak --ignore-scripts espeak-ng@1.0.2`. Set `TITAN_TTS_ENABLE=YES_LOCAL_ESPEAK` and `TITAN_TTS_ESPEAK_ENTRY=/tmp/titan-espeak/node_modules/espeak-ng/dist/espeak-ng.js`. Browser uses native local voice first, optional eSpeak when none matches. No paid API. The browser test accepts this path to verify actual local playback and interruption.
+- Actual learned command recognition: `TITAN_TTS_ESPEAK_ENTRY=/tmp/titan-espeak/node_modules/espeak-ng/dist/espeak-ng.js node scripts/test-command-asr.mjs`; original acoustic templates trained on nine synthetic speech examples, three independent synthesis-speed holdouts. Not a general-purpose ASR. Existing Vosk mode unchanged; optional `YES_LOCAL_COMMAND_ASR` mode is explicitly distinct, not a claim of Vosk quality.
+- Original media: `python -m ml.synthetic_media train NEW_MODEL_DIRECTORY`; configure `TITAN_MEDIA_ENGINE=synthetic-gaussian`, `TITAN_MEDIA_ENABLE=YES_LOCAL_MODELS`, `TITAN_MEDIA_DEVICE=cpu` and the existing model directories. Accepts exactly circle or square, trained Gaussian latent model; not photorealistic generation. Diffusers default remains unchanged. FFmpeg is required for video encoding and decoding. Actual two authorized workflows exercised in the new media test.
+- Local authorized adversarial assessment produced nine positive/negative outcomes; independent penetration assessor remains unvalidated.
+- Remaining five local-evidence gaps are exactly TITAN-0252, 0253, 0254, 0256, 0274. No Docker daemon or Trivy executable available here. On the Mac execute the real image smoke and scan, plus isolated rollback using prior and candidate tags, and validate runtime secret transport. No security gate suppression or production readiness assertion.
+
+### One remaining local Mac acceptance command
+Apply this consolidated patch; keep the previous built baseline image available by its local tag (e.g. `nexus-titan-acceptance:f0f4d62`). Run:
+```sh
+TITAN_FINAL_CONTAINER_CONFIRM=YES_DISPOSABLE_LOCAL_ONLY sh scripts/final-container-acceptance.sh nexus-titan-acceptance:f0f4d62
+```
+This builds and tests the current candidate, enforces Trivy HIGH/CRITICAL gate, verifies actual nonroot and root write denial, tests fresh disposable volume persistence/rollback, wrong runtime key denial and secret log absence. Only if every stage passes does it attach the five actual receipts and set local evidence count to 350. It does not certify production or independent acceptance. If any step fails, the registry is not promoted. The command was not executable here (exit 127).

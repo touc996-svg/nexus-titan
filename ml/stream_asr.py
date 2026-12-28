@@ -4,8 +4,10 @@ import os, json, time, base64, uuid, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-def serve(model, name, port):
-    import vosk
+def serve(model, name, port, factory=None):
+    if factory is None:
+        import vosk
+        factory=lambda:vosk.KaldiRecognizer(model,16000)
     sessions, lock = {}, threading.Lock()
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_): pass
@@ -39,7 +41,7 @@ def serve(model, name, port):
                     if op=="start":
                         if len(sessions)>=4 or sid in sessions or body.get("model")!=name:
                             return self.send_json(409,{"error":"capacity_or_model"})
-                        sessions[sid]={"recognizer":vosk.KaldiRecognizer(model,16000),"parts":[],"seq":0,"bytes":0,"created":now}
+                        sessions[sid]={"recognizer":factory(),"parts":[],"seq":0,"bytes":0,"created":now}
                         return self.send_json(200,{"id":sid,"model":name})
                     r=sessions.get(sid)
                     if not r or type(body.get("sequence")) is not int or body["sequence"]!=r["seq"]:
@@ -65,11 +67,17 @@ def serve(model, name, port):
     ThreadingHTTPServer(("127.0.0.1",port),Handler).serve_forever()
 
 if __name__=="__main__":
-    if os.environ.get("TITAN_STREAM_ASR_ENABLE")!="YES_LOCAL_VOSK": raise SystemExit("Explicit local Vosk authorization required")
-    location=Path(os.environ["TITAN_VOSK_MODEL"]).resolve(strict=True)
+    mode=os.environ.get("TITAN_STREAM_ASR_ENABLE")
+    if mode not in ("YES_LOCAL_VOSK","YES_LOCAL_COMMAND_ASR"): raise SystemExit("Explicit local recognition authorization required")
+    location=Path(os.environ["TITAN_VOSK_MODEL"] if mode=="YES_LOCAL_VOSK" else os.environ["TITAN_COMMAND_ASR_MODEL"]).resolve(strict=True)
     name=os.environ["TITAN_STREAM_ASR_MODEL"]
     port=int(os.environ.get("TITAN_STREAM_ASR_PORT","11437"))
-    if not location.is_dir() or not 1024<=port<=65535: raise SystemExit("Invalid local model or port")
-    import vosk
-    vosk.SetLogLevel(-1)
-    serve(vosk.Model(str(location)),name,port)
+    if not 1024<=port<=65535: raise SystemExit("Invalid local model or port")
+    if mode=="YES_LOCAL_COMMAND_ASR":
+        from ml.command_asr import Model,Recognizer
+        model=Model(location);serve(model,name,port,lambda:Recognizer(model))
+    else:
+        if not location.is_dir():raise SystemExit("Invalid Vosk model")
+        import vosk
+        vosk.SetLogLevel(-1)
+        serve(vosk.Model(str(location)),name,port)

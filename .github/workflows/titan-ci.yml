@@ -35,6 +35,7 @@ jobs:
           cache: pip
       - name: Install locked dependencies
         run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
           npm ci --include=optional
           python -m pip install -r requirements-dev.txt
           echo "TITAN_PYTHON=$(command -v python)" >> "$GITHUB_ENV"

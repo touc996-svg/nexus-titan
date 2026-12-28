@@ -1,0 +1,2 @@
+{"trainingExamples": 9, "labels": ["cancel", "report", "start"], "scope": "synthetic speech acoustic templates, no human voice quality claim"}
+{"capabilityId":"TITAN-0142","trainingExamples":9,"holdout":3,"matches":3,"partialSeen":7,"silenceRejected":true,"results":[{"expected":"start","observed":"start"},{"expected":"cancel","observed":"cancel"},{"expected":"report","observed":"report"}],"scope":"Real narrow-vocabulary learned acoustic recognizer, actual speech waveform over HTTP chunks; held-out synthesized speed; not Vosk or human speech/general ASR"}

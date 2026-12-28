@@ -1,3 +1,4 @@
+import {ttsStatus,synthesizeLocal} from './local-tts.mjs'
 import {securityIncidents,openIncident,containIncident,verifyIncident} from './security-incident.mjs'
 import {gpuStatus,gpuPropose,gpuDecide,gpuClaim,gpuList} from './gpu-authorization.mjs'
 import {generationStatus,generateMedia,listMedia,getMedia,deleteMedia} from './generative-media.mjs'
@@ -163,11 +164,12 @@ export function titanServer(s,tls=null){
  }
  if(path==='/api/providers'&&req.method==='GET'){engineering();return json(200,providerStatus())}
  if(path==='/api/providers/infer'&&req.method==='POST'){engineering();return json(200,await routeProvider(s,u,body))}
- if(path==='/api/live/status'&&req.method==='GET'){engineering();return json(200,{...localStatus(),streamingSpeech:streamingStatus()})}
+ if(path==='/api/live/status'&&req.method==='GET'){engineering();return json(200,{...localStatus(),streamingSpeech:streamingStatus(),tts:ttsStatus()})}
  if(path==='/api/live/trace'&&req.method==='GET'){engineering();return json(200,mediaTrace(s,u,url.searchParams.get('id')))}
  if(path==='/api/live/trace/delete'&&req.method==='POST'){engineering();return json(200,deleteMediaTrace(s,u,body))}
  if(path==='/api/live/vision'&&req.method==='POST'){engineering();return json(200,await visionAnalyze(s,u,body,signal))}
  if(path.startsWith('/api/live/stream/')&&req.method==='POST'){engineering();return json(200,await streamingSpeech(s,u,token,path.slice('/api/live/stream/'.length),body,signal))}
+ if(path==='/api/live/synthesize'&&req.method==='POST'){engineering();return json(200,await synthesizeLocal(s,u,body,signal))}
  if(path==='/api/live/transcribe'&&req.method==='POST'){engineering();return json(200,await transcribeLocal(s,u,body,signal))}
  if(path==='/api/live/chat'&&req.method==='POST'){engineering();requireAccess(body.confirm===true&&typeof body.prompt==='string'&&body.prompt.length<=4000,'local_chat_consent',403);const r=await generateLocal(u,{prompt:body.prompt,maxTokens:body.maxTokens??128,signal});s.audit(u.tenant,u.id,'live.chat',r.outputDigest);return json(200,r)}
  if(path==='/api/nomic/indexes'&&req.method==='GET'){engineering();return json(200,nomicList(s,u))}

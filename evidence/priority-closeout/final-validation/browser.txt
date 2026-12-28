@@ -1,0 +1,13 @@
+{"capabilityId": "TITAN-0100", "jobStatus": "completed", "persistedSteps": 3, "receiptDownloaded": true}
+{"capabilityId": "TITAN-0148", "actualRequestContainsBoundedPriorContext": true, "scope": "Provider transport fixture"}
+{"capabilityId": "TITAN-0145", "actualSpeechWaveDecodedAndPlaying": true, "scope": "Real offline eSpeak NG engine and Chromium audio playback; no physical speaker audition"}
+{"capabilityId": "TITAN-0146", "playingAudioPaused": true, "controlDisabled": true, "scope": "Actual Chromium HTML audio playback interruption; physical speaker untested"}
+{"capabilityId": "TITAN-0137", "browserPermissionDenied": true, "browserPermissionGranted": true, "unavailableHandled": true, "scope": "Chromium generated canvas/WebAudio tracks; not device permission or physical hardware acceptance"}
+{"capabilityId": "TITAN-0136", "browserPermissionDenied": true, "browserPermissionGranted": true, "unavailableHandled": true, "scope": "Chromium generated canvas/WebAudio tracks; not device permission or physical hardware acceptance"}
+{"capabilityId": "TITAN-0138", "audioTrackLive": true, "scope": "Chromium generated canvas/WebAudio tracks; not device permission or physical hardware acceptance"}
+{"capabilityId": "TITAN-0139", "audioTracksEnded": true, "scope": "Chromium generated canvas/WebAudio tracks; not device permission or physical hardware acceptance"}
+{"capabilityId": "TITAN-0147", "echoConstraintTrueAndFalse": true, "scope": "Browser actual UI constraint forwarding only; not physical echo suppression"}
+{"capabilityId": "TITAN-0152", "currentFrameSent": true, "scope": "Chromium generated canvas/WebAudio tracks; not device permission or physical hardware acceptance; provider transport fixture only"}
+{"capabilityId": "TITAN-0150", "resetRetainsTurns": true, "freshConsentRequired": true}
+MEDIA SCOPE: Chromium generated canvas/WebAudio tracks; not device permission or physical hardware acceptance
+PASS: explicit one-turn direct speech-to-vision with consent reset; real Chromium file/vision turn, text follow-up, clear cancellation, simulated microphone-to-camera turn, three viewports and media teardown. Controlled provider responses; no hardware/model accuracy claim.

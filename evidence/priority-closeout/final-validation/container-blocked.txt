@@ -1,0 +1,2 @@
+Command attempted: TITAN_FINAL_CONTAINER_CONFIRM=YES_DISPOSABLE_LOCAL_ONLY sh scripts/final-container-acceptance.sh nexus-titan-acceptance:f0f4d62
+Exit 127: Docker/Trivy commands not installed. No build, scan, rollback or volume acceptance reported. Registry remains 345/350.

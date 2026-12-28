@@ -17,7 +17,10 @@ n=0
 until docker exec "$container" node -e "fetch('http://127.0.0.1:8080/health').then(async r=>{const b=await r.json();if(!r.ok||b.status!=='ok')process.exit(1)}).catch(()=>process.exit(1))" >/dev/null 2>&1; do
  n=$((n+1)); test "$n" -le 40 || { docker logs "$container" >&2; exit 1; }; sleep 1
 done
-test "$(docker exec "$container" id -u)" != 0
+test "$(docker exec "$container" id -u)" = 1000
+docker exec "$container" node --input-type=module -e 'import fs from "node:fs";import assert from "node:assert/strict";assert.throws(()=>fs.writeFileSync("/app/forbidden-probe","x"),e=>["EROFS","EACCES"].includes(e.code));fs.writeFileSync("/app/data/acceptance-write","isolated");assert.equal(fs.readFileSync("/app/data/acceptance-write","utf8"),"isolated");fs.unlinkSync("/app/data/acceptance-write")'
+printf '{"capabilityId":"TITAN-0252","imageBuilt":true,"health":200}\n'
+printf '{"capabilityId":"TITAN-0253","uid":1000,"rootWriteDenied":true,"dataWriteAllowed":true}\n'
 test "$(docker inspect --format '{{.HostConfig.ReadonlyRootfs}}' "$container")" = true
 test "$(docker inspect --format '{{.HostConfig.NetworkMode}}' "$container")" = none
 echo 'PASS: real image build and nonroot/network-isolated/read-only runtime health check; not an image vulnerability scan or cluster deployment.'

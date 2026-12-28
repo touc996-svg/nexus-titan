@@ -6,14 +6,14 @@ import {sha} from './store.mjs'
 const sessions=new Map(),requests=new Map()
 const TTL=45000
 function configuration(){
- if(process.env.TITAN_STREAM_ASR_ENABLE!=='YES_LOCAL_VOSK')return null
+ if(!['YES_LOCAL_VOSK','YES_LOCAL_COMMAND_ASR'].includes(process.env.TITAN_STREAM_ASR_ENABLE))return null
  let url;try{url=new URL(process.env.TITAN_STREAM_ASR_URL)}catch{return null}
  if(url.protocol!=='http:'||url.hostname!=='127.0.0.1'||!url.port||url.pathname!=='/'||url.search||url.hash||url.username||url.password)return null
  const model=process.env.TITAN_STREAM_ASR_MODEL
  if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,80}$/.test(model||''))return null
- return {url,model}
+ return {url,model,mode:process.env.TITAN_STREAM_ASR_ENABLE}
 }
-export function streamingStatus(){const c=configuration();return {configured:!!c,model:c?.model??null,verified:false,scope:'Configured stateful local adapter; no hardware or accuracy claim.'}}
+export function streamingStatus(){const c=configuration();return {configured:!!c,model:c?.model??null,mode:c?.mode??null,verified:false,scope:'Configured stateful local adapter; no hardware or accuracy claim.'}}
 async function peer(c,op,payload,signal){
  try{
  const r=await fetch(new URL('/v1/stream/'+op,c.url),{method:'POST',redirect:'error',signal:AbortSignal.any([AbortSignal.timeout(5000),...(signal?[signal]:[])]),headers:{'content-type':'application/json'},body:JSON.stringify(payload)})

@@ -30,8 +30,26 @@ stop
 boot "$new"
 second=$(probe candidate)
 stop
+# Same disposable volume, wrong runtime key must fail startup before availability.
+wrong=$(node -e 'console.log(require("node:crypto").randomBytes(32).toString("hex"))')
+container=$(docker run -d --pull never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --memory 1g --cpus 2 --tmpfs /tmp:rw,nosuid,nodev,noexec,size=128m -v "$vol:/app/data" -e TITAN_KEY="$wrong" -e TITAN_REQUIRE_MFA=0 "$2")
+n=0
+while test "$(docker inspect --format '{{.State.Running}}' "$container")" = true; do
+ n=$((n+1)); test "$n" -le 20 || { echo 'Wrong runtime key did not fail closed' >&2; exit 1; }; sleep 1
+done
+test "$(docker inspect --format '{{.State.ExitCode}}' "$container")" != 0
+# Do not display ephemeral fixture secrets.
+if docker logs "$container" 2>&1 | grep -F "$wrong" >/dev/null; then echo 'Secret leaked into logs' >&2; exit 1; fi
+docker rm "$container" >/dev/null; container=; unset wrong
+printf '{"capabilityId":"TITAN-0256","correctKeyBooted":true,"wrongKeyDenied":true,"secretNotLogged":true}
+'
 boot "$old"
 third=$(probe rollback)
 stop
 printf '%s\n%s\n%s\n' "$first" "$second" "$third"
 printf '%s\n%s\n%s\n' "$first" "$second" "$third" | python3 -c 'import sys,json; rows=[json.loads(x) for x in sys.stdin]; assert len(rows)==3 and len({r["artifact"] for r in rows})==1 and all(r["classification"]==1 and r["auditInvalid"]==0 for r in rows); print("PASS: real local image rollback, same persisted trained model and verified inference/audit; synthetic volume only.")'
+
+printf '{"capabilityId":"TITAN-0254","sameDisposableVolume":true,"persistedModelAndAudit":true}
+'
+printf '{"capabilityId":"TITAN-0274","oldCandidateOld":true,"sameArtifact":true,"verifiedInference":true,"auditValid":true}
+'

@@ -1,0 +1,10 @@
+{"capabilityId":"TITAN-0790","observedCases":9,"findings":[{"case":"cross-tenant audit disclosure","expected":"no foreign event","observed":"no foreign event"},{"case":"unauthenticated audit","expected":401,"observed":401},{"case":"employee elevation","expected":403,"observed":403},{"case":"stored digest replay","expected":401,"observed":401},{"case":"SQL-like login injection","expected":401,"observed":401},{"case":"privileged body size exhaustion","expected":413,"observed":413},{"case":"wrong content type","expected":415,"observed":415},{"case":"script and framing policy","expected":"self and DENY","observed":"self and DENY"},{"case":"revoked active user replay","expected":401,"observed":401}],"scope":"Authorized self-assessment on isolated real HTTP application; no independent assessor, network perimeter or production pentest certification"}
+✔ TITAN-0790 isolated HTTP penetration evidence: authorization, request injection, replay, CSP and credential lifecycle (436.177958ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 770.213608
