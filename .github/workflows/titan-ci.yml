@@ -1,0 +1,62 @@
+name: TITAN regression and integration
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# The private repository may have a metered runner allowance. Opt-in only:
+# no runner is allocated unless the repository variable TITAN_CI_ENABLED is YES.
+permissions:
+  contents: read
+concurrency:
+  group: titan-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  acceptance:
+    if: vars.TITAN_CI_ENABLED == 'YES'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      TITAN_DB_BACKEND: sqlite
+      TITAN_GEMINI_EXTERNAL_AUTHORIZED: 'NO'
+      TITAN_REQUIRE_MFA: '0'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install locked dependencies
+        run: |
+          npm ci --include=optional
+          python -m pip install -r requirements-dev.txt
+          echo "TITAN_PYTHON=$(command -v python)" >> "$GITHUB_ENV"
+      - name: Unit, HTTP, numerical and ML regressions
+        run: |
+          npm test
+          npm run test:ml
+          npm run registry
+      - name: Isolated PostgreSQL runtime and authenticated restoration
+        env:
+          TITAN_PG_TEST_CONFIRM: YES_DISPOSABLE_DATABASE
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-16
+          export TITAN_PG_BIN=/usr/lib/postgresql/16/bin
+          npm run test:postgres:runtime
+      - name: Install actual Chromium
+        run: python -m playwright install --with-deps chromium
+      - name: Browser regression and controlled multimodal workflow
+        run: |
+          npm run test:browser
+          npm run test:browser:v21
+          npm run test:browser:v3
+          npm run test:browser:batch02
+          npm run test:browser:live

@@ -1,7 +1,8 @@
 // Real PostgreSQL integration. Fresh synthetic isolated cluster only. No cloud or existing database.
 import assert from 'node:assert/strict'
 import {randomBytes,randomUUID} from 'node:crypto'
-import {mkdtempSync,mkdirSync,rmSync,existsSync} from 'node:fs'
+import {mkdtempSync,mkdirSync,rmSync,existsSync,readFileSync} from 'node:fs'
+import {sealPgBackup,openPgBackup} from '../src/pg-backup-codec.mjs'
 import {join} from 'node:path'
 import {spawnSync} from 'node:child_process'
 import {once} from 'node:events'
@@ -94,14 +95,21 @@ try{
  run('pg_dump',['-Fc','-h',socket,'-p',String(port),'-U',admin,'-f',join(dir,'snapshot.dump'),db],{quiet:true})
  const restoredDb='titan_runtime_restore'
  run('createdb',['-h',socket,'-p',String(port),'-U',admin,restoredDb],{quiet:true})
- run('pg_restore',['--exit-on-error','-h',socket,'-p',String(port),'-U',admin,'-d',restoredDb,join(dir,'snapshot.dump')],{quiet:true})
+ const backupKey=randomBytes(32).toString('hex')
+ const archive=sealPgBackup(readFileSync(join(dir,'snapshot.dump')),{tenant:'alpha',titanKey:key},backupKey)
+ const opened=openPgBackup(archive,backupKey)
+ const altered=Buffer.from(archive);altered[altered.length-1]^=1
+ assert.throws(()=>openPgBackup(altered,backupKey),/authentication failed/)
+ const catalogue=run('pg_restore',['--list'],{input:opened.dump,quiet:true})
+ assert.match(catalogue,/TABLE DATA titan models/)
+ run('pg_restore',['--exit-on-error','--single-transaction','-h',socket,'-p',String(port),'-U',admin,'-d',restoredDb],{input:opened.dump,quiet:true})
  // Recovery of a database snapshot intentionally revokes session and recovery tokens.
  sql('DELETE FROM titan.sessions; DELETE FROM titan.password_recovery;',restoredDb)
  restored=openPostgresStore({...alpha,database:restoredDb},key)
  assert.equal(restored.get('SELECT status FROM models WHERE id=?',q.modelId).status,'published')
  assert.equal(restored.get('SELECT status FROM agent_runs WHERE id=?',ar.id).status,'completed')
  assert.equal(restored.verifyAudit('alpha').invalid,0);assert.equal(restored.all('SELECT id FROM tenants').length,1)
- console.log('PASS: real PostgreSQL runtime, synthetic migration, tenant RLS, model/agent lifecycle and pg_dump/pg_restore.')
+ console.log('PASS: real PostgreSQL runtime, synthetic migration, tenant RLS, model/agent lifecycle, encrypted dump authentication and pg_restore.')
 }finally{
  if(server?.listening)await new Promise(resolve=>server.close(resolve))
  for(const store of [source,s,w,other,restored])try{store?.close()}catch{}
