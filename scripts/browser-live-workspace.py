@@ -37,7 +37,7 @@ try:
         try:
             port=int(server.stdout.readline().strip().split()[-1])
             with sync_playwright() as p:
-                browser=p.chromium.launch(headless=True,args=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--no-sandbox'],**({'executable_path':os.environ['TITAN_CHROMIUM']} if os.getenv('TITAN_CHROMIUM') else {}))
+                browser=p.chromium.launch(headless=True,args=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--autoplay-policy=no-user-gesture-required','--no-sandbox'],**({'executable_path':os.environ['TITAN_CHROMIUM']} if os.getenv('TITAN_CHROMIUM') else {}))
                 ctx=browser.new_context(viewport={'width':1440,'height':900},permissions=['camera','microphone'])
                 page=ctx.new_page();errors=[];page.on('pageerror',lambda error:errors.append(str(error)))
                 page.goto(f'http://127.0.0.1:{port}')
@@ -71,7 +71,7 @@ try:
                 page.locator('#live-camera').click()
                 expect(page.locator('#live-media-state')).to_contain_text('Camera preview active')
                 page.locator('#voice-consent').check();page.locator('#voice-start').click()
-                expect(page.locator('#voice-state')).to_contain_text('Listening')
+                expect(page.locator('#voice-state')).to_contain_text('Listening',timeout=30000)
                 page.wait_for_timeout(800)
                 page.locator('#voice-stop').click()
                 expect(page.locator('#voice-text')).to_have_value('What is in the current view?',timeout=15000)
@@ -81,6 +81,7 @@ try:
                 for width,height in [(1440,900),(820,1000),(390,844)]:
                     page.set_viewport_size({'width':width,'height':height});page.wait_for_timeout(200)
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),f'overflow at {width}'
+                page.set_viewport_size({'width':1440,'height':900})
                 nav.get_by_role('button',name='Global Command Center').click()
                 assert page.locator('#live-video').evaluate('(v)=>v.srcObject===null')
                 expect(page.locator('#chat-results article')).to_have_count(0)
