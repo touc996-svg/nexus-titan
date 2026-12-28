@@ -1,0 +1,26 @@
+[
+  {
+    "id": "TITAN-0324",
+    "artifactDigest": "58963606f74053184e0fec4dcc62fda4e81b0955d4018a5289ccc1e5de24cc60",
+    "fitCount": 1,
+    "accuracy": 1,
+    "loss": 0.029445758914095878,
+    "elapsedMs": 4.313235999999989
+  },
+  {
+    "id": "TITAN-0325",
+    "artifactDigest": "01c72c0efdb3cfdb15549b52dbe89f81456b2d21d02cb9d825df34a5f24ad0e6",
+    "fitCount": 1,
+    "accuracy": 1,
+    "loss": 0.4456824761710044,
+    "elapsedMs": 2.7902330000000006
+  },
+  {
+    "id": "TITAN-0323",
+    "artifactDigest": "58963606f74053184e0fec4dcc62fda4e81b0955d4018a5289ccc1e5de24cc60",
+    "fitCount": 7,
+    "accuracy": 1,
+    "loss": 0.029445758914095878,
+    "elapsedMs": 6.82228600000002
+  }
+]

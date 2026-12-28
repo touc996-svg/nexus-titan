@@ -1,0 +1,26 @@
+{"capabilityId":"TITAN-0174","output":{"issued":6,"unique":6,"tokenBytes":32},"negative":"HTTP 401 malformed and unissued; sample uniqueness, not entropy certification","scope":"Isolated SQLite, real authenticated HTTP; no secrets in receipt."}
+✔ TITAN-0174 independent bearer token generation and invalid token rejection (436.930357ms)
+{"capabilityId":"TITAN-0175","output":{"storedDigestMatches":true,"rawTokenStored":false},"negative":"HTTP 401 digest presented as token","scope":"Isolated SQLite, real authenticated HTTP; no secrets in receipt."}
+✔ TITAN-0175 session digest storage and digest cannot authenticate (163.491972ms)
+{"capabilityId":"TITAN-0176","output":{"configuredMaxLifetimeSeconds":3600,"expiredRejected":true,"newSessionWorks":true},"negative":"HTTP 401 expired persisted session; injected clock boundary","scope":"Isolated SQLite, real authenticated HTTP; no secrets in receipt."}
+✔ TITAN-0176 session expiration enforced on actual request (202.502504ms)
+{"capabilityId":"TITAN-0178","output":{"failedAttempts":10,"blockedNext":true},"negative":"HTTP 429 after ceiling; single-process limiter, not distributed","scope":"Isolated SQLite, real authenticated HTTP; no secrets in receipt."}
+✔ TITAN-0178 per-IP login attempt throttling rejects excess attempts including correct credentials (552.464137ms)
+{"capabilityId":"TITAN-0179","output":{"activeAccepted":true,"deactivatedDenied":true},"negative":"HTTP 401 existing token and new login","scope":"Isolated SQLite, real authenticated HTTP; no secrets in receipt."}
+✔ TITAN-0179 deactivated user cannot use existing session or log in (210.288792ms)
+{"capabilityId":"TITAN-0185","output":{"alphaEvents":5,"betaEvents":3,"crossTenantLeaks":0},"negative":"HTTP 403 employee, HTTP 401 unauthenticated","scope":"Isolated SQLite, real authenticated HTTP; no secrets in receipt."}
+✔ TITAN-0185 tenant-scoped audit retrieval prevents foreign events and employee access (222.607297ms)
+{"capabilityId":"TITAN-0191","output":{"ordinaryJsonAccepted":true,"ordinaryLimitBytes":128000,"oversizeRejected":true},"negative":"HTTP 413; live upload routes have separate cap","scope":"Isolated SQLite, real authenticated HTTP; no secrets in receipt."}
+✔ TITAN-0191 request size limit rejects oversized JSON before privileged operation (144.625566ms)
+{"capabilityId":"TITAN-0192","output":{"validJsonAccepted":true,"rejectedInvalidRoots":4,"malformedRejected":true},"negative":"HTTP 400 invalid JSON/root, HTTP 415 wrong media type","scope":"Isolated SQLite, real authenticated HTTP; no secrets in receipt."}
+✔ TITAN-0192 strict JSON root and media type required (149.619568ms)
+{"capabilityId":"TITAN-0194","output":{"preflightStatus":405,"corsGrant":false,"unauthorizedStatus":401},"negative":"No browser cross-origin CORS grant; not a network firewall","scope":"Isolated SQLite, real authenticated HTTP; no secrets in receipt."}
+✔ TITAN-0194 cross-origin browser API preflight denied and no CORS grant (153.347954ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2624.194728

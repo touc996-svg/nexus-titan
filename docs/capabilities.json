@@ -101,12 +101,39 @@
     "title": "Class coverage validation",
     "specification": "Implement class coverage validation as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise class coverage validation with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0005",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/data-lab.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Individual expected output, malformed input, 401, 403, same digest on replay and tenant-scoped audit assertions.",
+        "observedOutput": {
+          "valid": true,
+          "counts": [
+            {
+              "label": 0,
+              "train": 2,
+              "holdout": 1
+            },
+            {
+              "label": 1,
+              "train": 2,
+              "holdout": 1
+            }
+          ],
+          "minimum": 1
+        },
+        "outputDigest": "f59b2a27b07ad0cbaccad81ff131d35767d9cd6fa95b2b9ec6ec246b1f06c08d",
+        "durationMs": 0.19118800000001102
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Explicit labeled partitions; report uncovered classes; not dataset rights verification. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -116,12 +143,50 @@
     "title": "Feature normalization fitted on training only",
     "specification": "Implement feature normalization fitted on training only as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise feature normalization fitted on training only with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0006",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/data-lab.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Individual expected output, malformed input, 401, 403, same digest on replay and tenant-scoped audit assertions.",
+        "observedOutput": {
+          "means": [
+            2,
+            2
+          ],
+          "scales": [
+            1,
+            1
+          ],
+          "train": [
+            [
+              -1,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "holdout": [
+            [
+              99,
+              2
+            ]
+          ],
+          "fitRows": 2
+        },
+        "outputDigest": "305516ab3d9c190c3b39c8e71c06b0d25cb1f2044345d580e05a8c259025f645",
+        "durationMs": 0.2706080000000384
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Population standard deviation fitted only on training; constant columns use scale 1. Shared with original AutoML training. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -131,12 +196,51 @@
     "title": "Missing numeric value handling",
     "specification": "Implement missing numeric value handling as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise missing numeric value handling with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0007",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/data-lab.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Individual expected output, malformed input, 401, 403, same digest on replay and tenant-scoped audit assertions.",
+        "observedOutput": {
+          "means": [
+            2,
+            5
+          ],
+          "train": [
+            [
+              1,
+              5
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              2,
+              6
+            ]
+          ],
+          "holdout": [
+            [
+              2,
+              100
+            ]
+          ],
+          "trainImputed": 2,
+          "holdoutImputed": 1
+        },
+        "outputDigest": "e14e773b2a2a33f62186375a6caa90e64ca3d6bb51a893c7680442a6d5dd2998",
+        "durationMs": 0.25449299999991126
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Training-mean imputation for explicit nulls. Entirely missing training columns refused. Missing values counted in both partitions. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -146,12 +250,46 @@
     "title": "Dataset import format validation",
     "specification": "Implement dataset import format validation as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise dataset import format validation with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0008",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/data-lab.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Individual expected output, malformed input, 401, 403, same digest on replay and tenant-scoped audit assertions.",
+        "observedOutput": {
+          "features": [
+            "x1",
+            "x2"
+          ],
+          "rows": [
+            {
+              "x": [
+                1,
+                2
+              ],
+              "y": 0
+            },
+            {
+              "x": [
+                3,
+                4
+              ],
+              "y": 1
+            }
+          ],
+          "datasetFingerprint": "b8610c09cd4d9c7c0cdc99e8325166ddc9d77848601adeb9b95fb0f9b0879948"
+        },
+        "outputDigest": "d9017b127510461673c85cf4dc788d89f3794b4fcd890d7b9c5cf0ab796f16df",
+        "durationMs": 0.470890000000054
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Strict numeric CSV subset (unquoted fields, LF or CRLF, final label 0/1, unique feature names). No arbitrary file access. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -570,12 +708,40 @@
     "title": "Confusion matrix calculation",
     "specification": "Implement confusion matrix calculation as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise confusion matrix calculation with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0031",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/data-lab.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Individual expected output, malformed input, 401, 403, same digest on replay and tenant-scoped audit assertions.",
+        "observedOutput": {
+          "classes": [
+            0,
+            1
+          ],
+          "counts": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "accuracy": 0.6
+        },
+        "outputDigest": "0f73510326504c9d3afaae0f0c751fcec1763f6edab1f573e21d327b2603bb3c",
+        "durationMs": 4.142369000000031
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Counts supplied categorical labels in explicit class order; rows actual, columns predicted. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -1937,12 +2103,31 @@
     "title": "Chunk provenance",
     "specification": "Implement chunk provenance as a distinct, discoverable operation in Cognitive Reasoning, Data and Knowledge. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise chunk provenance with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0103",
+        "source": "tests/knowledge-evidence.test.mjs",
+        "implementation": "src/knowledge-evidence.mjs; src/knowledge.mjs; src/server.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Actual retrieved exact excerpt verified against stored digest and offsets; tamper false, invalid offset/length rejected, historical revision identified, cross-tenant denied.",
+        "observedOutput": {
+          "documentId": "65c6d0b1-c035-4114-826d-f5a2b97a3293",
+          "revision": 1,
+          "documentDigest": "e7c5b944da9afe223a8b43396722ab1ba29d404a25d06821684726ebad2af120",
+          "offset": 0,
+          "length": 29,
+          "verified": true,
+          "current": true,
+          "scope": "Exact stored UTF-16 character range and SHA-256; does not verify factual truth."
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Exact text integrity, not factual accuracy. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -2151,12 +2336,85 @@
     "title": "Knowledge freshness tracking",
     "specification": "Implement knowledge freshness tracking as a distinct, discoverable operation in Cognitive Reasoning, Data and Knowledge. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise knowledge freshness tracking with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0114",
+        "source": "tests/knowledge-evidence.test.mjs",
+        "implementation": "src/knowledge-evidence.mjs; src/semantic.mjs; src/server.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Actually trained original skip-gram index initially current, new document changes corpus digest and flags index stale; foreign tenant sees own empty corpus.",
+        "observedOutput": {
+          "before": {
+            "corpusDigest": "8073e6d7239e842be6e5ff9cb61037ce0ce5e5549adae7191b37d8c7322760aa",
+            "currentDocuments": 3,
+            "priorRevisions": 1,
+            "documents": [
+              {
+                "id": "b2040c8c-c51c-484c-bbd9-fc8f2a118cb5",
+                "title": "Workshop",
+                "revision": 1,
+                "parent": null,
+                "created": 1798453780910,
+                "digest": "8023d2d38c238dbcd6939b996e02645f404053a06774bc31c40a137e8f743658",
+                "current": true
+              },
+              {
+                "id": "5bf6c949-d49c-4618-927c-5b9317726a14",
+                "title": "Garden",
+                "revision": 1,
+                "parent": null,
+                "created": 1798453780908,
+                "digest": "3fc11659c4bb32d762fd05df6e1fbf936868b7eb35eaac4050b60593fb41098f",
+                "current": true
+              },
+              {
+                "id": "69033297-2623-4513-90f8-46fb0a97c44f",
+                "title": "Orchard revised",
+                "revision": 2,
+                "parent": "65c6d0b1-c035-4114-826d-f5a2b97a3293",
+                "created": 1798453780902,
+                "digest": "4d2543b99a713d456891fe223ffeef41c6036950b561d9f7edd7d21dcce48646",
+                "current": true
+              },
+              {
+                "id": "65c6d0b1-c035-4114-826d-f5a2b97a3293",
+                "title": "Orchard",
+                "revision": 1,
+                "parent": null,
+                "created": 1798453780868,
+                "digest": "e7c5b944da9afe223a8b43396722ab1ba29d404a25d06821684726ebad2af120",
+                "current": false
+              }
+            ],
+            "indexes": [
+              {
+                "id": "ad3677a1-ab6c-46ed-8e89-a83b5eea04bf",
+                "revision": 1,
+                "created": 1798453781096,
+                "current": true,
+                "corpusDigest": "8073e6d7239e842be6e5ff9cb61037ce0ce5e5549adae7191b37d8c7322760aa"
+              }
+            ],
+            "staleIndexes": 0,
+            "scope": "Index freshness relative to stored current corpus; external source freshness not established."
+          },
+          "indexStale": {
+            "id": "ad3677a1-ab6c-46ed-8e89-a83b5eea04bf",
+            "revision": 1,
+            "created": 1798453781096,
+            "current": false,
+            "corpusDigest": "8073e6d7239e842be6e5ff9cb61037ce0ce5e5549adae7191b37d8c7322760aa"
+          },
+          "currentDocuments": 4
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Stored index/corpus freshness only, not external freshness or asynchronous alerts. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -2788,12 +3046,39 @@
     "title": "Structured extraction evaluation",
     "specification": "Implement structured extraction evaluation as a distinct, discoverable operation in Cognitive Reasoning, Data and Knowledge. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise structured extraction evaluation with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0131",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/data-lab.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Individual expected output, malformed input, 401, 403, same digest on replay and tenant-scoped audit assertions.",
+        "observedOutput": {
+          "matches": [
+            "name"
+          ],
+          "missing": [
+            "active"
+          ],
+          "mismatched": [
+            "age"
+          ],
+          "unexpected": [
+            "other"
+          ],
+          "precision": 0.3333333333333333,
+          "recall": 0.3333333333333333
+        },
+        "outputDigest": "3cf1eb265b597e41e1cfdbc1a1cd1fb16b04e0bff119a67882ff0515fe56d7f7",
+        "durationMs": 0.32870500000001357
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Exact scalar field match; false positives, omissions and mismatches reported; no semantic equivalence claim. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -2818,12 +3103,42 @@
     "title": "Mathematics benchmark scoring",
     "specification": "Implement mathematics benchmark scoring as a distinct, discoverable operation in Cognitive Reasoning, Data and Knowledge. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise mathematics benchmark scoring with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0133",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/data-lab.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Individual expected output, malformed input, 401, 403, same digest on replay and tenant-scoped audit assertions.",
+        "observedOutput": {
+          "score": 0.5,
+          "results": [
+            {
+              "id": "a",
+              "expected": 2,
+              "actual": 2.001,
+              "error": 0.0009999999999998899,
+              "passed": true
+            },
+            {
+              "id": "b",
+              "expected": 10,
+              "actual": 9,
+              "error": 1,
+              "passed": false
+            }
+          ]
+        },
+        "outputDigest": "14c5e3566b405d8b523896b169c3ce2bb717a2944a2580d64de096c6fbc5ad9e",
+        "durationMs": 0.16958499999998367
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Numeric labeled fixtures supplied by user; independent fixture provenance not certified; no model call. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -3495,12 +3810,26 @@
     "title": "Bearer token random generation",
     "specification": "Implement bearer token random generation as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise bearer token random generation with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0174",
+        "source": "tests/security-acceptance.test.mjs",
+        "implementation": "src/server.mjs; src/store.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Six distinct 32-byte random tokens, each authenticates; malformed and unissued tokens rejected.",
+        "observedOutput": {
+          "issued": 6,
+          "unique": 6,
+          "tokenBytes": 32
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Preserved V1 implementation with new separate acceptance test. Sample uniqueness; not statistical entropy certification. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -3510,12 +3839,25 @@
     "title": "Session token digest storage",
     "specification": "Implement session token digest storage as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise session token digest storage with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0175",
+        "source": "tests/security-acceptance.test.mjs",
+        "implementation": "src/server.mjs; src/store.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Stored SHA-256 digest equals token hash, raw token absent from session row, digest cannot authenticate.",
+        "observedOutput": {
+          "storedDigestMatches": true,
+          "rawTokenStored": false
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Preserved V1 implementation with new separate acceptance test. Session table scoped observation; not whole-system secret scanning. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -3525,12 +3867,26 @@
     "title": "Session expiration",
     "specification": "Implement session expiration as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise session expiration with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0176",
+        "source": "tests/security-acceptance.test.mjs",
+        "implementation": "src/server.mjs; src/store.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Expires within one hour; injected persisted expiration denies request; newly issued session works.",
+        "observedOutput": {
+          "configuredMaxLifetimeSeconds": 3600,
+          "expiredRejected": true,
+          "newSessionWorks": true
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Preserved V1 implementation with new separate acceptance test. Injected expiry boundary, no real one-hour wait. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -3562,12 +3918,25 @@
     "title": "Login attempt throttling",
     "specification": "Implement login attempt throttling as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise login attempt throttling with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0178",
+        "source": "tests/security-acceptance.test.mjs",
+        "implementation": "src/server.mjs; src/store.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Ten login attempts denied; next correct login blocked by per-IP ceiling.",
+        "observedOutput": {
+          "failedAttempts": 10,
+          "blockedNext": true
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Preserved V1 implementation with new separate acceptance test. Single process in-memory limiter, not distributed. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -3577,12 +3946,25 @@
     "title": "Active user authorization",
     "specification": "Implement active user authorization as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise active user authorization with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0179",
+        "source": "tests/security-acceptance.test.mjs",
+        "implementation": "src/server.mjs; src/store.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Active session valid; deactivate row then old session and correct password login both denied.",
+        "observedOutput": {
+          "activeAccepted": true,
+          "deactivatedDenied": true
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Preserved V1 implementation with new separate acceptance test. Direct fixture deactivation, not administrative UI. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -3702,12 +4084,26 @@
     "title": "Tenant-scoped audit queries",
     "specification": "Implement tenant-scoped audit queries as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise tenant-scoped audit queries with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0185",
+        "source": "tests/security-acceptance.test.mjs",
+        "implementation": "src/server.mjs; src/store.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Tenant A/B each see their own audit fixture only; employee and anonymous denial.",
+        "observedOutput": {
+          "alphaEvents": 5,
+          "betaEvents": 3,
+          "crossTenantLeaks": 0
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Preserved V1 implementation with new separate acceptance test. Local tenant-specific queries; not production PostgreSQL RLS. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -3806,12 +4202,26 @@
     "title": "Request size cap",
     "specification": "Implement request size cap as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise request size cap with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0191",
+        "source": "tests/security-acceptance.test.mjs",
+        "implementation": "src/server.mjs; src/store.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Valid JSON operation accepted; oversized ordinary request rejected with HTTP 413.",
+        "observedOutput": {
+          "ordinaryJsonAccepted": true,
+          "ordinaryLimitBytes": 128000,
+          "oversizeRejected": true
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Preserved V1 implementation with new separate acceptance test. Ordinary endpoint cap; separate live payload limits. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -3821,12 +4231,26 @@
     "title": "Strict JSON request shape",
     "specification": "Implement strict json request shape as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise strict json request shape with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0192",
+        "source": "tests/security-acceptance.test.mjs",
+        "implementation": "src/server.mjs; src/store.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Valid JSON accepted; four invalid root types and malformed JSON denied; incorrect media type denied.",
+        "observedOutput": {
+          "validJsonAccepted": true,
+          "rejectedInvalidRoots": 4,
+          "malformedRejected": true
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Preserved V1 implementation with new separate acceptance test. HTTP API request root and media type only. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -3858,12 +4282,26 @@
     "title": "No cross-origin API access",
     "specification": "Implement no cross-origin api access as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise no cross-origin api access with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0194",
+        "source": "tests/security-acceptance.test.mjs",
+        "implementation": "src/server.mjs; src/store.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Cross-origin preflight denied, no CORS grant and unauthorized origin request denied.",
+        "observedOutput": {
+          "preflightStatus": 405,
+          "corsGrant": false,
+          "unauthorizedStatus": 401
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Preserved V1 implementation with new separate acceptance test. Not network firewall or browser runtime proof. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -5583,12 +6021,45 @@
     "title": "Schema drift alert",
     "specification": "Implement schema drift alert as a distinct, discoverable operation in Model lifecycle. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise schema drift alert with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0303",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/data-lab.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Individual expected output, malformed input, 401, 403, same digest on replay and tenant-scoped audit assertions.",
+        "observedOutput": {
+          "alert": true,
+          "changes": [
+            {
+              "name": "age",
+              "kind": "type",
+              "previous": "integer",
+              "current": "number"
+            },
+            {
+              "name": "city",
+              "kind": "removed"
+            },
+            {
+              "name": "country",
+              "kind": "added",
+              "required": true
+            }
+          ],
+          "baselineDigest": "84ad9bc513e7c2dcde194814f4e26452d28b766e911daaecd287885a5f7efaa0",
+          "currentDigest": "c575e2945e088f6c86c5d86c7cd4ff354266a36813484571e7d4a14a3af65464"
+        },
+        "outputDigest": "16dd53bf3edd2ec993fc82798079ae5ba2863c9394f5f98acd6bed1f8f3ffb84",
+        "durationMs": 0.277437999999961
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Compare supplied schema snapshots: added, removed, type and required changes; no asynchronous monitoring. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -5598,12 +6069,42 @@
     "title": "Training distribution drift",
     "specification": "Implement training distribution drift as a distinct, discoverable operation in Model lifecycle. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise training distribution drift with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0304",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/data-lab.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Individual expected output, malformed input, 401, 403, same digest on replay and tenant-scoped audit assertions.",
+        "observedOutput": {
+          "psi": 0.16945957207744072,
+          "threshold": 0.2,
+          "alert": false,
+          "series": [
+            {
+              "bin": 0,
+              "reference": 0.5,
+              "current": 0.3,
+              "contribution": 0.10216512475319815
+            },
+            {
+              "bin": 1,
+              "reference": 0.5,
+              "current": 0.7,
+              "contribution": 0.06729444732424256
+            }
+          ]
+        },
+        "outputDigest": "2e3de4ae641ed862502e02bbc9682682cef3d14b503b9bc0dd2bf1a9d9fbc1f0",
+        "durationMs": 0.219600000000014
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Population stability index using supplied fixed bins and 0.5 count smoothing; explicit threshold, batch analysis only. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -5628,12 +6129,48 @@
     "title": "Dataset sampling strategy",
     "specification": "Implement dataset sampling strategy as a distinct, discoverable operation in Model lifecycle. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise dataset sampling strategy with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0306",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/data-lab.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Individual expected output, malformed input, 401, 403, same digest on replay and tenant-scoped audit assertions.",
+        "observedOutput": {
+          "groups": [
+            {
+              "label": 0,
+              "indices": [
+                1,
+                2
+              ]
+            },
+            {
+              "label": 1,
+              "indices": [
+                6,
+                7
+              ]
+            }
+          ],
+          "selected": [
+            1,
+            2,
+            6,
+            7
+          ],
+          "seed": 19
+        },
+        "outputDigest": "b39bdfc7670e3846e697566c60e79b89dc2ec2af1ae513eced6fd5a52465e5af",
+        "durationMs": 0.4644500000000562
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Seeded stratified sampling without replacement, fixed count per class; return original indices. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -5681,12 +6218,30 @@
     "title": "Training data quality score",
     "specification": "Implement training data quality score as a distinct, discoverable operation in Model lifecycle. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise training data quality score with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0309",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/data-lab.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Individual expected output, malformed input, 401, 403, same digest on replay and tenant-scoped audit assertions.",
+        "observedOutput": {
+          "score": 0.8125,
+          "completeness": 0.875,
+          "uniqueness": 0.75,
+          "missing": 1,
+          "duplicateRows": 1
+        },
+        "outputDigest": "f20e2048137fcc9656722d7eda99f963d57b52786126e64a1d5a1e267f072394",
+        "durationMs": 0.13949000000002343
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Transparent equally weighted completeness and unique-row fractions; not a universal quality or bias score. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -5886,12 +6441,74 @@
     "title": "Stratified K-fold evaluator",
     "specification": "Implement stratified k-fold evaluator as a distinct, discoverable operation in AutoML. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise stratified k-fold evaluator with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0321",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/automl.mjs; src/data-lab.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Actual model fit on input fixture, algorithm-specific reference assertions, invalid input, 401/403, repeat output digest, tenant audit. Separate holdout-label mutation and contaminated-input denial assertions.",
+        "observedOutput": {
+          "datasetFingerprint": "dd7d850ae2b67ffd9d30c12fd854cbbd91041bf1bfa616e2d45f00ddf052089d",
+          "accuracy": 1,
+          "loss": 0.2245175568287319,
+          "folds": [
+            {
+              "fold": 0,
+              "validationIndices": [
+                3,
+                5,
+                6,
+                8
+              ],
+              "trainingCount": 8,
+              "accuracy": 1,
+              "loss": 0.4300239413919121,
+              "class0": 2,
+              "class1": 2
+            },
+            {
+              "fold": 1,
+              "validationIndices": [
+                0,
+                2,
+                9,
+                11
+              ],
+              "trainingCount": 8,
+              "accuracy": 1,
+              "loss": 0.08794193836101193,
+              "class0": 2,
+              "class1": 2
+            },
+            {
+              "fold": 2,
+              "validationIndices": [
+                1,
+                4,
+                7,
+                10
+              ],
+              "trainingCount": 8,
+              "accuracy": 1,
+              "loss": 0.15558679073327175,
+              "class0": 2,
+              "class1": 2
+            }
+          ],
+          "fitCount": 3,
+          "holdoutUsed": false
+        },
+        "outputDigest": "8d7dd56de5b94e472aa4812996e03dbe07d90674b1426862be78dbb98226326d",
+        "durationMs": 3.352639999999951
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual binary logistic or random forest fit per stratified fold. Holdout is not involved in folds. In-memory original binary training on small authorized user/synthetic fixtures; no published-model lifecycle for these artifacts. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -5901,12 +6518,301 @@
     "title": "Feature subset optimizer",
     "specification": "Implement feature subset optimizer as a distinct, discoverable operation in AutoML. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise feature subset optimizer with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0322",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/automl.mjs; src/data-lab.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Actual model fit on input fixture, algorithm-specific reference assertions, invalid input, 401/403, repeat output digest, tenant audit. Separate holdout-label mutation and contaminated-input denial assertions.",
+        "observedOutput": {
+          "datasetFingerprint": "dd7d850ae2b67ffd9d30c12fd854cbbd91041bf1bfa616e2d45f00ddf052089d",
+          "candidates": [
+            {
+              "index": 0,
+              "config": {
+                "kind": "logistic",
+                "epochs": 60,
+                "lambda": 0.01
+              },
+              "features": [
+                0
+              ],
+              "accuracy": 1,
+              "loss": 0.13628009381928777,
+              "folds": [
+                {
+                  "fold": 0,
+                  "validationIndices": [
+                    3,
+                    5,
+                    6,
+                    8
+                  ],
+                  "trainingCount": 8,
+                  "accuracy": 1,
+                  "loss": 0.23119027323340882,
+                  "class0": 2,
+                  "class1": 2
+                },
+                {
+                  "fold": 1,
+                  "validationIndices": [
+                    0,
+                    2,
+                    9,
+                    11
+                  ],
+                  "trainingCount": 8,
+                  "accuracy": 1,
+                  "loss": 0.04657619125769734,
+                  "class0": 2,
+                  "class1": 2
+                },
+                {
+                  "fold": 2,
+                  "validationIndices": [
+                    1,
+                    4,
+                    7,
+                    10
+                  ],
+                  "trainingCount": 8,
+                  "accuracy": 1,
+                  "loss": 0.13107381696675718,
+                  "class0": 2,
+                  "class1": 2
+                }
+              ]
+            },
+            {
+              "index": 2,
+              "config": {
+                "kind": "logistic",
+                "epochs": 60,
+                "lambda": 0.01
+              },
+              "features": [
+                0,
+                1
+              ],
+              "accuracy": 1,
+              "loss": 0.2245175568287319,
+              "folds": [
+                {
+                  "fold": 0,
+                  "validationIndices": [
+                    3,
+                    5,
+                    6,
+                    8
+                  ],
+                  "trainingCount": 8,
+                  "accuracy": 1,
+                  "loss": 0.4300239413919121,
+                  "class0": 2,
+                  "class1": 2
+                },
+                {
+                  "fold": 1,
+                  "validationIndices": [
+                    0,
+                    2,
+                    9,
+                    11
+                  ],
+                  "trainingCount": 8,
+                  "accuracy": 1,
+                  "loss": 0.08794193836101193,
+                  "class0": 2,
+                  "class1": 2
+                },
+                {
+                  "fold": 2,
+                  "validationIndices": [
+                    1,
+                    4,
+                    7,
+                    10
+                  ],
+                  "trainingCount": 8,
+                  "accuracy": 1,
+                  "loss": 0.15558679073327175,
+                  "class0": 2,
+                  "class1": 2
+                }
+              ]
+            },
+            {
+              "index": 1,
+              "config": {
+                "kind": "logistic",
+                "epochs": 60,
+                "lambda": 0.01
+              },
+              "features": [
+                1
+              ],
+              "accuracy": 0.16666666666666666,
+              "loss": 1.0926268298018456,
+              "folds": [
+                {
+                  "fold": 0,
+                  "validationIndices": [
+                    3,
+                    5,
+                    6,
+                    8
+                  ],
+                  "trainingCount": 8,
+                  "accuracy": 0,
+                  "loss": 1.2923666544227956,
+                  "class0": 2,
+                  "class1": 2
+                },
+                {
+                  "fold": 1,
+                  "validationIndices": [
+                    0,
+                    2,
+                    9,
+                    11
+                  ],
+                  "trainingCount": 8,
+                  "accuracy": 0,
+                  "loss": 1.2923666544227956,
+                  "class0": 2,
+                  "class1": 2
+                },
+                {
+                  "fold": 2,
+                  "validationIndices": [
+                    1,
+                    4,
+                    7,
+                    10
+                  ],
+                  "trainingCount": 8,
+                  "accuracy": 0.5,
+                  "loss": 0.6931471805599453,
+                  "class0": 2,
+                  "class1": 2
+                }
+              ]
+            }
+          ],
+          "winner": {
+            "index": 0,
+            "config": {
+              "kind": "logistic",
+              "epochs": 60,
+              "lambda": 0.01
+            },
+            "features": [
+              0
+            ],
+            "accuracy": 1,
+            "loss": 0.13628009381928777,
+            "folds": [
+              {
+                "fold": 0,
+                "validationIndices": [
+                  3,
+                  5,
+                  6,
+                  8
+                ],
+                "trainingCount": 8,
+                "accuracy": 1,
+                "loss": 0.23119027323340882,
+                "class0": 2,
+                "class1": 2
+              },
+              {
+                "fold": 1,
+                "validationIndices": [
+                  0,
+                  2,
+                  9,
+                  11
+                ],
+                "trainingCount": 8,
+                "accuracy": 1,
+                "loss": 0.04657619125769734,
+                "class0": 2,
+                "class1": 2
+              },
+              {
+                "fold": 2,
+                "validationIndices": [
+                  1,
+                  4,
+                  7,
+                  10
+                ],
+                "trainingCount": 8,
+                "accuracy": 1,
+                "loss": 0.13107381696675718,
+                "class0": 2,
+                "class1": 2
+              }
+            ]
+          },
+          "holdout": {
+            "accuracy": 1,
+            "loss": 0.449344502103796,
+            "brier": 0.13186347614205762,
+            "predictions": [
+              {
+                "actual": 0,
+                "probability": 0.3161159612190294
+              },
+              {
+                "actual": 0,
+                "probability": 0.40471922532378457
+              },
+              {
+                "actual": 1,
+                "probability": 0.5952807746762154
+              },
+              {
+                "actual": 1,
+                "probability": 0.6838840387809706
+              }
+            ]
+          },
+          "artifact": {
+            "kind": "logistic",
+            "features": [
+              0
+            ],
+            "weights": [
+              2.222070040029352
+            ],
+            "bias": 9.251858538542972e-18,
+            "means": [
+              0
+            ],
+            "scales": [
+              5.759050847723665
+            ],
+            "epochs": 60,
+            "lambda": 0.01
+          },
+          "artifactDigest": "a8abfe7fce816e31766e44a1f22072c93c5aa372e484b7a849ce6b6116984e65",
+          "fitCount": 10,
+          "scope": "Synthetic/user-authorized binary data; holdout evaluated only after selection. Not a published model or independent generalization claim."
+        },
+        "outputDigest": "52c18cf6872e4b30f491bc9bf71c7f1aa5473d7e2525ce74530d2de48833d5c8",
+        "durationMs": 5.459842999999978
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Compare explicitly proposed feature subsets via training-fold losses, then fit winner and evaluate independent holdout. In-memory original binary training on small authorized user/synthetic fixtures; no published-model lifecycle for these artifacts. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -5916,12 +6822,329 @@
     "title": "Algorithm tournament",
     "specification": "Implement algorithm tournament as a distinct, discoverable operation in AutoML. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise algorithm tournament with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0323",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/automl.mjs; src/data-lab.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Actual model fit on input fixture, algorithm-specific reference assertions, invalid input, 401/403, repeat output digest, tenant audit. Separate holdout-label mutation and contaminated-input denial assertions.",
+        "observedOutput": {
+          "datasetFingerprint": "dd7d850ae2b67ffd9d30c12fd854cbbd91041bf1bfa616e2d45f00ddf052089d",
+          "candidates": [
+            {
+              "index": 1,
+              "config": {
+                "kind": "forest",
+                "trees": 9,
+                "depth": 3
+              },
+              "features": [
+                0,
+                1
+              ],
+              "accuracy": 1,
+              "loss": 0,
+              "folds": [
+                {
+                  "fold": 0,
+                  "validationIndices": [
+                    3,
+                    5,
+                    6,
+                    8
+                  ],
+                  "trainingCount": 8,
+                  "accuracy": 1,
+                  "loss": 0,
+                  "class0": 2,
+                  "class1": 2
+                },
+                {
+                  "fold": 1,
+                  "validationIndices": [
+                    0,
+                    2,
+                    9,
+                    11
+                  ],
+                  "trainingCount": 8,
+                  "accuracy": 1,
+                  "loss": 0,
+                  "class0": 2,
+                  "class1": 2
+                },
+                {
+                  "fold": 2,
+                  "validationIndices": [
+                    1,
+                    4,
+                    7,
+                    10
+                  ],
+                  "trainingCount": 8,
+                  "accuracy": 1,
+                  "loss": 0,
+                  "class0": 2,
+                  "class1": 2
+                }
+              ]
+            },
+            {
+              "index": 0,
+              "config": {
+                "kind": "logistic",
+                "epochs": 60,
+                "lambda": 0.01
+              },
+              "features": [
+                0,
+                1
+              ],
+              "accuracy": 1,
+              "loss": 0.2245175568287319,
+              "folds": [
+                {
+                  "fold": 0,
+                  "validationIndices": [
+                    3,
+                    5,
+                    6,
+                    8
+                  ],
+                  "trainingCount": 8,
+                  "accuracy": 1,
+                  "loss": 0.4300239413919121,
+                  "class0": 2,
+                  "class1": 2
+                },
+                {
+                  "fold": 1,
+                  "validationIndices": [
+                    0,
+                    2,
+                    9,
+                    11
+                  ],
+                  "trainingCount": 8,
+                  "accuracy": 1,
+                  "loss": 0.08794193836101193,
+                  "class0": 2,
+                  "class1": 2
+                },
+                {
+                  "fold": 2,
+                  "validationIndices": [
+                    1,
+                    4,
+                    7,
+                    10
+                  ],
+                  "trainingCount": 8,
+                  "accuracy": 1,
+                  "loss": 0.15558679073327175,
+                  "class0": 2,
+                  "class1": 2
+                }
+              ]
+            }
+          ],
+          "winner": {
+            "index": 1,
+            "config": {
+              "kind": "forest",
+              "trees": 9,
+              "depth": 3
+            },
+            "features": [
+              0,
+              1
+            ],
+            "accuracy": 1,
+            "loss": 0,
+            "folds": [
+              {
+                "fold": 0,
+                "validationIndices": [
+                  3,
+                  5,
+                  6,
+                  8
+                ],
+                "trainingCount": 8,
+                "accuracy": 1,
+                "loss": 0,
+                "class0": 2,
+                "class1": 2
+              },
+              {
+                "fold": 1,
+                "validationIndices": [
+                  0,
+                  2,
+                  9,
+                  11
+                ],
+                "trainingCount": 8,
+                "accuracy": 1,
+                "loss": 0,
+                "class0": 2,
+                "class1": 2
+              },
+              {
+                "fold": 2,
+                "validationIndices": [
+                  1,
+                  4,
+                  7,
+                  10
+                ],
+                "trainingCount": 8,
+                "accuracy": 1,
+                "loss": 0,
+                "class0": 2,
+                "class1": 2
+              }
+            ]
+          },
+          "holdout": {
+            "accuracy": 1,
+            "loss": 0.029445758914095878,
+            "brier": 0.0030864197530864226,
+            "predictions": [
+              {
+                "actual": 0,
+                "probability": 0
+              },
+              {
+                "actual": 0,
+                "probability": 0
+              },
+              {
+                "actual": 1,
+                "probability": 0.8888888888888888
+              },
+              {
+                "actual": 1,
+                "probability": 1
+              }
+            ]
+          },
+          "artifact": {
+            "kind": "random-forest",
+            "features": [
+              0,
+              1
+            ],
+            "trees": [
+              {
+                "feature": 0,
+                "threshold": 1,
+                "left": {
+                  "probability": 0
+                },
+                "right": {
+                  "probability": 1
+                }
+              },
+              {
+                "feature": 0,
+                "threshold": -1,
+                "left": {
+                  "probability": 0
+                },
+                "right": {
+                  "probability": 1
+                }
+              },
+              {
+                "feature": 0,
+                "threshold": 0,
+                "left": {
+                  "probability": 0
+                },
+                "right": {
+                  "probability": 1
+                }
+              },
+              {
+                "feature": 0,
+                "threshold": 0,
+                "left": {
+                  "probability": 0
+                },
+                "right": {
+                  "probability": 1
+                }
+              },
+              {
+                "feature": 0,
+                "threshold": 0.5,
+                "left": {
+                  "probability": 0
+                },
+                "right": {
+                  "probability": 1
+                }
+              },
+              {
+                "feature": 0,
+                "threshold": 0,
+                "left": {
+                  "probability": 0
+                },
+                "right": {
+                  "probability": 1
+                }
+              },
+              {
+                "feature": 0,
+                "threshold": 0,
+                "left": {
+                  "probability": 0
+                },
+                "right": {
+                  "probability": 1
+                }
+              },
+              {
+                "feature": 0,
+                "threshold": -0.5,
+                "left": {
+                  "probability": 0
+                },
+                "right": {
+                  "probability": 1
+                }
+              },
+              {
+                "feature": 0,
+                "threshold": 0,
+                "left": {
+                  "probability": 0
+                },
+                "right": {
+                  "probability": 1
+                }
+              }
+            ],
+            "depth": 3,
+            "seed": 43
+          },
+          "artifactDigest": "58963606f74053184e0fec4dcc62fda4e81b0955d4018a5289ccc1e5de24cc60",
+          "fitCount": 7,
+          "scope": "Synthetic/user-authorized binary data; holdout evaluated only after selection. Not a published model or independent generalization claim."
+        },
+        "outputDigest": "ed6299214e756bf0f8d71fe0a43ee4f29a7663b4a4800e998220de950b2e0384",
+        "durationMs": 6.697078000000033
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Compare two bounded algorithm families on identical folds, train winner, evaluate holdout once. In-memory original binary training on small authorized user/synthetic fixtures; no published-model lifecycle for these artifacts. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -5931,12 +7154,152 @@
     "title": "Random forest baseline",
     "specification": "Implement random forest baseline as a distinct, discoverable operation in AutoML. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise random forest baseline with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0324",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/automl.mjs; src/data-lab.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Actual model fit on input fixture, algorithm-specific reference assertions, invalid input, 401/403, repeat output digest, tenant audit. Separate holdout-label mutation and contaminated-input denial assertions.",
+        "observedOutput": {
+          "datasetFingerprint": "dd7d850ae2b67ffd9d30c12fd854cbbd91041bf1bfa616e2d45f00ddf052089d",
+          "artifact": {
+            "kind": "random-forest",
+            "features": [
+              0,
+              1
+            ],
+            "trees": [
+              {
+                "feature": 0,
+                "threshold": 1,
+                "left": {
+                  "probability": 0
+                },
+                "right": {
+                  "probability": 1
+                }
+              },
+              {
+                "feature": 0,
+                "threshold": -1,
+                "left": {
+                  "probability": 0
+                },
+                "right": {
+                  "probability": 1
+                }
+              },
+              {
+                "feature": 0,
+                "threshold": 0,
+                "left": {
+                  "probability": 0
+                },
+                "right": {
+                  "probability": 1
+                }
+              },
+              {
+                "feature": 0,
+                "threshold": 0,
+                "left": {
+                  "probability": 0
+                },
+                "right": {
+                  "probability": 1
+                }
+              },
+              {
+                "feature": 0,
+                "threshold": 0.5,
+                "left": {
+                  "probability": 0
+                },
+                "right": {
+                  "probability": 1
+                }
+              },
+              {
+                "feature": 0,
+                "threshold": 0,
+                "left": {
+                  "probability": 0
+                },
+                "right": {
+                  "probability": 1
+                }
+              },
+              {
+                "feature": 0,
+                "threshold": 0,
+                "left": {
+                  "probability": 0
+                },
+                "right": {
+                  "probability": 1
+                }
+              },
+              {
+                "feature": 0,
+                "threshold": -0.5,
+                "left": {
+                  "probability": 0
+                },
+                "right": {
+                  "probability": 1
+                }
+              },
+              {
+                "feature": 0,
+                "threshold": 0,
+                "left": {
+                  "probability": 0
+                },
+                "right": {
+                  "probability": 1
+                }
+              }
+            ],
+            "depth": 3,
+            "seed": 43
+          },
+          "artifactDigest": "58963606f74053184e0fec4dcc62fda4e81b0955d4018a5289ccc1e5de24cc60",
+          "holdout": {
+            "accuracy": 1,
+            "loss": 0.029445758914095878,
+            "brier": 0.0030864197530864226,
+            "predictions": [
+              {
+                "actual": 0,
+                "probability": 0
+              },
+              {
+                "actual": 0,
+                "probability": 0
+              },
+              {
+                "actual": 1,
+                "probability": 0.8888888888888888
+              },
+              {
+                "actual": 1,
+                "probability": 1
+              }
+            ]
+          },
+          "fitCount": 1
+        },
+        "outputDigest": "0b5b7da2a30c3adda8abf4ac813ed290ed25733131fdceeb5b39fde04470d231",
+        "durationMs": 0.7551080000000638
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Original bootstrap decision trees with random feature subsets, Gini split search and averaged leaf probabilities; depth <=4, <=15 trees. In-memory original binary training on small authorized user/synthetic fixtures; no published-model lifecycle for these artifacts. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -5946,12 +7309,73 @@
     "title": "Regularized logistic baseline",
     "specification": "Implement regularized logistic baseline as a distinct, discoverable operation in AutoML. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise regularized logistic baseline with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0325",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/automl.mjs; src/data-lab.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Actual model fit on input fixture, algorithm-specific reference assertions, invalid input, 401/403, repeat output digest, tenant audit. Separate holdout-label mutation and contaminated-input denial assertions.",
+        "observedOutput": {
+          "datasetFingerprint": "dd7d850ae2b67ffd9d30c12fd854cbbd91041bf1bfa616e2d45f00ddf052089d",
+          "artifact": {
+            "kind": "logistic",
+            "features": [
+              0,
+              1
+            ],
+            "weights": [
+              2.223157706757886,
+              -0.1140126234596114
+            ],
+            "bias": 4.440892098500626e-17,
+            "means": [
+              0,
+              0.5
+            ],
+            "scales": [
+              5.759050847723665,
+              0.5
+            ],
+            "epochs": 60,
+            "lambda": 0.01
+          },
+          "artifactDigest": "01c72c0efdb3cfdb15549b52dbe89f81456b2d21d02cb9d825df34a5f24ad0e6",
+          "holdout": {
+            "accuracy": 1,
+            "loss": 0.4456824761710044,
+            "brier": 0.12946640474021717,
+            "predictions": [
+              {
+                "actual": 0,
+                "probability": 0.3411790561262457
+              },
+              {
+                "actual": 0,
+                "probability": 0.3775310068606794
+              },
+              {
+                "actual": 1,
+                "probability": 0.6224689931393205
+              },
+              {
+                "actual": 1,
+                "probability": 0.6588209438737542
+              }
+            ]
+          },
+          "fitCount": 1
+        },
+        "outputDigest": "ae49f156e87ce1e73273ae76941466647c5bf28330e58e63079bd21594d57575",
+        "durationMs": 2.1713999999999487
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Original full-batch gradient descent with L2 weights and training-only feature scaler; binary targets only. In-memory original binary training on small authorized user/synthetic fixtures; no published-model lifecycle for these artifacts. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -5961,12 +7385,65 @@
     "title": "Calibration comparison",
     "specification": "Implement calibration comparison as a distinct, discoverable operation in AutoML. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise calibration comparison with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0326",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/data-lab.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Individual expected output, malformed input, 401, 403, same digest on replay and tenant-scoped audit assertions.",
+        "observedOutput": {
+          "models": [
+            {
+              "id": "A",
+              "brier": 0.024999999999999998,
+              "ece": 0.14999999999999997,
+              "bins": [
+                {
+                  "bin": 0,
+                  "count": 2,
+                  "confidence": 0.15000000000000002,
+                  "observed": 0
+                },
+                {
+                  "bin": 1,
+                  "count": 2,
+                  "confidence": 0.8500000000000001,
+                  "observed": 1
+                }
+              ]
+            },
+            {
+              "id": "B",
+              "brier": 0.18125,
+              "ece": 0.42500000000000004,
+              "bins": [
+                {
+                  "bin": 0,
+                  "count": 2,
+                  "confidence": 0.42500000000000004,
+                  "observed": 0
+                },
+                {
+                  "bin": 1,
+                  "count": 2,
+                  "confidence": 0.575,
+                  "observed": 1
+                }
+              ]
+            }
+          ]
+        },
+        "outputDigest": "266943d0757b6e354c0042e7073a87d0006a7b9301279ad00668865f6848d768",
+        "durationMs": 1.0131459999998924
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Compare Brier scores and equal-width expected calibration error using common supplied labeled fixtures; no fitting or independent provenance claim. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -5976,12 +7453,252 @@
     "title": "Hyperparameter search budget",
     "specification": "Implement hyperparameter search budget as a distinct, discoverable operation in AutoML. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise hyperparameter search budget with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0327",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/automl.mjs; src/data-lab.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Actual model fit on input fixture, algorithm-specific reference assertions, invalid input, 401/403, repeat output digest, tenant audit. Separate holdout-label mutation and contaminated-input denial assertions.",
+        "observedOutput": {
+          "datasetFingerprint": "dd7d850ae2b67ffd9d30c12fd854cbbd91041bf1bfa616e2d45f00ddf052089d",
+          "candidates": [
+            {
+              "index": 0,
+              "config": {
+                "kind": "logistic",
+                "epochs": 60,
+                "lambda": 0
+              },
+              "features": [
+                0,
+                1
+              ],
+              "accuracy": 1,
+              "loss": 0.21426245025092117,
+              "folds": [
+                {
+                  "fold": 0,
+                  "validationIndices": [
+                    3,
+                    5,
+                    6,
+                    8
+                  ],
+                  "trainingCount": 8,
+                  "accuracy": 1,
+                  "loss": 0.41937316769342364,
+                  "class0": 2,
+                  "class1": 2
+                },
+                {
+                  "fold": 1,
+                  "validationIndices": [
+                    0,
+                    2,
+                    9,
+                    11
+                  ],
+                  "trainingCount": 8,
+                  "accuracy": 1,
+                  "loss": 0.07805513506088223,
+                  "class0": 2,
+                  "class1": 2
+                },
+                {
+                  "fold": 2,
+                  "validationIndices": [
+                    1,
+                    4,
+                    7,
+                    10
+                  ],
+                  "trainingCount": 8,
+                  "accuracy": 1,
+                  "loss": 0.14535904799845759,
+                  "class0": 2,
+                  "class1": 2
+                }
+              ]
+            },
+            {
+              "index": 1,
+              "config": {
+                "kind": "logistic",
+                "epochs": 60,
+                "lambda": 0.05
+              },
+              "features": [
+                0,
+                1
+              ],
+              "accuracy": 1,
+              "loss": 0.2643026244550048,
+              "folds": [
+                {
+                  "fold": 0,
+                  "validationIndices": [
+                    3,
+                    5,
+                    6,
+                    8
+                  ],
+                  "trainingCount": 8,
+                  "accuracy": 1,
+                  "loss": 0.46834949257270786,
+                  "class0": 2,
+                  "class1": 2
+                },
+                {
+                  "fold": 1,
+                  "validationIndices": [
+                    0,
+                    2,
+                    9,
+                    11
+                  ],
+                  "trainingCount": 8,
+                  "accuracy": 1,
+                  "loss": 0.12975841621068906,
+                  "class0": 2,
+                  "class1": 2
+                },
+                {
+                  "fold": 2,
+                  "validationIndices": [
+                    1,
+                    4,
+                    7,
+                    10
+                  ],
+                  "trainingCount": 8,
+                  "accuracy": 1,
+                  "loss": 0.1947999645816174,
+                  "class0": 2,
+                  "class1": 2
+                }
+              ]
+            }
+          ],
+          "winner": {
+            "index": 0,
+            "config": {
+              "kind": "logistic",
+              "epochs": 60,
+              "lambda": 0
+            },
+            "features": [
+              0,
+              1
+            ],
+            "accuracy": 1,
+            "loss": 0.21426245025092117,
+            "folds": [
+              {
+                "fold": 0,
+                "validationIndices": [
+                  3,
+                  5,
+                  6,
+                  8
+                ],
+                "trainingCount": 8,
+                "accuracy": 1,
+                "loss": 0.41937316769342364,
+                "class0": 2,
+                "class1": 2
+              },
+              {
+                "fold": 1,
+                "validationIndices": [
+                  0,
+                  2,
+                  9,
+                  11
+                ],
+                "trainingCount": 8,
+                "accuracy": 1,
+                "loss": 0.07805513506088223,
+                "class0": 2,
+                "class1": 2
+              },
+              {
+                "fold": 2,
+                "validationIndices": [
+                  1,
+                  4,
+                  7,
+                  10
+                ],
+                "trainingCount": 8,
+                "accuracy": 1,
+                "loss": 0.14535904799845759,
+                "class0": 2,
+                "class1": 2
+              }
+            ]
+          },
+          "holdout": {
+            "accuracy": 1,
+            "loss": 0.4349935546079378,
+            "brier": 0.12458080769023616,
+            "predictions": [
+              {
+                "actual": 0,
+                "probability": 0.3336228622629944
+              },
+              {
+                "actual": 0,
+                "probability": 0.37129153122030584
+              },
+              {
+                "actual": 1,
+                "probability": 0.6287084687796941
+              },
+              {
+                "actual": 1,
+                "probability": 0.6663771377370056
+              }
+            ]
+          },
+          "artifact": {
+            "kind": "logistic",
+            "features": [
+              0,
+              1
+            ],
+            "weights": [
+              2.3391818948390206,
+              -0.12050521440742751
+            ],
+            "bias": 1.6653345369377357e-17,
+            "means": [
+              0,
+              0.5
+            ],
+            "scales": [
+              5.759050847723665,
+              0.5
+            ],
+            "epochs": 60,
+            "lambda": 0
+          },
+          "artifactDigest": "c22e2f064525180bb7b0977ca15ef421c4e352dd2024abb11bbe7833c1060e8b",
+          "fitCount": 7,
+          "scope": "Synthetic/user-authorized binary data; holdout evaluated only after selection. Not a published model or independent generalization claim.",
+          "budget": 7,
+          "skippedCandidates": 1
+        },
+        "outputDigest": "5a1d6665c9ca04640967f669a46ddedb456f95230a25210eef2b8a7b9a2726cd",
+        "durationMs": 3.101301000000035
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Hard model-fit ceiling includes final fit. Deterministic candidate prefix; fold losses select winner, then holdout. In-memory original binary training on small authorized user/synthetic fixtures; no published-model lifecycle for these artifacts. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -5991,12 +7708,224 @@
     "title": "Successive halving",
     "specification": "Implement successive halving as a distinct, discoverable operation in AutoML. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise successive halving with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0328",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/automl.mjs; src/data-lab.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Actual model fit on input fixture, algorithm-specific reference assertions, invalid input, 401/403, repeat output digest, tenant audit. Separate holdout-label mutation and contaminated-input denial assertions.",
+        "observedOutput": {
+          "datasetFingerprint": "dd7d850ae2b67ffd9d30c12fd854cbbd91041bf1bfa616e2d45f00ddf052089d",
+          "candidates": [
+            {
+              "index": 0,
+              "config": {
+                "kind": "logistic",
+                "epochs": 80,
+                "lambda": 0
+              },
+              "features": [
+                0,
+                1
+              ],
+              "accuracy": 1,
+              "loss": 0.12829705171545522,
+              "folds": [
+                {
+                  "fold": 0,
+                  "validationIndices": [
+                    0,
+                    3,
+                    4,
+                    7,
+                    8,
+                    11
+                  ],
+                  "trainingCount": 6,
+                  "accuracy": 1,
+                  "loss": 0.11701904433658476,
+                  "class0": 3,
+                  "class1": 3
+                },
+                {
+                  "fold": 1,
+                  "validationIndices": [
+                    1,
+                    2,
+                    5,
+                    6,
+                    9,
+                    10
+                  ],
+                  "trainingCount": 6,
+                  "accuracy": 1,
+                  "loss": 0.13957505909432566,
+                  "class0": 3,
+                  "class1": 3
+                }
+              ]
+            }
+          ],
+          "winner": {
+            "index": 0,
+            "config": {
+              "kind": "logistic",
+              "epochs": 80,
+              "lambda": 0
+            },
+            "features": [
+              0,
+              1
+            ],
+            "accuracy": 1,
+            "loss": 0.12829705171545522,
+            "folds": [
+              {
+                "fold": 0,
+                "validationIndices": [
+                  0,
+                  3,
+                  4,
+                  7,
+                  8,
+                  11
+                ],
+                "trainingCount": 6,
+                "accuracy": 1,
+                "loss": 0.11701904433658476,
+                "class0": 3,
+                "class1": 3
+              },
+              {
+                "fold": 1,
+                "validationIndices": [
+                  1,
+                  2,
+                  5,
+                  6,
+                  9,
+                  10
+                ],
+                "trainingCount": 6,
+                "accuracy": 1,
+                "loss": 0.13957505909432566,
+                "class0": 3,
+                "class1": 3
+              }
+            ]
+          },
+          "holdout": {
+            "accuracy": 1,
+            "loss": 0.4066364449100154,
+            "brier": 0.1117955555042512,
+            "predictions": [
+              {
+                "actual": 0,
+                "probability": 0.3157549615802744
+              },
+              {
+                "actual": 0,
+                "probability": 0.3519799926784786
+              },
+              {
+                "actual": 1,
+                "probability": 0.6480200073215213
+              },
+              {
+                "actual": 1,
+                "probability": 0.6842450384197257
+              }
+            ]
+          },
+          "artifact": {
+            "kind": "logistic",
+            "features": [
+              0,
+              1
+            ],
+            "weights": [
+              2.656260188455466,
+              -0.14911495023706473
+            ],
+            "bias": 2.4054832200211735e-17,
+            "means": [
+              0,
+              0.5
+            ],
+            "scales": [
+              5.759050847723665,
+              0.5
+            ],
+            "epochs": 80,
+            "lambda": 0
+          },
+          "artifactDigest": "551819005ad38db790eff273c8189ebc5ccf2e0b487dc180768b0719c2c9d57d",
+          "fitCount": 15,
+          "scope": "Synthetic/user-authorized binary data; holdout evaluated only after selection. Not a published model or independent generalization claim.",
+          "rounds": [
+            {
+              "epochs": 10,
+              "ranking": [
+                {
+                  "lambda": 0,
+                  "loss": 0.43005977416798846,
+                  "accuracy": 1
+                },
+                {
+                  "lambda": 0.01,
+                  "loss": 0.43183119452725804,
+                  "accuracy": 1
+                },
+                {
+                  "lambda": 0.1,
+                  "loss": 0.4472666105081059,
+                  "accuracy": 1
+                },
+                {
+                  "lambda": 0.5,
+                  "loss": 0.5049487001797213,
+                  "accuracy": 1
+                }
+              ]
+            },
+            {
+              "epochs": 40,
+              "ranking": [
+                {
+                  "lambda": 0,
+                  "loss": 0.20545804554938707,
+                  "accuracy": 1
+                },
+                {
+                  "lambda": 0.01,
+                  "loss": 0.2135292457181015,
+                  "accuracy": 1
+                }
+              ]
+            },
+            {
+              "epochs": 80,
+              "ranking": [
+                {
+                  "lambda": 0,
+                  "loss": 0.12829705171545522,
+                  "accuracy": 1
+                }
+              ]
+            }
+          ]
+        },
+        "outputDigest": "0d821af2f9742891200d5ea7baed868af483d54a01fbbf6277d0489be1a39c3e",
+        "durationMs": 1.5685829999999896
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Successive halving with fresh deterministic training per round at increasing epoch budgets, no holdout ranking. In-memory original binary training on small authorized user/synthetic fixtures; no published-model lifecycle for these artifacts. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -6006,12 +7935,46 @@
     "title": "Pareto model ranking",
     "specification": "Implement pareto model ranking as a distinct, discoverable operation in AutoML. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise pareto model ranking with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0329",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/data-lab.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Individual expected output, malformed input, 401, 403, same digest on replay and tenant-scoped audit assertions.",
+        "observedOutput": {
+          "frontier": [
+            "a",
+            "b"
+          ],
+          "results": [
+            {
+              "id": "a",
+              "dominatedBy": []
+            },
+            {
+              "id": "b",
+              "dominatedBy": []
+            },
+            {
+              "id": "c",
+              "dominatedBy": [
+                "a",
+                "b"
+              ]
+            }
+          ]
+        },
+        "outputDigest": "c579091ed21f41b4239c35f7ff5c280dee688e94fcd295cc86846fb575bdb24b",
+        "durationMs": 0.28161499999998796
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Two minimization objectives (loss and latency), supplied comparable measured values, no claim measurements are independently validated. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -7967,12 +9930,43 @@
     "title": "Document version retrieval",
     "specification": "Implement document version retrieval as a distinct, discoverable operation in Knowledge platform. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise document version retrieval with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0458",
+        "source": "tests/knowledge-evidence.test.mjs",
+        "implementation": "src/knowledge.mjs; src/server.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Original and revised persisted document read independently, original content and digest retained, foreign and unknown revision denied.",
+        "observedOutput": {
+          "original": {
+            "id": "292ee5b6-103a-4feb-8f60-a58cf9520042",
+            "title": "Revision example",
+            "revision": 1,
+            "parent": null,
+            "digest": "7ee3f16d1c442f4c0e79b17eb9c7c9fb4a1f2d9308e39acbca1294e36f4c38aa",
+            "text": "Original revision data.",
+            "license": "CC0",
+            "source": "Synthetic"
+          },
+          "latest": {
+            "id": "7033eca2-d47a-4524-8fe8-9b1af5a43bbd",
+            "title": "Revision example",
+            "revision": 2,
+            "parent": "292ee5b6-103a-4feb-8f60-a58cf9520042",
+            "digest": "ecdf6e0f85bf1c9439dda2284d1a885d6a498a99923b0322bb3d839812eb865e",
+            "text": "Changed revision data.",
+            "license": "CC0",
+            "source": "Synthetic"
+          }
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Existing historical revision API independently tested; no deleted-document semantics. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -7982,12 +9976,42 @@
     "title": "Query recall measurement",
     "specification": "Implement query recall measurement as a distinct, discoverable operation in Knowledge platform. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise query recall measurement with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0459",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/data-lab.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Individual expected output, malformed input, 401, 403, same digest on replay and tenant-scoped audit assertions.",
+        "observedOutput": {
+          "k": 2,
+          "macroRecall": 0.75,
+          "microRecall": 0.6666666666666666,
+          "results": [
+            {
+              "id": "q1",
+              "hits": 1,
+              "relevant": 2,
+              "recall": 0.5
+            },
+            {
+              "id": "q2",
+              "hits": 1,
+              "relevant": 1,
+              "recall": 1
+            }
+          ]
+        },
+        "outputDigest": "4a0a0f4f22a62ff467dca3dfb7945a94e2b0defba7d39b723b5049bc5338cf84",
+        "durationMs": 0.410808999999972
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Macro and micro recall@k across labeled query fixtures, distinct IDs, no independent relevance certification. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -7997,12 +10021,35 @@
     "title": "Knowledge export access check",
     "specification": "Implement knowledge export access check as a distinct, discoverable operation in Knowledge platform. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise knowledge export access check with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0460",
+        "source": "tests/knowledge-evidence.test.mjs",
+        "implementation": "src/knowledge-evidence.mjs; src/server.mjs",
+        "result": "evidence/v3-batch05/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Manager-confirmed single document export digest verified, unconfirmed, engineer, employee, unauthenticated and cross-tenant export denied; audit receipt checked.",
+        "observedOutput": {
+          "document": {
+            "id": "3b05320e-6227-48a6-be2f-85ada1e8fff4",
+            "title": "Export fixture",
+            "revision": 1,
+            "parent": null,
+            "digest": "fc38d1278f9fe6a12fb152b968249672fef458f9eb9402d71da9fcaf163e46af",
+            "text": "Authorized synthetic export.",
+            "license": "CC0",
+            "source": "Synthetic"
+          },
+          "exportDigest": "c590f285a2ca274c4e7bb624086107c5e16bf59747b6cf43e962942f29655c44",
+          "scope": "Explicitly authorized single tenant document revision; downstream redistribution is not licensed by this export."
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Single stored revision, not rights certification or full corpus export. New Chromium/production PostgreSQL acceptance pending where applicable."
     }
   },
   {

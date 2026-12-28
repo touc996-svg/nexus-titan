@@ -1,0 +1,25 @@
+{
+  "scope": "Local execution evidence only; V1/V2 scope; no V3 additions.",
+  "total": 1000,
+  "priorEvidenceLinked": 151,
+  "newEvidenceLinks": 34,
+  "evidenceLinked": 185,
+  "releaseAccepted": 0,
+  "byRelease": {
+    "V1": {
+      "total": 300,
+      "evidenceLinked": 117,
+      "releaseAccepted": 0
+    },
+    "V2": {
+      "total": 200,
+      "evidenceLinked": 23,
+      "releaseAccepted": 0
+    },
+    "V3": {
+      "total": 500,
+      "evidenceLinked": 45,
+      "releaseAccepted": 0
+    }
+  }
+}

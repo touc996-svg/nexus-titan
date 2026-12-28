@@ -11,6 +11,27 @@ before(async()=>{store=openStore(':memory:',randomBytes(32).toString('hex'));for
 after(async()=>{server.close();await once(server,'close');store.close()})
 const close=(v,e,tol=1e-8)=>assert.ok(Math.abs(v-e)<=tol,'expected '+e+' observed '+v)
 const cases=[
+['0005',o=>{assert.equal(o.valid,true);assert.deepEqual(o.counts,[{label:0,train:2,holdout:1},{label:1,train:2,holdout:1}])},{minimum:0}],
+['0006',o=>{assert.deepEqual(o.means,[2,2]);assert.deepEqual(o.train,[[-1,0],[1,0]]);assert.deepEqual(o.holdout,[[99,2]])},{holdout:[[1]]}],
+['0007',o=>{assert.deepEqual(o.means,[2,5]);assert.deepEqual(o.train,[[1,5],[3,4],[2,6]]);assert.deepEqual(o.holdout,[[2,100]]);assert.equal(o.trainImputed,2)},{train:[[null,1],[null,2]]}],
+['0008',o=>{assert.deepEqual(o.features,['x1','x2']);assert.deepEqual(o.rows,[{x:[1,2],y:0},{x:[3,4],y:1}])},{csv:'x,label\n1,2'}],
+['0031',o=>{assert.deepEqual(o.counts,[[1,1],[1,2]]);close(o.accuracy,.6)},{predicted:[0]}],
+['0131',o=>{assert.deepEqual(o.matches,['name']);assert.deepEqual(o.missing,['active']);assert.deepEqual(o.mismatched,['age']);assert.deepEqual(o.unexpected,['other']);close(o.recall,1/3)},{expected:[]}],
+['0133',o=>{close(o.score,.5);assert.deepEqual(o.results.map(x=>x.passed),[true,false])},{absoluteTolerance:-1}],
+['0303',o=>{assert.equal(o.alert,true);assert.deepEqual(o.changes.map(x=>x.kind),['type','removed','added'])},{current:[{name:'x',type:'nonsense'}]}],
+['0304',o=>{close(o.psi,.2*Math.log(7/3));assert.equal(o.alert,false)},{bins:[1,0]}],
+['0306',o=>{assert.deepEqual(o.selected,[1,2,6,7]);assert.equal(o.groups.length,2)},{perClass:5}],
+['0309',o=>{close(o.score,.8125);assert.equal(o.missing,1);assert.equal(o.duplicateRows,1)},{rows:[[1],[1,2]]}],
+['0326',o=>{close(o.models[0].brier,.025);close(o.models[0].ece,.15);assert.ok(o.models[1].brier>o.models[0].brier)},{bins:0}],
+['0329',o=>{assert.deepEqual(o.frontier,['a','b']);assert.deepEqual(o.results[2].dominatedBy,['a','b'])},{models:[{id:'x',loss:-1,latency:0}]}],
+['0459',o=>{close(o.macroRecall,.75);close(o.microRecall,2/3)},{queries:[{id:'q',relevant:[],retrieved:[]}]}],
+['0321',o=>{assert.equal(o.accuracy,1);assert.equal(o.fitCount,3);assert.equal(o.holdoutUsed,false);assert.deepEqual(o.folds.flatMap(f=>f.validationIndices).sort((a,b)=>a-b),Array.from({length:12},(_,i)=>i));assert.ok(o.folds.every(f=>f.class0===2&&f.class1===2))},{k:7}],
+['0322',o=>{assert.deepEqual(o.winner.features,[0]);assert.equal(o.holdout.accuracy,1);assert.equal(o.fitCount,10);assert.ok(o.candidates[0].loss<o.candidates.at(-1).loss)},{subsets:[[0],[99]]}],
+['0323',o=>{assert.equal(o.candidates.length,2);assert.equal(new Set(o.candidates.map(c=>c.config.kind)).size,2);assert.equal(o.holdout.accuracy,1);assert.equal(o.fitCount,7)},{configs:[{kind:'logistic',epochs:10,lambda:0},{kind:'logistic',epochs:20,lambda:0}]}],
+['0324',o=>{assert.equal(o.artifact.kind,'random-forest');assert.equal(o.artifact.trees.length,9);assert.ok(o.artifact.trees.some(t=>Object.hasOwn(t,'feature')));assert.equal(o.holdout.accuracy,1)},{config:{kind:'forest',trees:500,depth:2}}],
+['0325',o=>{assert.equal(o.artifact.kind,'logistic');assert.ok(o.artifact.weights[0]>1);assert.equal(o.holdout.accuracy,1);assert.equal(o.artifact.means[0],0)},{config:{kind:'logistic',epochs:0,lambda:.01}}],
+['0327',o=>{assert.equal(o.fitCount,7);assert.equal(o.budget,7);assert.equal(o.skippedCandidates,1);assert.equal(o.holdout.accuracy,1)},{maxFits:3}],
+['0328',o=>{assert.deepEqual(o.rounds.map(x=>x.ranking.length),[4,2,1]);assert.equal(o.fitCount,15);assert.equal(o.holdout.accuracy,1)},{budgets:[40,10]}],
 ['0116',o=>{close(o.value,2500);close(o.roundTripError,0)}, {to:'kg'}],
 ['0117',o=>{assert.equal(o.consistent,true);assert.deepEqual(o.differences,[])}, {left:{unknown:1}}],
 ['0118',o=>{assert.equal(o.satisfiable,true);assert.deepEqual(o.witness,{x:2,y:3})}, {domains:{x:[]}}],
@@ -104,4 +125,12 @@ test('Formal verification returns honest negative findings and bounded scope',as
  const invalidTrace=await run('0122',{trace:['requested','executed'],transitions:[['requested','approved'],['approved','executed']],requiredBefore:[['approved','executed']]});assert.equal(invalidTrace.valid,false);assert.equal(invalidTrace.violations.length,2)
  const bounded=await run('0123',{states:['a','b','c'],transitions:[['a','b'],['b','c']],initial:'a',maxDepth:1});assert.deepEqual(bounded.notReached,['c'])
  const temperature=await run('0116',{value:32,from:'F',to:'C'});close(temperature.value,0,1e-8)
+})
+
+test('AutoML holdout labels never enter training, fold selection or fitted artifact; contamination rejected',async()=>{
+ const op=catalog.find(x=>x.id==='TITAN-0323'),run=async input=>(await request('research/run',{id:op.id,input},token)).output
+ const a=await run(op.example),b=await run({...op.example,holdout:op.example.holdout.map(x=>({...x,y:1-x.y}))})
+ assert.deepEqual(a.candidates,b.candidates);assert.equal(a.artifactDigest,b.artifactDigest);assert.equal(a.holdout.accuracy,1);assert.equal(b.holdout.accuracy,0)
+ await request('research/run',{id:op.id,input:{...op.example,holdout:[op.example.train[0],op.example.holdout[2]]}},token,400)
+ await request('research/run',{id:op.id,input:{...op.example,authorized:false}},token,400)
 })

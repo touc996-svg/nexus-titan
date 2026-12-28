@@ -88,3 +88,7 @@ The user-supplied Mac validation patch is applied. See [V3 batch status](docs/V3
 ## V3 Batch 04
 
 See [Batch 04 implementation and evidence](docs/V3-batch04.md). Bounded verification and task-order proposals; no complete-release claim.
+
+## Batch 05 — V1/V2 backlog only
+
+See [implemented operations, test evidence and limits](docs/V3-batch05.md).

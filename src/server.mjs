@@ -7,6 +7,7 @@ import {providerStatus,providerRouter} from './providers.mjs'
 import {researchCatalog,researchRun} from './research.mjs'
 import {checkAdmin} from './mfa.mjs'
 import {ingest,link,search,memory,document} from './knowledge.mjs'
+import {verifyChunk,knowledgeFreshness,exportDocument} from './knowledge-evidence.mjs'
 import {twin,scenario,proposal,decide} from './twin.mjs'
 import {integrationStatus,mcpRead,a2aMessage} from './protocols.mjs'
 import {saveDataset,readDataset,measuredPredict,gatewayInfer,overview} from './engineering.mjs'
@@ -84,6 +85,9 @@ export function titanServer(s){
  if(path==='/api/knowledge/documents'&&req.method==='POST'){engineering();return json(201,ingest(s,u,body))}
  const kd=path.match(/^\/api\/knowledge\/documents\/([a-f0-9-]{36})$/)
  if(kd&&req.method==='GET'){engineering();return json(200,document(s,u,kd[1]))}
+ if(path==='/api/knowledge/verify-chunk'&&req.method==='POST'){engineering();return json(200,verifyChunk(s,u,body))}
+ if(path==='/api/knowledge/freshness'&&req.method==='GET'){engineering();return json(200,knowledgeFreshness(s,u))}
+ if(path==='/api/knowledge/export'&&req.method==='POST'){manager();return json(200,exportDocument(s,u,body))}
  if(path==='/api/knowledge/link'&&req.method==='POST'){engineering();return json(201,link(s,u,body))}
  if(path==='/api/knowledge/search'&&req.method==='POST'){engineering();return json(200,search(s,u,body))}
  if(path==='/api/memory'&&req.method==='POST'){engineering();return json(200,memory(s,u,body))}
