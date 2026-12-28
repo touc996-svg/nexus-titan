@@ -50,7 +50,9 @@
     "train:gpu": "python3 -m ml.gpu_train",
     "test:browser:final": "python3 scripts/browser-final.py",
     "test:postgres:key-rotation": "node scripts/test-postgres-key-rotation.mjs",
-    "test:postgres:failover": "sh scripts/test-postgres-failover.sh"
+    "test:postgres:failover": "sh scripts/test-postgres-failover.sh",
+    "test:priority": "node --test tests/priority-350.test.mjs tests/priority-model.test.mjs",
+    "test:browser:priority": "python3 scripts/browser-priority-350.py"
   },
   "optionalDependencies": {
     "@simplewebauthn/server": "13.3.3",

@@ -1,0 +1,24 @@
+{"capabilityId":"TITAN-0013","output":{"activations":["tanh","relu"],"actualIndependentForwardComparison":true,"unsupportedRejected":true}}
+✔ TITAN-0013 actual tanh and ReLU training; unsupported activation rejected (118.905485ms)
+{"capabilityId":"TITAN-0014","output":{"sgdLoss":0.004212175968910673,"momentumLoss":0.000213538903216078,"distinctWeights":true,"unsupportedRejected":true}}
+✔ TITAN-0014 SGD and momentum optimize actual weights; invalid optimizer rejected (42.429868ms)
+{"capabilityId":"TITAN-0015","output":{"expected":0.00031821827823904524,"observed":0.00031821827823904524,"unsupportedRejected":true}}
+✔ TITAN-0015 binary cross entropy matches independent holdout calculation; invalid loss rejected (11.621068ms)
+{"capabilityId":"TITAN-0022","output":{"configuredEpochs":70,"epochsRun":4,"bestEpoch":1,"patience":3,"invalidRejected":true}}
+✔ TITAN-0022 patience actually stops non-improving validation; invalid patience rejected (9.177515ms)
+{"capabilityId":"TITAN-0028","output":{"observedDigest":"cc085297aa4b0cb512876663b555991f975aeed10d4fa31bbae1aac687ee9f5a","manualDigest":"cc085297aa4b0cb512876663b555991f975aeed10d4fa31bbae1aac687ee9f5a","tamperRejected":true}}
+✔ TITAN-0028 recorded checkpoint digest verified against actual weights; tampered artifact rejected (22.894497ms)
+{"capabilityId":"TITAN-0033","output":{"ranked":[{"rate":0.08,"loss":0.000213538903216078},{"rate":0.025,"loss":0.0010335320775656887}],"holdoutLabelChangeDidNotAffectSelection":true,"duplicateRateRejected":true}}
+✔ TITAN-0033 validation loss ranks learning-rate candidates independently of holdout labels (65.369641ms)
+{"capabilityId":"TITAN-0057","output":{"license":"CC0 synthetic fixture","provenance":"TITAN synthetic boundary x0+x1>0; generated disjoint indexed examples","blankLicenseRejected":true,"deniedRightsRejected":true,"scope":"Manager attestation; rights independently unverified"}}
+✔ TITAN-0057 model provenance and licensing metadata from authorized input; blank license and denied rights rejected (38.472722ms)
+{"capabilityId":"TITAN-0024","output":{"concurrentLimit":2,"thirdRejected":true,"cancelled":2,"slotReused":true,"scope":"Process-local CPU concurrency ceiling, not distributed scheduling."}}
+✔ TITAN-0024 concurrent CPU training is bounded; third actual run denied; cancellation releases slot (29.901443ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1018.544579

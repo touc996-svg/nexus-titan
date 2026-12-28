@@ -1,3 +1,5 @@
+import * as priorityOps from './priority-operations.mjs'
+import {loadRegistry,scopeSummary} from './release-scope.mjs'
 import {passkeyStatus,passkeyOperation} from './passkeys.mjs'
 import {traceExporter} from './trace-v5.mjs'
 import * as v5 from './enterprise-v5.mjs'
@@ -28,7 +30,7 @@ import {ApiError,requireAccess} from './errors.mjs'
 import {validateAny,inspectAttention} from './advanced-model.mjs'
 import {fixture} from './fixture.mjs'
 import {enqueueTraining,transitionModel,enqueueMission,inspectJob,modelResult,workOnce} from './runtime.mjs'
-const registry=JSON.parse(readFileSync(new URL('../docs/capabilities.json',import.meta.url),'utf8'))
+const registry=loadRegistry()
 const dummy=passwordHash(randomBytes(20).toString('hex'))
 function modelConfig(s,u,row){const x=s.open(u.tenant+':'+row.id+':model-input',row.input_box);if(x.engine==='titan.automl.v1')return {...x,architecture:row.result_box?modelResult(s,row).artifact.architecture:{kind:'automl-pending'}};if(x.engine!=='titan.optimization.v1')return x;return {...x.config,architecture:row.result_box?modelResult(s,row).artifact.architecture:x.config.architecture}}
 export function titanServer(s){
@@ -74,6 +76,14 @@ export function titanServer(s){
   const op=path.slice('/api/v5/'.length)
   if(req.method==='GET'){
    if(op==='passkeys'){manager();return json(200,await passkeyStatus(s,u))}
+   if(op==='batches')return json(200,priorityOps.batches(s,u))
+   if(op==='batch')return json(200,priorityOps.batchRead(s,u,url.searchParams.get('id')))
+   if(op==='deployment-health')return json(200,priorityOps.deploymentHealth(s,u,url.searchParams.get('id')))
+   if(op==='dataset-lineage')return json(200,priorityOps.datasetLineage(s,u,url.searchParams.get('id')))
+   if(op==='dataset-snapshot')return json(200,priorityOps.datasetSnapshot(s,u,url.searchParams.get('id')))
+   if(op==='storage')return json(200,priorityOps.storageMetric(s,u))
+   if(op==='incidents')return json(200,priorityOps.incidents(s,u))
+   if(op==='scope')return json(200,scopeSummary(registry))
    if(op==='catalog')return json(200,v5.catalog(s,u))
    if(op==='sessions')return json(200,v5.sessions(s,u,token))
    if(op==='stepup'){let active=false;try{v5.requireStep(s,u,token);active=true}catch(e){if(!e.status)throw e}return json(200,{active})}
@@ -92,6 +102,11 @@ export function titanServer(s){
     const a=stepAttempts.get(u.id)||{n:0,until:now+60000};requireAccess(a.n<5&&stepAttempts.size<10000,'rate_limit',429);a.n++;stepAttempts.set(u.id,a)
     return json(200,v5.stepUp(s,u,token,body))
    }
+   if(op==='batch/create')return json(202,priorityOps.batchCreate(s,u,body))
+   if(op==='batch/change')return json(200,priorityOps.batchChange(s,u,token,body))
+   if(op==='capacity')return json(200,priorityOps.capacity(s,u,body))
+   if(op==='slo/check')return json(200,priorityOps.checkSlo(s,u,body))
+   if(op==='incident/ack')return json(200,priorityOps.incidentAck(s,u,body))
    if(op==='sessions/revoke')return json(200,v5.sessions(s,u,token,body))
    if(op==='evaluation/export'){manager();requireAccess(body.confirm===true,'confirmation_required',403);return json(200,v5.evaluationData(s,u,body.id))}
    if(op==='evaluate')return json(201,v5.evaluation(s,u,body))
@@ -192,6 +207,6 @@ export function titanServer(s){
 if(process.argv[1]&&new URL(import.meta.url).pathname===process.argv[1]){
  const store=openConfiguredStore(),server=titanServer(store),port=Number(process.env.PORT||8080)
  server.requestTimeout=15000;server.headersTimeout=10000;server.listen(port,process.env.TITAN_HOST||'127.0.0.1',()=>console.log('TITAN listening on',server.address().port))
- let busy=false;const lifecycle=workerLoop(store);const worker=process.env.TITAN_INLINE_WORKER==='1'?setInterval(async()=>{if(busy)return;busy=true;try{v5.tickSchedules(store);v5.tickMLOps(store);const a=await workOnce(store),b=await workAgentOnce(store);lifecycle.beat(a||b?'working':'idle')}catch{console.error('worker iteration failed');try{lifecycle.beat('error',true)}catch{}}finally{busy=false}},400):null
+ let busy=false;const lifecycle=workerLoop(store);const worker=process.env.TITAN_INLINE_WORKER==='1'?setInterval(async()=>{if(busy)return;busy=true;try{v5.tickSchedules(store);v5.tickMLOps(store);const a=await workOnce(store),b=await workAgentOnce(store),c=priorityOps.tickBatch(store);lifecycle.beat(a||b||c?'working':'idle')}catch{console.error('worker iteration failed');try{lifecycle.beat('error',true)}catch{}}finally{busy=false}},400):null
  let stopping=false;const stop=()=>{if(stopping)return;stopping=true;if(worker)clearInterval(worker);server.close(()=>{const timer=setInterval(()=>{if(busy)return;clearInterval(timer);try{if(worker)lifecycle.stop()}finally{store.close()}},50)})};process.on('SIGTERM',stop);process.on('SIGINT',stop)
 }

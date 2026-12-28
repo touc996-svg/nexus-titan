@@ -16,6 +16,7 @@ import {openPostgresStore} from '../src/postgres-store.mjs'
 import {enrollAdmin,totp} from '../src/mfa.mjs'
 import {rotateDataKeys} from '../src/rotate-data-keys.mjs'
 import {tickSchedules} from '../src/enterprise-v5.mjs'
+import {tickBatch} from '../src/priority-operations.mjs'
 import {put,read,quarantineRestoredEnterprise} from '../src/enterprise-records.mjs'
 import {titanServer} from '../src/server.mjs'
 if(process.env.TITAN_PG_TEST_CONFIRM!=='YES_DISPOSABLE_DATABASE')throw Error('Explicit authorization for an isolated synthetic local PostgreSQL cluster required.')
@@ -98,6 +99,19 @@ try{
  const ar=await req('/api/agents/'+def.id+'/run',{requestId:randomUUID(),input:{}},token,202);assert.ok(await workAgentOnce(w));assert.equal((await req('/api/agent-runs/'+ar.id,undefined,token)).status,'completed')
  assert.equal((await req('/api/v5/operations',undefined,token)).backend,'postgresql')
  assert.equal((await req('/api/v5/catalog',undefined,token)).deployments.length,0)
+ // Exercise the new queue on the actual tenant-scoped PostgreSQL runtime.
+ const digest=s.get('SELECT digest FROM models WHERE tenant=? AND id=?','alpha',q.modelId).digest
+ const batchRequest={requestId:randomUUID(),modelId:q.modelId,expectedDigest:digest,inputs:[[2.2,.1],[-2.2,.1]],confirm:true}
+ const batch=await req('/api/v5/batch/create',batchRequest,token,202)
+ assert.equal(batch.state,'queued')
+ assert.equal(other.get("SELECT id FROM enterprise_records WHERE id=? AND kind='batch_job'",batch.id),undefined)
+ assert.equal(tickBatch(w),1);assert.equal(tickBatch(s),1)
+ const batchDone=await req('/api/v5/batch?id='+batch.id,undefined,token)
+ assert.equal(batchDone.state,'completed');assert.deepEqual(batchDone.results.map(x=>x.result.class),[1,0])
+ assert.ok((await req('/api/v5/storage',undefined,token)).encodedBytes>0)
+ assert.equal((await req('/api/v5/scope',undefined,token)).priority,350)
+ console.log('PASS: PostgreSQL durable batch inference with separate connections, RLS isolation, ciphertext metric and priority registry.')
+
  const overview=await req('/api/overview',undefined,token);assert.equal(overview.health.backend,'postgresql');assert.equal(typeof overview.inference.avgLatencyMs,'number')
  assert.equal((await req('/api/audit/verify',undefined,token)).invalid,0)
  await req('/api/logout',{},token)

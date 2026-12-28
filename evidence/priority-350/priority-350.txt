@@ -1,0 +1,26 @@
+✔ 350/650 explicit scope exhausts registry, preserves historical evidence, denies malformed partition and unauthorized endpoint (797.284879ms)
+{"capabilityId":"TITAN-0335","output":{"state":"completed","classes":[1,0,1],"processed":3,"reopenedDatabase":true,"tenantDenied":404,"changedReplayDenied":409}}
+✔ TITAN-0335 durable batch inference actual pinned model outputs, resume after reopen, duplicate and tenant rejection (42.058449ms)
+✔ batch cancellation, quarantine restore, manager-only resume and revocation fence (25.230464ms)
+{"capabilityId":"TITAN-0060","output":{"ready":true,"afterRevocation":false,"foreignDenied":404,"models":[{"id":"a6ac7a13-67fa-483f-8fe0-c8c711cd65ba","status":"published","artifactValid":true,"digest":"08e8f90328e2a86544378ef45676c1632e7fbe39d9ed079a6276a6949657bcbc"},{"id":"cc54b33a-90f1-4ebb-92c1-82d68dea5f8f","status":"published","artifactValid":true,"digest":"fe99a19c969292e6f6046a2a12c32a0dd82a256c7d203506e9e010ce175bcf7a"}],"scope":"Checks published artifact decryption/integrity and registry state; not external endpoint availability."}}
+✔ TITAN-0060 deployment health checks real published artifact integrity, tenant boundary and revoked state (48.64969ms)
+{"capabilityId":"TITAN-0308","output":{"chain":[{"id":"4ff33ed5-7c7f-4360-a752-364058301135","name":"Child dataset","revision":2,"digest":"03fa4a2e424e591d4069f61cc0ffb5eb2a79d580ad7fca78af28983f42ec34ec","previous":"58bbbbd7-2167-48e4-b587-28554f45ba0a"},{"id":"58bbbbd7-2167-48e4-b587-28554f45ba0a","name":"Parent dataset","revision":1,"digest":"03fa4a2e424e591d4069f61cc0ffb5eb2a79d580ad7fca78af28983f42ec34ec","previous":null}],"tamperDenied":409,"foreignDenied":404}}
+✔ TITAN-0308 dataset lineage traverses verified parent versions with tenant-denial and digest tamper rejection (506.90394ms)
+{"capabilityId":"TITAN-0310","output":{"snapshot":{"id":"58bbbbd7-2167-48e4-b587-28554f45ba0a","revision":1,"datasetDigest":"03fa4a2e424e591d4069f61cc0ffb5eb2a79d580ad7fca78af28983f42ec34ec","configDigest":"9e0df54d672892a7ec6afcd93b96ebe31065b0c1c444947a236a6e9e68dd6898","scope":"Reproducible digest receipt of the existing immutable encrypted dataset configuration; no raw rows."},"unchangedAfterNewVersion":true,"foreignDenied":404,"tamperDenied":409}}
+✔ TITAN-0310 immutable dataset snapshot digest remains identical after new version; foreign and tampered snapshot denied (256.906141ms)
+{"capabilityId":"TITAN-0413","output":{"alphaBytes":77120,"betaBytes":0,"enterpriseBytes":7522,"scope":"Tenant-selected Base64 ciphertext columns only; excludes database pages, indexes, WAL and other tables."}}
+✔ TITAN-0413 tenant-selected encrypted storage measured from actual columns, other tenant sees zero (4.345412ms)
+{"capabilityId":"TITAN-0419","output":{"before":{"queued":1,"observedWorkers":0,"maxQueuedPerWorker":1,"recommendedWorkers":1,"action":"review_scale_out","scope":"Operator-defined queue-per-worker heuristic; no cloud mutation, accuracy or production autoscaling guarantee."},"after":{"queued":1,"observedWorkers":1,"maxQueuedPerWorker":1,"recommendedWorkers":1,"action":"hold","scope":"Operator-defined queue-per-worker heuristic; no cloud mutation, accuracy or production autoscaling guarantee."},"invalidThresholdDenied":400}}
+✔ TITAN-0419 queue-based autoscaling recommendation uses actual queued batch and worker observations, no external mutation (13.657315ms)
+{"capabilityId":"TITAN-0390","output":{"incident":{"id":"89dd24ef-252b-4a1e-bd48-a57ad0e25070","state":"open","window":60,"target":100,"calls":6,"succeeded":5,"failed":1,"errorRate":0.16666666666666666,"opened":1798468746076,"actor":"57321316-2f5e-4a6f-b845-1d0b44e35039"},"duplicateDeduplicated":true,"emptyTenantBreach":false}}
+✔ TITAN-0390 SLO breach alert uses real failed inference measurements and deduplicates open incident (19.936858ms)
+{"capabilityId":"TITAN-0418","output":{"state":"acknowledged","acknowledged":1798468746094,"engineerDenied":403,"foreignDenied":404,"repeatDenied":409}}
+✔ TITAN-0418 persisted SLO incident acknowledgment manager confirmation, no cross-tenant discovery or repeat acknowledgment (24.636626ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2996.326483

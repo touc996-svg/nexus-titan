@@ -1,0 +1,269 @@
+[
+  {
+    "id": "TITAN-0335",
+    "test": "TITAN-0335 durable batch inference actual pinned model outputs, resume after reopen, duplicate and tenant rejection",
+    "implementation": "src/priority-operations.mjs",
+    "observed": {
+      "state": "completed",
+      "classes": [
+        1,
+        0,
+        1
+      ],
+      "processed": 3,
+      "reopenedDatabase": true,
+      "tenantDenied": 404,
+      "changedReplayDenied": 409
+    },
+    "limitations": "Bounded numeric local inference with SQLite persistence; PostgreSQL and independent browser acceptance pending."
+  },
+  {
+    "id": "TITAN-0060",
+    "test": "TITAN-0060 deployment health checks real published artifact integrity, tenant boundary and revoked state",
+    "implementation": "src/priority-operations.mjs",
+    "observed": {
+      "ready": true,
+      "afterRevocation": false,
+      "foreignDenied": 404,
+      "models": [
+        {
+          "id": "a6ac7a13-67fa-483f-8fe0-c8c711cd65ba",
+          "status": "published",
+          "artifactValid": true,
+          "digest": "08e8f90328e2a86544378ef45676c1632e7fbe39d9ed079a6276a6949657bcbc"
+        },
+        {
+          "id": "cc54b33a-90f1-4ebb-92c1-82d68dea5f8f",
+          "status": "published",
+          "artifactValid": true,
+          "digest": "fe99a19c969292e6f6046a2a12c32a0dd82a256c7d203506e9e010ce175bcf7a"
+        }
+      ],
+      "scope": "Checks published artifact decryption/integrity and registry state; not external endpoint availability."
+    },
+    "limitations": "Registry state and artifact integrity only; no remote serving health or production load test."
+  },
+  {
+    "id": "TITAN-0308",
+    "test": "TITAN-0308 dataset lineage traverses verified parent versions with tenant-denial and digest tamper rejection",
+    "implementation": "src/priority-operations.mjs",
+    "observed": {
+      "chain": [
+        {
+          "id": "4ff33ed5-7c7f-4360-a752-364058301135",
+          "name": "Child dataset",
+          "revision": 2,
+          "digest": "03fa4a2e424e591d4069f61cc0ffb5eb2a79d580ad7fca78af28983f42ec34ec",
+          "previous": "58bbbbd7-2167-48e4-b587-28554f45ba0a"
+        },
+        {
+          "id": "58bbbbd7-2167-48e4-b587-28554f45ba0a",
+          "name": "Parent dataset",
+          "revision": 1,
+          "digest": "03fa4a2e424e591d4069f61cc0ffb5eb2a79d580ad7fca78af28983f42ec34ec",
+          "previous": null
+        }
+      ],
+      "tamperDenied": 409,
+      "foreignDenied": 404
+    },
+    "limitations": "Verified immutable dataset version chain; no external feature-store graph or independent rights audit."
+  },
+  {
+    "id": "TITAN-0310",
+    "test": "TITAN-0310 immutable dataset snapshot digest remains identical after new version; foreign and tampered snapshot denied",
+    "implementation": "src/priority-operations.mjs",
+    "observed": {
+      "snapshot": {
+        "id": "58bbbbd7-2167-48e4-b587-28554f45ba0a",
+        "revision": 1,
+        "datasetDigest": "03fa4a2e424e591d4069f61cc0ffb5eb2a79d580ad7fca78af28983f42ec34ec",
+        "configDigest": "9e0df54d672892a7ec6afcd93b96ebe31065b0c1c444947a236a6e9e68dd6898",
+        "scope": "Reproducible digest receipt of the existing immutable encrypted dataset configuration; no raw rows."
+      },
+      "unchangedAfterNewVersion": true,
+      "foreignDenied": 404,
+      "tamperDenied": 409
+    },
+    "limitations": "Digest receipt for existing immutable encrypted dataset configuration; no external WORM store."
+  },
+  {
+    "id": "TITAN-0413",
+    "test": "TITAN-0413 tenant-selected encrypted storage measured from actual columns, other tenant sees zero",
+    "implementation": "src/priority-operations.mjs",
+    "observed": {
+      "alphaBytes": 77120,
+      "betaBytes": 0,
+      "enterpriseBytes": 7522,
+      "scope": "Tenant-selected Base64 ciphertext columns only; excludes database pages, indexes, WAL and other tables."
+    },
+    "limitations": "Encoded ciphertext bytes of selected tenant tables; not physical disk usage or total PostgreSQL storage."
+  },
+  {
+    "id": "TITAN-0419",
+    "test": "TITAN-0419 queue-based autoscaling recommendation uses actual queued batch and worker observations, no external mutation",
+    "implementation": "src/priority-operations.mjs",
+    "observed": {
+      "before": {
+        "queued": 1,
+        "observedWorkers": 0,
+        "maxQueuedPerWorker": 1,
+        "recommendedWorkers": 1,
+        "action": "review_scale_out",
+        "scope": "Operator-defined queue-per-worker heuristic; no cloud mutation, accuracy or production autoscaling guarantee."
+      },
+      "after": {
+        "queued": 1,
+        "observedWorkers": 1,
+        "maxQueuedPerWorker": 1,
+        "recommendedWorkers": 1,
+        "action": "hold",
+        "scope": "Operator-defined queue-per-worker heuristic; no cloud mutation, accuracy or production autoscaling guarantee."
+      },
+      "invalidThresholdDenied": 400
+    },
+    "limitations": "Queue-per-worker heuristic using observed heartbeat; no actual autoscaling or cloud mutation."
+  },
+  {
+    "id": "TITAN-0390",
+    "test": "TITAN-0390 SLO breach alert uses real failed inference measurements and deduplicates open incident",
+    "implementation": "src/priority-operations.mjs",
+    "observed": {
+      "incident": {
+        "id": "89dd24ef-252b-4a1e-bd48-a57ad0e25070",
+        "state": "open",
+        "window": 60,
+        "target": 100,
+        "calls": 6,
+        "succeeded": 5,
+        "failed": 1,
+        "errorRate": 0.16666666666666666,
+        "opened": 1798468746076,
+        "actor": "57321316-2f5e-4a6f-b845-1d0b44e35039"
+      },
+      "duplicateDeduplicated": true,
+      "emptyTenantBreach": false
+    },
+    "limitations": "Operator-triggered SLO check against stored inference events; no external alert delivery or periodic monitor."
+  },
+  {
+    "id": "TITAN-0418",
+    "test": "TITAN-0418 persisted SLO incident acknowledgment manager confirmation, no cross-tenant discovery or repeat acknowledgment",
+    "implementation": "src/priority-operations.mjs",
+    "observed": {
+      "state": "acknowledged",
+      "acknowledged": 1798468746094,
+      "engineerDenied": 403,
+      "foreignDenied": 404,
+      "repeatDenied": 409
+    },
+    "limitations": "Manager acknowledgment and tenant isolation demonstrated locally; no external incident integration."
+  },
+  {
+    "id": "TITAN-0013",
+    "test": "TITAN-0013 actual tanh and ReLU training; unsupported activation rejected",
+    "implementation": "src/model.ts",
+    "observed": {
+      "activations": [
+        "tanh",
+        "relu"
+      ],
+      "actualIndependentForwardComparison": true,
+      "unsupportedRejected": true
+    },
+    "limitations": "Small dense CPU classifier; independent forward reference on synthetic fixture, not arbitrary activations."
+  },
+  {
+    "id": "TITAN-0014",
+    "test": "TITAN-0014 SGD and momentum optimize actual weights; invalid optimizer rejected",
+    "implementation": "src/model.ts",
+    "observed": {
+      "sgdLoss": 0.004212175968910673,
+      "momentumLoss": 0.000213538903216078,
+      "distinctWeights": true,
+      "unsupportedRejected": true
+    },
+    "limitations": "SGD and momentum; synthetic fixture; no claim of arbitrary optimizers."
+  },
+  {
+    "id": "TITAN-0015",
+    "test": "TITAN-0015 binary cross entropy matches independent holdout calculation; invalid loss rejected",
+    "implementation": "src/model.ts",
+    "observed": {
+      "expected": 0.00031821827823904524,
+      "observed": 0.00031821827823904524,
+      "unsupportedRejected": true
+    },
+    "limitations": "Dense binary classification BCE on held-out synthetic examples; not multiclass or external benchmark."
+  },
+  {
+    "id": "TITAN-0022",
+    "test": "TITAN-0022 patience actually stops non-improving validation; invalid patience rejected",
+    "implementation": "src/model.ts",
+    "observed": {
+      "configuredEpochs": 70,
+      "epochsRun": 4,
+      "bestEpoch": 1,
+      "patience": 3,
+      "invalidRejected": true
+    },
+    "limitations": "Controlled adverse synthetic validation; not generalization evidence."
+  },
+  {
+    "id": "TITAN-0028",
+    "test": "TITAN-0028 recorded checkpoint digest verified against actual weights; tampered artifact rejected",
+    "implementation": "src/model.ts",
+    "observed": {
+      "observedDigest": "cc085297aa4b0cb512876663b555991f975aeed10d4fa31bbae1aac687ee9f5a",
+      "manualDigest": "cc085297aa4b0cb512876663b555991f975aeed10d4fa31bbae1aac687ee9f5a",
+      "tamperRejected": true
+    },
+    "limitations": "Digest consistency and tamper denial for local artifact; no external signing."
+  },
+  {
+    "id": "TITAN-0033",
+    "test": "TITAN-0033 validation loss ranks learning-rate candidates independently of holdout labels",
+    "implementation": "src/model.ts",
+    "observed": {
+      "ranked": [
+        {
+          "rate": 0.08,
+          "loss": 0.000213538903216078
+        },
+        {
+          "rate": 0.025,
+          "loss": 0.0010335320775656887
+        }
+      ],
+      "holdoutLabelChangeDidNotAffectSelection": true,
+      "duplicateRateRejected": true
+    },
+    "limitations": "Synthetic disjoint data; exact tested candidate ranking, no external generalization."
+  },
+  {
+    "id": "TITAN-0057",
+    "test": "TITAN-0057 model provenance and licensing metadata from authorized input; blank license and denied rights rejected",
+    "implementation": "src/model.ts",
+    "observed": {
+      "license": "CC0 synthetic fixture",
+      "provenance": "TITAN synthetic boundary x0+x1>0; generated disjoint indexed examples",
+      "blankLicenseRejected": true,
+      "deniedRightsRejected": true,
+      "scope": "Manager attestation; rights independently unverified"
+    },
+    "limitations": "Caller attestation and metadata only; legal rights not independently verified."
+  },
+  {
+    "id": "TITAN-0024",
+    "test": "TITAN-0024 concurrent CPU training is bounded; third actual run denied; cancellation releases slot",
+    "implementation": "src/model.ts",
+    "observed": {
+      "concurrentLimit": 2,
+      "thirdRejected": true,
+      "cancelled": 2,
+      "slotReused": true,
+      "scope": "Process-local CPU concurrency ceiling, not distributed scheduling."
+    },
+    "limitations": "Process-local concurrency cap and cancellation; not distributed GPU scheduling."
+  }
+]

@@ -388,12 +388,20 @@
     "title": "Hidden activation selection",
     "specification": "Implement hidden activation selection as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise hidden activation selection with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0013 actual tanh and ReLU training; unsupported activation rejected",
+        "source": "tests/priority-model.test.mjs",
+        "implementation": "src/model.ts",
+        "result": "evidence/priority-350/priority-model.txt",
+        "scope": "Positive and negative local assertions; Small dense CPU classifier; independent forward reference on synthetic fixture, not arbitrary activations."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Small dense CPU classifier; independent forward reference on synthetic fixture, not arbitrary activations."
     }
   },
   {
@@ -403,12 +411,20 @@
     "title": "Optimizer selection",
     "specification": "Implement optimizer selection as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise optimizer selection with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0014 SGD and momentum optimize actual weights; invalid optimizer rejected",
+        "source": "tests/priority-model.test.mjs",
+        "implementation": "src/model.ts",
+        "result": "evidence/priority-350/priority-model.txt",
+        "scope": "Positive and negative local assertions; SGD and momentum; synthetic fixture; no claim of arbitrary optimizers."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "SGD and momentum; synthetic fixture; no claim of arbitrary optimizers."
     }
   },
   {
@@ -418,12 +434,20 @@
     "title": "Binary cross-entropy calculation",
     "specification": "Implement binary cross-entropy calculation as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise binary cross-entropy calculation with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0015 binary cross entropy matches independent holdout calculation; invalid loss rejected",
+        "source": "tests/priority-model.test.mjs",
+        "implementation": "src/model.ts",
+        "result": "evidence/priority-350/priority-model.txt",
+        "scope": "Positive and negative local assertions; Dense binary classification BCE on held-out synthetic examples; not multiclass or external benchmark."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Dense binary classification BCE on held-out synthetic examples; not multiclass or external benchmark."
     }
   },
   {
@@ -538,12 +562,20 @@
     "title": "Early stopping",
     "specification": "Implement early stopping as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise early stopping with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0022 patience actually stops non-improving validation; invalid patience rejected",
+        "source": "tests/priority-model.test.mjs",
+        "implementation": "src/model.ts",
+        "result": "evidence/priority-350/priority-model.txt",
+        "scope": "Positive and negative local assertions; Controlled adverse synthetic validation; not generalization evidence."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Controlled adverse synthetic validation; not generalization evidence."
     }
   },
   {
@@ -568,12 +600,20 @@
     "title": "CPU workload cap",
     "specification": "Implement cpu workload cap as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise cpu workload cap with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0024 concurrent CPU training is bounded; third actual run denied; cancellation releases slot",
+        "source": "tests/priority-model.test.mjs",
+        "implementation": "src/model.ts",
+        "result": "evidence/priority-350/priority-model.txt",
+        "scope": "Positive and negative local assertions; Process-local concurrency cap and cancellation; not distributed GPU scheduling."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Process-local concurrency cap and cancellation; not distributed GPU scheduling."
     }
   },
   {
@@ -649,12 +689,20 @@
     "title": "Checkpoint digest recording",
     "specification": "Implement checkpoint digest recording as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise checkpoint digest recording with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0028 recorded checkpoint digest verified against actual weights; tampered artifact rejected",
+        "source": "tests/priority-model.test.mjs",
+        "implementation": "src/model.ts",
+        "result": "evidence/priority-350/priority-model.txt",
+        "scope": "Positive and negative local assertions; Digest consistency and tamper denial for local artifact; no external signing."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Digest consistency and tamper denial for local artifact; no external signing."
     }
   },
   {
@@ -773,12 +821,20 @@
     "title": "Validation loss ranking",
     "specification": "Implement validation loss ranking as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise validation loss ranking with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0033 validation loss ranks learning-rate candidates independently of holdout labels",
+        "source": "tests/priority-model.test.mjs",
+        "implementation": "src/model.ts",
+        "result": "evidence/priority-350/priority-model.txt",
+        "scope": "Positive and negative local assertions; Synthetic disjoint data; exact tested candidate ranking, no external generalization."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Synthetic disjoint data; exact tested candidate ranking, no external generalization."
     }
   },
   {
@@ -1358,12 +1414,20 @@
     "title": "Model licensing metadata",
     "specification": "Implement model licensing metadata as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise model licensing metadata with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0057 model provenance and licensing metadata from authorized input; blank license and denied rights rejected",
+        "source": "tests/priority-model.test.mjs",
+        "implementation": "src/model.ts",
+        "result": "evidence/priority-350/priority-model.txt",
+        "scope": "Positive and negative local assertions; Caller attestation and metadata only; legal rights not independently verified."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Caller attestation and metadata only; legal rights not independently verified."
     }
   },
   {
@@ -1420,12 +1484,20 @@
     "title": "Inference deployment health check",
     "specification": "Implement inference deployment health check as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise inference deployment health check with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0060 deployment health checks real published artifact integrity, tenant boundary and revoked state",
+        "source": "tests/priority-350.test.mjs",
+        "implementation": "src/priority-operations.mjs",
+        "result": "evidence/priority-350/priority-350.txt",
+        "scope": "Positive and negative local assertions; Registry state and artifact integrity only; no remote serving health or production load test."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Registry state and artifact integrity only; no remote serving health or production load test."
     }
   },
   {
@@ -6631,12 +6703,20 @@
     "title": "Dataset lineage graph",
     "specification": "Implement dataset lineage graph as a distinct, discoverable operation in Model lifecycle. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise dataset lineage graph with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0308 dataset lineage traverses verified parent versions with tenant-denial and digest tamper rejection",
+        "source": "tests/priority-350.test.mjs",
+        "implementation": "src/priority-operations.mjs",
+        "result": "evidence/priority-350/priority-350.txt",
+        "scope": "Positive and negative local assertions; Verified immutable dataset version chain; no external feature-store graph or independent rights audit."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Verified immutable dataset version chain; no external feature-store graph or independent rights audit."
     }
   },
   {
@@ -6679,12 +6759,20 @@
     "title": "Dataset immutable snapshot",
     "specification": "Implement dataset immutable snapshot as a distinct, discoverable operation in Model lifecycle. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise dataset immutable snapshot with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0310 immutable dataset snapshot digest remains identical after new version; foreign and tampered snapshot denied",
+        "source": "tests/priority-350.test.mjs",
+        "implementation": "src/priority-operations.mjs",
+        "result": "evidence/priority-350/priority-350.txt",
+        "scope": "Positive and negative local assertions; Digest receipt for existing immutable encrypted dataset configuration; no external WORM store."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Digest receipt for existing immutable encrypted dataset configuration; no external WORM store."
     }
   },
   {
@@ -8569,12 +8657,20 @@
     "title": "Batch inference queue",
     "specification": "Implement batch inference queue as a distinct, discoverable operation in MLOps. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise batch inference queue with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0335 durable batch inference actual pinned model outputs, resume after reopen, duplicate and tenant rejection",
+        "source": "tests/priority-350.test.mjs",
+        "implementation": "src/priority-operations.mjs",
+        "result": "evidence/priority-350/priority-350.txt",
+        "scope": "Positive and negative local assertions; Bounded numeric local inference with SQLite persistence; PostgreSQL and independent browser acceptance pending."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Bounded numeric local inference with SQLite persistence; PostgreSQL and independent browser acceptance pending."
     }
   },
   {
@@ -9478,12 +9574,20 @@
     "title": "Service level breach alert",
     "specification": "Implement service level breach alert as a distinct, discoverable operation in Enterprise transactions. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise service level breach alert with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0390 SLO breach alert uses real failed inference measurements and deduplicates open incident",
+        "source": "tests/priority-350.test.mjs",
+        "implementation": "src/priority-operations.mjs",
+        "result": "evidence/priority-350/priority-350.txt",
+        "scope": "Positive and negative local assertions; Operator-triggered SLO check against stored inference events; no external alert delivery or periodic monitor."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Operator-triggered SLO check against stored inference events; no external alert delivery or periodic monitor."
     }
   },
   {
@@ -9854,12 +9958,20 @@
     "title": "Database storage metric",
     "specification": "Implement database storage metric as a distinct, discoverable operation in Cloud observability. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise database storage metric with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0413 tenant-selected encrypted storage measured from actual columns, other tenant sees zero",
+        "source": "tests/priority-350.test.mjs",
+        "implementation": "src/priority-operations.mjs",
+        "result": "evidence/priority-350/priority-350.txt",
+        "scope": "Positive and negative local assertions; Encoded ciphertext bytes of selected tenant tables; not physical disk usage or total PostgreSQL storage."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Encoded ciphertext bytes of selected tenant tables; not physical disk usage or total PostgreSQL storage."
     }
   },
   {
@@ -9979,12 +10091,20 @@
     "title": "Alert acknowledgment",
     "specification": "Implement alert acknowledgment as a distinct, discoverable operation in Cloud observability. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise alert acknowledgment with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0418 persisted SLO incident acknowledgment manager confirmation, no cross-tenant discovery or repeat acknowledgment",
+        "source": "tests/priority-350.test.mjs",
+        "implementation": "src/priority-operations.mjs",
+        "result": "evidence/priority-350/priority-350.txt",
+        "scope": "Positive and negative local assertions; Manager acknowledgment and tenant isolation demonstrated locally; no external incident integration."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Manager acknowledgment and tenant isolation demonstrated locally; no external incident integration."
     }
   },
   {
@@ -9994,12 +10114,20 @@
     "title": "Capacity autoscaling recommendation",
     "specification": "Implement capacity autoscaling recommendation as a distinct, discoverable operation in Cloud observability. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise capacity autoscaling recommendation with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0419 queue-based autoscaling recommendation uses actual queued batch and worker observations, no external mutation",
+        "source": "tests/priority-350.test.mjs",
+        "implementation": "src/priority-operations.mjs",
+        "result": "evidence/priority-350/priority-350.txt",
+        "scope": "Positive and negative local assertions; Queue-per-worker heuristic using observed heartbeat; no actual autoscaling or cloud mutation."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Queue-per-worker heuristic using observed heartbeat; no actual autoscaling or cloud mutation."
     }
   },
   {
