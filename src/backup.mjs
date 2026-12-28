@@ -1,3 +1,4 @@
+import {quarantineRestoredEnterprise} from './enterprise-records.mjs'
 import {DatabaseSync} from 'node:sqlite'
 import {mkdtempSync,rmSync,statSync,readFileSync,writeFileSync,chmodSync,existsSync} from 'node:fs'
 import {join} from 'node:path'
@@ -16,6 +17,6 @@ export function backupStore(s,destination){
 export function restoreStore(source,destination,key,expectedSha){
  requireAccess(typeof expectedSha==='string'&&/^[0-9a-f]{64}$/.test(expectedSha),'backup_digest_required');const data=bytes(source);requireAccess(digest(data)===expectedSha,'backup_digest_mismatch');requireAccess(!existsSync(destination),'backup_destination_exists');verifyFile(source)
  writeFileSync(destination,data,{flag:'wx',mode:0o600});let s
- try{s=openStore(destination,key);const tenants=s.all('SELECT id FROM tenants');s.tx(()=>{s.run('DELETE FROM sessions');s.run('DELETE FROM password_recovery');for(const t of tenants)s.audit(t.id,'offline-operator','backup.restored',expectedSha)});return {integrity:'ok',tenants:tenants.length,sourceSha256:expectedSha,sessionsRevoked:true,recoveryTokensRevoked:true}}
+ try{s=openStore(destination,key);const tenants=s.all('SELECT id FROM tenants');s.tx(()=>{s.run('DELETE FROM sessions');s.run('DELETE FROM password_recovery');quarantineRestoredEnterprise(s);for(const t of tenants)s.audit(t.id,'offline-operator','backup.restored',expectedSha)});return {integrity:'ok',tenants:tenants.length,sourceSha256:expectedSha,sessionsRevoked:true,recoveryTokensRevoked:true}}
  catch(e){s?.close();s=null;for(const suffix of ['', '-wal','-shm'])rmSync(destination+suffix,{force:true});throw e}finally{s?.close()}
 }

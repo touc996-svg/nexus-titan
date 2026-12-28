@@ -43,6 +43,12 @@ jobs:
           npm test
           npm run test:ml
           npm run registry
+      - name: Supply chain inventory and npm advisory gate
+        run: |
+          npm run sbom:v5
+          npm audit --audit-level=high
+      - name: Local bounded HTTP load test
+        run: npm run test:load:v5
       - name: Isolated PostgreSQL runtime and authenticated restoration
         env:
           TITAN_PG_TEST_CONFIRM: YES_DISPOSABLE_DATABASE
@@ -61,3 +67,4 @@ jobs:
           npm run test:browser:batch02
           npm run test:browser:live
           npm run test:browser:v45
+          npm run test:browser:v5

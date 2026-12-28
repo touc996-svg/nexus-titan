@@ -136,6 +136,7 @@ async function prepare(sourceArg, tenant) {
     pg('createdb', ['-w', '-h', socket, '-p', String(port), '-U', admin, dbName])
     psql(['-f', 'postgres/schema-v5.sql'])
     psql(['-f', 'postgres/runtime-v5.sql'])
+    psql(['-f', 'postgres/enterprise-v5.sql'])
     psql(['-f', staging])
     psql([], "BEGIN;\nCREATE ROLE " + role + " LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS PASSWORD '" + password + "';\nGRANT titan_tenant_access_no_login TO " + role + ";\nINSERT INTO titan.tenant_role_map VALUES ('" + role + "','" + tenant + "');\nDELETE FROM titan.sessions;\nDELETE FROM titan.password_recovery;\nCOMMIT;\n")
     verifyRuntime(tenant, key, password)
@@ -167,6 +168,18 @@ function launch() {
   if (r.error || (r.status !== 0 && r.signal !== 'SIGINT' && r.signal !== 'SIGTERM')) throw Error('TITAN server exited unsuccessfully')
 }
 
+// Explicit additive upgrade of the existing dedicated workspace; never re-import its data.
+function upgradeV5(){
+ const s=stateRead()
+ check(process.env.TITAN_V5_MIGRATION_CONFIRM==='YES_VERIFIED_BACKUP','Run backup and restore drill first; explicitly confirm the verified backup.')
+ startCluster()
+ check(psql(['-Atc',"SELECT count(*) FROM pg_stat_activity WHERE datname=current_database() AND usename='titan_runtime_local'"])==='0','Stop TITAN server and all tenant workers before upgrade')
+ const exists=psql(['-Atc',"SELECT to_regclass('titan.enterprise_records') IS NOT NULL"])
+ if(exists==='f')psql(['-f','postgres/enterprise-v5.sql'])
+ else check(exists==='t','Unexpected extension catalog status')
+ const store=openPostgresStore(config(s.tenant,privateFile(join(root,'runtime-password')).trim()),privateFile(join(root,'key')).trim())
+ try{check(store.enterpriseV5&&store.health(),'Enterprise extension verification failed');check(!store.verifyAudit(s.tenant).invalid,'Audit verification failed');console.log('V5 extension verified by dedicated tenant runtime. Core schema remains 5; existing rows preserved.')}finally{store.close()}
+}
 async function main() {
   process.umask(0o077)
   check(process.platform === 'darwin' && process.getuid() !== 0, 'This operator script is for the non-root macOS workspace')
@@ -176,6 +189,7 @@ async function main() {
   const [command, source, tenant] = process.argv.slice(2)
   if (command === 'prepare') await prepare(source, tenant)
   else if (command === 'start') launch()
+  else if (command === 'upgrade-v5') upgradeV5()
   else if (command === 'status') {
     const s = stateRead()
     console.log(JSON.stringify({ ready: true, database: s.database, tenant: s.tenant, clusterRunning: running(), imported: s.imported }, null, 2))
@@ -183,6 +197,6 @@ async function main() {
     stateRead()
     stopCluster()
     console.log('Dedicated local PostgreSQL cluster stopped; persistent data retained.')
-  } else throw Error('Usage: prepare <sqlite> <tenant> | start | status | stop (stop TITAN server first)')
+  } else throw Error('Usage: prepare <sqlite> <tenant> | start | status | upgrade-v5 | stop (stop TITAN server first)')
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch(e => { console.error(e.message); process.exitCode = 1 })

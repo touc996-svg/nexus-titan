@@ -1,3 +1,4 @@
+import {quarantineRestoredEnterprise} from '../src/enterprise-records.mjs'
 // Local persistent PostgreSQL backup, authenticated recovery drill, and operations status.
 // Never restores over the live workspace. No remote/cloud targets.
 import { existsSync, mkdirSync, mkdtempSync, rmSync, readFileSync, writeFileSync, appendFileSync, lstatSync, readdirSync, unlinkSync, linkSync, openSync, closeSync, fsyncSync } from 'node:fs'
@@ -134,12 +135,13 @@ function drill(name) {
     psql(scratchSocket, scratchPort, database, 'DELETE FROM titan.sessions; DELETE FROM titan.password_recovery;')
     store = openPostgresStore({ host: scratchSocket, port: Number(scratchPort), database, user: role, tenant: b.metadata.tenant, password: pwd }, b.metadata.titanKey)
     check(store.health(), 'Restored runtime unhealthy')
+    const restoredEnterprise=store.tx(()=>quarantineRestoredEnterprise(store))
     check(JSON.stringify(store.all('SELECT id FROM tenants').map(r => r.id)) === JSON.stringify([b.metadata.tenant]), 'Restored tenant role isolation failed')
     const audit = store.verifyAudit(b.metadata.tenant); check(!audit.invalid, 'Restored audit receipts failed')
     check(store.get('SELECT count(*) AS n FROM sessions').n === 0 && store.get('SELECT count(*) AS n FROM password_recovery').n === 0, 'Session revocation failed')
     const count = table => store.get('SELECT count(*) AS n FROM ' + table).n
     check(count('users') > 0, 'Restored tenant has no users')
-    result = { result: 'PASS: authenticated backup restored in separate private PostgreSQL cluster', file: b.name, sha256: b.digest, tenant: b.metadata.tenant, users: count('users'), models: count('models'), jobs: count('jobs'), agentDefinitions: count('agent_definitions'), auditVerified: audit.verified, auditLegacy: audit.legacy, oldTokensRevoked: true, verifiedAt: new Date().toISOString() }
+    result = { result: 'PASS: authenticated backup restored in separate private PostgreSQL cluster', file: b.name, sha256: b.digest, tenant: b.metadata.tenant, users: count('users'), models: count('models'), jobs: count('jobs'), agentDefinitions: count('agent_definitions'), auditVerified: audit.verified, auditLegacy: audit.legacy, enterpriseSchedulesPaused: restoredEnterprise.paused, oldTokensRevoked: true, verifiedAt: new Date().toISOString() }
   } finally {
     try { store?.close() } finally {
       if (clusterRunning(scratchData)) {

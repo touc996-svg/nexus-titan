@@ -2,15 +2,16 @@
 import {DatabaseSync} from 'node:sqlite'
 import {openSync,writeSync,closeSync,unlinkSync,existsSync} from 'node:fs'
 import {resolve} from 'node:path'
-const tables=['store_meta','tenants','users','sessions','models','jobs','steps','review_tasks','audit','model_checkpoints','dataset_versions','inference_events','knowledge_documents','knowledge_links','consent_memory','twin_states','twin_proposals','admin_mfa','password_recovery','semantic_indexes','agent_definitions','agent_runs','agent_run_steps']
+const baseTables=['store_meta','tenants','users','sessions','models','jobs','steps','review_tasks','audit','model_checkpoints','dataset_versions','inference_events','knowledge_documents','knowledge_links','consent_memory','twin_states','twin_proposals','admin_mfa','password_recovery','semantic_indexes','agent_definitions','agent_runs','agent_run_steps']
 const name=x=>{if(!/^[a-z_][a-z_0-9]*$/.test(x))throw Error('invalid identifier');return '"'+x+'"'}
 const esc=v=>v===null?'\\N':String(v).replace(/\\/g,'\\\\').replace(/\t/g,'\\t').replace(/\n/g,'\\n').replace(/\r/g,'\\r')
 export function exportPg(source,destination){
  if(resolve(source)===resolve(destination)||existsSync(destination))throw Error('destination must be new; no overwrite')
- const db=new DatabaseSync(source,{readOnly:true});let fd,success=false
+ const db=new DatabaseSync(source,{readOnly:true});let fd,success=false;const tables=[...baseTables]
  try{
  db.exec('BEGIN');if(db.prepare('PRAGMA user_version').get().user_version!==5)throw Error('schema 5 required')
  if(db.prepare('PRAGMA quick_check').get().quick_check!=='ok'||db.prepare('PRAGMA foreign_key_check').all().length)throw Error('SQLite integrity check failed')
+ if(db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='enterprise_records'").get()&&db.prepare('SELECT count(*) n FROM enterprise_records').get().n>0)tables.push('enterprise_records')
  fd=openSync(destination,'wx',0o600)
  const write=s=>writeSync(fd,s)
  write('\\set ON_ERROR_STOP on\nBEGIN;\nSET LOCAL search_path=titan,pg_catalog;\n')

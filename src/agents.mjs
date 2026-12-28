@@ -71,13 +71,14 @@ export function agentTransition(s,u,id,op){
  if(op==='revoke')s.run("UPDATE agent_runs SET status='cancelled',lease=NULL,updated=? WHERE tenant=? AND definition_id=? AND status IN ('queued','running')",Date.now(),u.tenant,id)
  s.audit(u.tenant,u.id,'agent.'+status,id);return {id,status}})
 }
-export function agentEnqueue(s,u,id,b){
+export function agentEnqueue(s,u,id,b,inTransaction=false){
  requireAccess(idOk(b.requestId)&&object(b.input)&&bytes(b.input)<=64000,'agent_run_input')
- return s.tx(()=>{const prior=s.get('SELECT * FROM agent_runs WHERE tenant=? AND id=?',u.tenant,b.requestId)
+ const enqueue=()=>{const prior=s.get('SELECT * FROM agent_runs WHERE tenant=? AND id=?',u.tenant,b.requestId)
  if(prior){requireAccess(prior.owner===u.id&&prior.definition_id===id&&sha(s.open(aad(u.tenant,prior.id,'input'),prior.input_box))===sha(b.input),'agent_request_conflict',409);return {id:prior.id,status:prior.status}}
  requireAccess(!s.get('SELECT id FROM agent_runs WHERE id=?',b.requestId),'agent_request_conflict',409)
  const {r,config}=definition(s,u,id);requireAccess(r.status==='published','agent_not_published',409);targetScope(s,u,config);requireAccess(!config.nodes.some(n=>n.tool==='grounded')||b.input.localInferenceConsent===true,'agent_local_consent',403);requireAccess(s.get("SELECT count(*) n FROM agent_runs WHERE tenant=? AND status IN ('queued','running')",u.tenant).n<8,'agent_queue_limit',429);const now=Date.now()
- s.run("INSERT INTO agent_runs(id,tenant,definition_id,owner,status,config_digest,input_box,created,updated) VALUES(?,?,?,?,'queued',?,?,?,?)",b.requestId,u.tenant,id,u.id,r.digest,s.seal(aad(u.tenant,b.requestId,'input'),b.input),now,now);s.audit(u.tenant,u.id,'agent.run_queued',b.requestId);return {id:b.requestId,status:'queued'}})
+ s.run("INSERT INTO agent_runs(id,tenant,definition_id,owner,status,config_digest,input_box,created,updated) VALUES(?,?,?,?,'queued',?,?,?,?)",b.requestId,u.tenant,id,u.id,r.digest,s.seal(aad(u.tenant,b.requestId,'input'),b.input),now,now);s.audit(u.tenant,u.id,'agent.run_queued',b.requestId);return {id:b.requestId,status:'queued'}}
+ return inTransaction?enqueue():s.tx(enqueue)
 }
 function ownPath(value,path){let v=value;for(const k of path){requireAccess(v!==null&&typeof v==='object'&&Object.hasOwn(v,k),'agent_binding_missing');v=v[k]}return v}
 function stepResult(s,j,n){const r=s.get('SELECT result_box,digest FROM agent_run_steps WHERE tenant=? AND run_id=? AND node_id=?',j.tenant,j.id,n);if(!r)return null;const value=s.open(aad(j.tenant,j.id,'step:'+n),r.result_box);requireAccess(sha(value)===r.digest,'agent_step_integrity',409);return value}

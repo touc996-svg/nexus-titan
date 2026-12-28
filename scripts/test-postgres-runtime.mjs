@@ -13,6 +13,9 @@ import {fixture} from '../src/fixture.mjs'
 import {ingest} from '../src/knowledge.mjs'
 import {exportPg} from './pg-export.mjs'
 import {openPostgresStore} from '../src/postgres-store.mjs'
+import {enrollAdmin,totp} from '../src/mfa.mjs'
+import {tickSchedules} from '../src/enterprise-v5.mjs'
+import {put,read,quarantineRestoredEnterprise} from '../src/enterprise-records.mjs'
 import {titanServer} from '../src/server.mjs'
 if(process.env.TITAN_PG_TEST_CONFIRM!=='YES_DISPOSABLE_DATABASE')throw Error('Explicit authorization for an isolated synthetic local PostgreSQL cluster required.')
 try{await import('pg')}catch{throw Error('PostgreSQL driver missing: npm install --include=optional; confirm npm ls pg')}
@@ -51,6 +54,7 @@ try{
  run('createdb',['-h',socket,'-p',String(port),'-U',admin,db],{quiet:true})
  run('psql',[...args(),'-f','postgres/schema-v5.sql'],{quiet:true})
  run('psql',[...args(),'-f','postgres/runtime-v5.sql'],{quiet:true})
+ run('psql',[...args(),'-f','postgres/enterprise-v5.sql'],{quiet:true})
  run('psql',[...args(),'-f',join(dir,'staging.sql')],{quiet:true})
  sql("CREATE ROLE titan_runtime_alpha LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS; CREATE ROLE titan_runtime_beta LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS; GRANT titan_tenant_access_no_login TO titan_runtime_alpha,titan_runtime_beta; INSERT INTO titan.tenant_role_map VALUES ('titan_runtime_alpha','alpha'),('titan_runtime_beta','beta');")
  console.log('PostgreSQL staging import completed with SQL row-count assertions.')
@@ -58,6 +62,11 @@ try{
  assert.throws(()=>openPostgresStore({...alpha,tenant:'beta'},key),/postgres_role_scope_rejected/)
  assert.throws(()=>openPostgresStore({...alpha,user:admin},key),/postgres_role_scope_rejected|postgres_initialization_failed/)
  s=openPostgresStore(alpha,key);w=openPostgresStore(alpha,key);other=openPostgresStore(beta,key)
+ assert.equal(s.enterpriseV5,true);assert.equal(other.enterpriseV5,true)
+ s.tx(()=>put(s,'alpha','fixture','pg-extension',{marker:'synthetic'}))
+ assert.equal(read(s,'alpha','fixture','pg-extension').data.marker,'synthetic')
+ assert.equal(other.get("SELECT id FROM enterprise_records WHERE id='pg-extension'"),undefined)
+ assert.throws(()=>put(other,'alpha','fixture','foreign',{marker:'denied'}),/postgres_sql_/)
  assert.deepEqual(s.all('SELECT id FROM tenants').map(r=>r.id),['alpha'])
  assert.deepEqual(other.all('SELECT id FROM tenants').map(r=>r.id),['beta'])
  assert.equal(s.get('SELECT id FROM knowledge_documents WHERE id=?',foreign.id),undefined)
@@ -86,9 +95,25 @@ try{
  const def=await req('/api/agents',{name:'Postgres workflow',config:{nodes:[{id:'final',tool:'synthesis',args:{},dependsOn:[]}],toolGrants:['synthesis'],maxCalls:1,timeoutMs:20000}},token,201)
  await req('/api/agents/'+def.id+'/publish',{},token)
  const ar=await req('/api/agents/'+def.id+'/run',{requestId:randomUUID(),input:{}},token,202);assert.ok(await workAgentOnce(w));assert.equal((await req('/api/agent-runs/'+ar.id,undefined,token)).status,'completed')
+ assert.equal((await req('/api/v5/operations',undefined,token)).backend,'postgresql')
+ assert.equal((await req('/api/v5/catalog',undefined,token)).deployments.length,0)
  const overview=await req('/api/overview',undefined,token);assert.equal(overview.health.backend,'postgresql');assert.equal(typeof overview.inference.avgLatencyMs,'number')
  assert.equal((await req('/api/audit/verify',undefined,token)).invalid,0)
  await req('/api/logout',{},token)
+ const secret='JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP',step=Math.floor(Date.now()/30000)
+ enrollAdmin(s,'alpha','manager',secret,totp(secret,step-2),(step-2)*30000)
+ const newToken=(await req('/api/login',{tenant:'alpha',username:'manager',password,totp:totp(secret,step-1)})).token
+ await req('/api/v5/stepup',{password,totp:totp(secret,Math.floor(Date.now()/30000))},newToken)
+ const ev=await req('/api/v5/evaluate',{championId:existing.modelId,challengerId:q.modelId,confirm:true,authorized:true,source:'Independent synthetic sign boundary',license:'CC0 synthetic',rows:Array.from({length:12},(_,i)=>({x:[(i%2?1:-1)*(2.1+i*.031),.17],y:i%2}))},newToken,201)
+ const deployment=await req('/api/v5/propose',{name:'PG deployment',evaluationId:ev.id,canaryPercent:100,shadow:true,confirm:true},newToken,201)
+ await req('/api/v5/decide',{id:deployment.id,decision:'approve',confirm:true},newToken)
+ const pred=await req('/api/v5/predict',{id:deployment.deploymentId,requestId:randomUUID(),features:[2.2,.1]},newToken)
+ assert.equal(pred.modelId,q.modelId);assert.equal(pred.result.class,1);assert.equal(pred.shadow.modelId,existing.modelId)
+ await req('/api/v5/feedback',{requestId:pred.id,label:1,confirm:true},newToken,201)
+ assert.equal((await req('/api/v5/monitor?id='+deployment.deploymentId,undefined,newToken)).feedbackAccuracy,1)
+ const schedule=await req('/api/v5/schedule',{definitionId:def.id,input:{},intervalMinutes:1,maxRuns:2,confirm:true},newToken,201)
+ assert.equal(tickSchedules(w),1);assert.ok(await workAgentOnce(w));assert.equal(read(s,'alpha','schedule',schedule.id).data.runs,1)
+ await req('/api/logout',{},newToken)
  await new Promise(resolve=>server.close(resolve));server=null
  s.close();s=null;w.close();w=null;other.close();other=null
  console.log('HTTP login, imported model inference, new actual training, publication, agent/mission persistence, approval and audit verified on PostgreSQL.')
@@ -106,6 +131,10 @@ try{
  // Recovery of a database snapshot intentionally revokes session and recovery tokens.
  sql('DELETE FROM titan.sessions; DELETE FROM titan.password_recovery;',restoredDb)
  restored=openPostgresStore({...alpha,database:restoredDb},key)
+ assert.equal(read(restored,'alpha','fixture','pg-extension').data.marker,'synthetic')
+ assert.equal(restored.tx(()=>quarantineRestoredEnterprise(restored)).paused,1)
+ assert.equal(read(restored,'alpha','schedule',schedule.id).data.status,'paused')
+ assert.equal(read(restored,'alpha','prediction',pred.id).data.result.class,1)
  assert.equal(restored.get('SELECT status FROM models WHERE id=?',q.modelId).status,'published')
  assert.equal(restored.get('SELECT status FROM agent_runs WHERE id=?',ar.id).status,'completed')
  assert.equal(restored.verifyAudit('alpha').invalid,0);assert.equal(restored.all('SELECT id FROM tenants').length,1)

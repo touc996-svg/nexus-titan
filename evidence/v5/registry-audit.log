@@ -1,0 +1,35 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> nexus-titan@0.3.0-alpha.7 audit:v5
+> node scripts/audit-v5.mjs
+
+{
+  "baseline": "5c2b59f31ad69e6b78f3e50a7b6c0c2ca8967fcc",
+  "release": "0.3.0-alpha.7",
+  "total": 1000,
+  "baselineEvidenceLinked": 209,
+  "newEvidenceLinked": 17,
+  "evidenceLinked": 226,
+  "specified": 774,
+  "minimumAdditionalEvidenceLinksTo500": 274,
+  "independentReleaseAccepted": 0,
+  "full500Gate": "NOT_MET",
+  "nodePassed": 213,
+  "pythonPassed": 12,
+  "totalPassed": 225,
+  "byRelease": {
+    "V1": {
+      "total": 300,
+      "evidenceLinked": 145
+    },
+    "V2": {
+      "total": 200,
+      "evidenceLinked": 36
+    },
+    "V3": {
+      "total": 500,
+      "evidenceLinked": 45
+    }
+  },
+  "scope": "All links are local and may be partial; neither 226 fully validated capabilities nor 500 target achieved."
+}

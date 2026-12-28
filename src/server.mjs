@@ -1,3 +1,9 @@
+import {traceExporter} from './trace-v5.mjs'
+import * as v5 from './enterprise-v5.mjs'
+import {httpTelemetry,workerSnapshot,workerLoop} from './enterprise-observability.mjs'
+import {ready,remove} from './enterprise-records.mjs'
+import {randomUUID} from 'node:crypto'
+import {performance} from 'node:perf_hooks'
 import {portableExport,pinnedPredict,throughputProbe,operations} from './operations.mjs'
 import {localStatus,visionAnalyze,transcribeLocal,generateLocal} from './local-intelligence.mjs'
 import {nomicList,nomicIndex,nomicSearch,groundedAnswer} from './nomic.mjs'
@@ -25,15 +31,18 @@ const registry=JSON.parse(readFileSync(new URL('../docs/capabilities.json',impor
 const dummy=passwordHash(randomBytes(20).toString('hex'))
 function modelConfig(s,u,row){const x=s.open(u.tenant+':'+row.id+':model-input',row.input_box);if(x.engine==='titan.automl.v1')return {...x,architecture:row.result_box?modelResult(s,row).artifact.architecture:{kind:'automl-pending'}};if(x.engine!=='titan.optimization.v1')return x;return {...x.config,architecture:row.result_box?modelResult(s,row).artifact.architecture:x.config.architecture}}
 export function titanServer(s){
- const loginAttempts=new Map(),routeProvider=providerRouter()
+ const loginAttempts=new Map(),stepAttempts=new Map(),routeProvider=providerRouter(),telemetry=httpTelemetry(),tracer=traceExporter()
  const staticPaths={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8'],'/spatial.js':['spatial.js','text/javascript; charset=utf-8'],'/webgl.js':['webgl.js','text/javascript; charset=utf-8'],'/live-context.js':['live-context.js','text/javascript; charset=utf-8']}
  const headers={'Permissions-Policy':'camera=(self), microphone=(self), display-capture=(self)','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"}
  return createServer(async(req,res)=>{
+ const traceId=randomUUID(),started=performance.now(),span=tracer.begin(req.method);let tenant
+ res.setHeader('X-Request-Id',traceId);res.setHeader('traceparent',span.header)
+ res.once('finish',()=>{telemetry.observe(tenant,res.statusCode,(performance.now()-started)/1000);span.end(res.statusCode)})
  const json=(status,value)=>{res.writeHead(status,{...headers,'Content-Type':'application/json'});res.end(JSON.stringify(value))}
  try{
  const url=new URL(req.url,'http://localhost'),path=url.pathname
  if(req.method==='GET'&&staticPaths[path]){const [name,mime]=staticPaths[path];res.writeHead(200,{...headers,'Content-Type':mime});return res.end(readFileSync(new URL('../public/'+name,import.meta.url)))}
- if(req.method==='GET'&&path==='/health'){if(s.backend==='postgresql'){try{requireAccess(s.health(),'postgres_unready',503)}catch{return json(503,{status:'unavailable',database:'postgresql'})}return json(200,{status:'ok',schema:5,database:'postgresql'})}return json(200,{status:'ok',schema:5})}
+ if(req.method==='GET'&&path==='/health'){if(s.backend==='postgresql'){try{requireAccess(s.health(),'postgres_unready',503)}catch{return json(503,{status:'unavailable',database:'postgresql'})}return json(200,{status:'ok',schema:5,database:'postgresql'})}try{requireAccess(s.get('SELECT 1 AS ok')?.ok===1,'sqlite_unready',503)}catch{return json(503,{status:'unavailable',database:'sqlite'})}return json(200,{status:'ok',schema:5})}
  requireAccess(path.startsWith('/api/'),'not_found',404)
  const controller=new AbortController();res.once('close',()=>{if(!res.writableEnded)controller.abort()});const signal=controller.signal
  let body={}
@@ -57,7 +66,38 @@ export function titanServer(s){
  const token=req.headers.authorization?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];requireAccess(token,'authentication_required',401)
  const u=s.get('SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.digest=? AND s.expires>? AND u.active=1',sha(token),Date.now());requireAccess(u,'authentication_required',401)
  if(u.role==='manager'&&(process.env.TITAN_REQUIRE_MFA==='1'||process.env.NODE_ENV==='production'))requireAccess(s.get('SELECT user_id FROM admin_mfa WHERE user_id=?',u.id),'admin_mfa_setup_required',403)
+ tenant=u.tenant
  const engineering=()=>requireAccess(['manager','engineer'].includes(u.role),'engineering_role_required',403),manager=()=>requireAccess(u.role==='manager','manager_required',403)
+ if(path.startsWith('/api/v5/')){
+  ready(s);engineering()
+  const op=path.slice('/api/v5/'.length)
+  if(req.method==='GET'){
+   if(op==='catalog')return json(200,v5.catalog(s,u))
+   if(op==='sessions')return json(200,v5.sessions(s,u,token))
+   if(op==='stepup'){let active=false;try{v5.requireStep(s,u,token);active=true}catch(e){if(!e.status)throw e}return json(200,{active})}
+   if(op==='operations')return json(200,{http:telemetry.snapshot(u.tenant),workers:workerSnapshot(s,u),database:s.get('SELECT 1 AS ok').ok===1?'ready':'unavailable',backend:s.backend||'sqlite',...(u.role==='manager'?{traceExport:tracer.status()}:{})})
+   if(op==='metrics'){manager();res.writeHead(200,{...headers,'Content-Type':'text/plain; version=0.0.4; charset=utf-8'});return res.end(telemetry.prometheus(u.tenant))}
+   if(op==='monitor')return json(200,v5.monitor(s,u,url.searchParams.get('id')))
+  }else{
+   if(op==='stepup'){
+    manager();const now=Date.now();for(const [k,v] of stepAttempts)if(v.until<now)stepAttempts.delete(k)
+    const a=stepAttempts.get(u.id)||{n:0,until:now+60000};requireAccess(a.n<5&&stepAttempts.size<10000,'rate_limit',429);a.n++;stepAttempts.set(u.id,a)
+    return json(200,v5.stepUp(s,u,token,body))
+   }
+   if(op==='sessions/revoke')return json(200,v5.sessions(s,u,token,body))
+   if(op==='evaluation/export'){manager();requireAccess(body.confirm===true,'confirmation_required',403);return json(200,v5.evaluationData(s,u,body.id))}
+   if(op==='evaluate')return json(201,v5.evaluation(s,u,body))
+   if(op==='propose')return json(201,v5.propose(s,u,body))
+   if(op==='decide')return json(200,v5.decide(s,u,token,body))
+   if(op==='deployment/change')return json(200,v5.changeDeployment(s,u,token,body))
+   if(op==='predict')return json(200,v5.serve(s,u,body))
+   if(op==='feedback')return json(201,v5.feedback(s,u,body))
+   if(op==='retrain')return json(202,v5.retrain(s,u,token,body))
+   if(op==='schedule')return json(201,v5.schedule(s,u,token,body))
+   if(op==='schedule/change')return json(200,v5.scheduleStatus(s,u,token,body))
+  }
+  throw new ApiError('not_found',404)
+ }
  if(path==='/api/providers'&&req.method==='GET'){engineering();return json(200,providerStatus())}
  if(path==='/api/providers/infer'&&req.method==='POST'){engineering();return json(200,await routeProvider(s,u,body))}
  if(path==='/api/live/status'&&req.method==='GET'){engineering();return json(200,localStatus())}
@@ -96,7 +136,7 @@ export function titanServer(s){
  if(path==='/api/twin/scenario'&&req.method==='POST'){engineering();return json(200,scenario(s,u,body))}
  const tp=path.match(/^\/api\/twin\/proposals\/([a-f0-9-]{36})(?:\/(approve|reject))?$/)
  if(tp){engineering();if(req.method==='GET'&&!tp[2])return json(200,proposal(s,u,tp[1]));if(req.method==='POST'&&tp[2]){manager();return json(200,decide(s,u,tp[1],tp[2]==='approve'))}}
- if(path==='/api/logout'&&req.method==='POST'){s.run('DELETE FROM sessions WHERE digest=?',sha(token));return json(200,{ok:true})}
+ if(path==='/api/logout'&&req.method==='POST'){s.tx(()=>{s.run('DELETE FROM sessions WHERE digest=?',sha(token));if(s.enterpriseV5)remove(s,u.tenant,'stepup',sha(token))});return json(200,{ok:true})}
  if(path==='/api/registry'&&req.method==='GET'){engineering();return json(200,registry)}
  if(path==='/api/fixture'&&req.method==='GET'){engineering();const kind=url.searchParams.get('kind');if(!kind||kind==='dense')return json(200,fixture());requireAccess(['mlp','cnn','transformer','iris'].includes(kind),'fixture_kind');return json(200,JSON.parse(readFileSync(new URL('../datasets/'+kind+'.json',import.meta.url),'utf8')))}
  if(path==='/api/integrations'&&req.method==='GET'){engineering();return json(200,integrationStatus())}
@@ -143,6 +183,6 @@ export function titanServer(s){
 if(process.argv[1]&&new URL(import.meta.url).pathname===process.argv[1]){
  const store=openConfiguredStore(),server=titanServer(store),port=Number(process.env.PORT||8080)
  server.requestTimeout=15000;server.headersTimeout=10000;server.listen(port,process.env.TITAN_HOST||'127.0.0.1',()=>console.log('TITAN listening on',server.address().port))
- let busy=false;const worker=process.env.TITAN_INLINE_WORKER==='1'?setInterval(async()=>{if(busy)return;busy=true;try{await workOnce(store);await workAgentOnce(store)}catch{console.error('worker iteration failed')}finally{busy=false}},400):null
- let stopping=false;const stop=()=>{if(stopping)return;stopping=true;if(worker)clearInterval(worker);server.close(()=>{const timer=setInterval(()=>{if(busy)return;clearInterval(timer);store.close()},50)})};process.on('SIGTERM',stop);process.on('SIGINT',stop)
+ let busy=false;const lifecycle=workerLoop(store);const worker=process.env.TITAN_INLINE_WORKER==='1'?setInterval(async()=>{if(busy)return;busy=true;try{v5.tickSchedules(store);const a=await workOnce(store),b=await workAgentOnce(store);lifecycle.beat(a||b?'working':'idle')}catch{console.error('worker iteration failed');try{lifecycle.beat('error',true)}catch{}}finally{busy=false}},400):null
+ let stopping=false;const stop=()=>{if(stopping)return;stopping=true;if(worker)clearInterval(worker);server.close(()=>{const timer=setInterval(()=>{if(busy)return;clearInterval(timer);try{if(worker)lifecycle.stop()}finally{store.close()}},50)})};process.on('SIGTERM',stop);process.on('SIGINT',stop)
 }

@@ -1,0 +1,13 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> nexus-titan@0.3.0-alpha.7 test:postgres:runtime
+> node scripts/test-postgres-runtime.mjs
+
+file:///workspace/scratch/e85657718a79/nexus-titan-v5/scripts/test-postgres-runtime.mjs:19
+try{await import('pg')}catch{throw Error('PostgreSQL driver missing: npm install --include=optional; confirm npm ls pg')}
+                                   ^
+
+Error: PostgreSQL driver missing: npm install --include=optional; confirm npm ls pg
+    at file:///workspace/scratch/e85657718a79/nexus-titan-v5/scripts/test-postgres-runtime.mjs:19:36
+
+Node.js v24.24.0

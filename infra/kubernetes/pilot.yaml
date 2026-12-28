@@ -1,0 +1,114 @@
+# Local/private single-replica SQLite pilot. Not HA. Build an image, set digest explicitly,
+# create nexus-titan-key Secret out of band, then apply only with operator approval.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: nexus-titan-data
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nexus-titan
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: nexus-titan
+  template:
+    metadata:
+      labels:
+        app: nexus-titan
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: titan
+          image: nexus-titan:local
+          imagePullPolicy: Never
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          env:
+            - name: TITAN_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: nexus-titan-key
+                  key: key
+            - name: TITAN_REQUIRE_MFA
+              value: "1"
+            - name: TITAN_DB_BACKEND
+              value: sqlite
+            - name: TITAN_GEMINI_EXTERNAL_AUTHORIZED
+              value: "NO"
+          ports:
+            - name: http
+              containerPort: 8080
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: "2"
+              memory: 1Gi
+          startupProbe:
+            httpGet: {path: /health, port: http}
+            failureThreshold: 30
+            periodSeconds: 2
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 15
+            failureThreshold: 5
+          volumeMounts:
+            - name: state
+              mountPath: /app/data
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: state
+          persistentVolumeClaim:
+            claimName: nexus-titan-data
+        - name: tmp
+          emptyDir:
+            sizeLimit: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nexus-titan
+spec:
+  type: ClusterIP
+  selector: {app: nexus-titan}
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: nexus-titan-isolation
+spec:
+  podSelector:
+    matchLabels: {app: nexus-titan}
+  policyTypes: [Ingress, Egress]
+  ingress: []
+  egress: []

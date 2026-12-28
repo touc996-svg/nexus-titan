@@ -1,6 +1,6 @@
 {
   "name": "nexus-titan",
-  "version": "0.3.0-alpha.6",
+  "version": "0.3.0-alpha.7",
   "private": true,
   "type": "module",
   "engines": {
@@ -37,7 +37,12 @@
     "audit:batch05": "node scripts/audit-batch05.mjs",
     "demo:automl": "node scripts/demo-automl.mjs",
     "test:browser:v45": "python3 scripts/browser-v45.py",
-    "audit:v45": "node scripts/audit-v45.mjs"
+    "audit:v45": "node scripts/audit-v45.mjs",
+    "test:v5": "node --test tests/enterprise-v5.test.mjs tests/v5-operations.test.mjs",
+    "test:browser:v5": "python3 scripts/browser-v5.py",
+    "audit:v5": "node scripts/audit-v5.mjs",
+    "sbom:v5": "node scripts/supply-chain-v5.mjs",
+    "test:load:v5": "node scripts/load-v5.mjs"
   },
   "optionalDependencies": {
     "pg": "8.16.3"

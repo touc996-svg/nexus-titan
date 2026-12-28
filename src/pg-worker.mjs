@@ -24,9 +24,16 @@ async function initialize(){
  if(auditGrants.elevated)throw Error('postgres_audit_privileges_rejected')
  const scoped=(await client.query("SELECT c.relname,c.relrowsecurity,c.relforcerowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='titan' AND c.relname=ANY($1)",[tables])).rows
  if(scoped.length!==tables.length||scoped.some(r=>!r.relrowsecurity||!r.relforcerowsecurity))throw Error('postgres_rls_required')
+ const extension=(await client.query("SELECT c.relrowsecurity,c.relforcerowsecurity,has_table_privilege(session_user,c.oid,'TRUNCATE') AS truncatable FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='titan' AND c.relname='enterprise_records'")).rows[0]
+ if(extension&&(!extension.relrowsecurity||!extension.relforcerowsecurity||extension.truncatable))throw Error('postgres_enterprise_rls_required')
+ if(extension){
+  const policies=(await client.query("SELECT policyname,permissive,cmd,qual,with_check FROM pg_policies WHERE schemaname='titan' AND tablename='enterprise_records'")).rows
+  const normal=x=>String(x).replace(/[()\s]/g,'')
+  if(policies.length!==1||policies[0].policyname!=='tenant_isolation'||policies[0].cmd!=='ALL'||!['tenant=titan.current_tenant','tenant=current_tenant'].includes(normal(policies[0].qual))||normal(policies[0].qual)!==normal(policies[0].with_check))throw Error('postgres_enterprise_policy_required')
+ }
  const sentinel=(await client.query('SELECT titan.runtime_key_sentinel() AS value')).rows[0]?.value
  if(typeof sentinel!=='string')throw Error('postgres_imported_sentinel_required')
- return {sentinel,tenant:role.tenant,role:role.login_role,backend:'postgresql'}
+ return {sentinel,enterpriseV5:Boolean(extension),tenant:role.tenant,role:role.login_role,backend:'postgresql'}
 }
 async function close(){
  if(client){if(transaction)await client.query('ROLLBACK').catch(()=>{});client.release(true);client=null}

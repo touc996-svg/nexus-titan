@@ -1,0 +1,13 @@
+# Local demo only. Token file is a valid manager session token, mode 0600.
+# Sessions expire; 401 is surfaced as a scrape failure. Never expose Titan's
+# HTTP port unencrypted to an untrusted network. Prefer local port-forward.
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: titan-local
+    metrics_path: /api/v5/metrics
+    authorization:
+      type: Bearer
+      credentials_file: /run/secrets/titan-metrics-session
+    static_configs:
+      - targets: ['127.0.0.1:8080']

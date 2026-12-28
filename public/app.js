@@ -1,9 +1,10 @@
 import {conversationPrompt} from './live-context.js'
 import {SpatialGraph,layout,architectureStages,drawArchitecture,architectureError} from './spatial.js'
 const $=id=>document.getElementById(id)
-const app=$('workspace'),views=['overview','engineering','training','enterprise','data','security','evaluation','registry','evidence','integrations','knowledge','twin','research','agents','semantic','live','operations','unavailable']
+const app=$('workspace'),views=['overview','engineering','training','enterprise','data','security','evaluation','registry','evidence','integrations','knowledge','twin','research','agents','semantic','live','operations','mlops','mission-v5','access-v5','unavailable']
 const centers=[
  ['Operations','Global Command Center','overview','◈',true],['Model engineering','Neural Architect','engineering','◇',true],['Model engineering','Model Training Laboratory','training','▥',true],['Model engineering','Model Evaluation Center','evaluation','◎',true],['Intelligence','Agent Operations Center','enterprise','⌘',true],['Intelligence','Cognitive Reasoning Laboratory','research','♧',true],['Intelligence','Live Multimodal Intelligence','live','◉',true],['Intelligence','Knowledge Intelligence','knowledge','⌗',true],['Enterprise & infrastructure','Enterprise Operations','enterprise','▣',true],['Enterprise & infrastructure','Enterprise Digital Twin','twin','▦',true],['Enterprise & infrastructure','Data Engineering','data','⇄',true],['Enterprise & infrastructure','Cloud & DevOps Center','operations','☁',true],['Enterprise & infrastructure','Cybersecurity Command Center','security','⊙',true],['Enterprise & infrastructure','Governance','enterprise','✓',true],['Engineering','Generative Studio','unavailable','◐',false],['Engineering','Developer Engineering Studio','unavailable','⌨',false],['Engineering','Engineering Evidence Center','evidence','▤',true],['Engineering','Authorized MCP & A2A','integrations','⇄',true],['Intelligence','Agent Workflow Studio','agents','⌘',true],['Intelligence','Semantic Research Studio','semantic','⌗',true],['Engineering','Capability Directory','registry','☷',true]]
+centers.push(['Model engineering','MLOps Command Center','mlops','◎',true],['Intelligence','Agent Mission Control','mission-v5','⌘',true],['Enterprise & infrastructure','Enterprise Access Control','access-v5','⊙',true])
 let token='',user=null,models=[],jobs=[],registry=[],events=[],datasets=[],reviews=[],overview=null,config=null,selectedModel=null,selectedJob=null,previous=null,selectedCenter=centers[0],previousDataset=null,page=0,timer=null,replay=null,position=0,followLive=true,lastTechnical=null,busy=false,mode='3d',privacy=false
 const prefs={favorites:new Set(JSON.parse(localStorage.getItem('titan-ui-favorites')||'[]')),recent:[]}
 const els=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
@@ -21,7 +22,7 @@ function technical(v){lastTechnical=v;$('technical').hidden=false;$('output').te
 function download(value,name){const u=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));const a=els('a');a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
 const graph=new SpatialGraph($('spatial'),n=>{$('node-info').textContent=n.label+' · '+n.type+' · '+n.status;const b=n.type==='model'?button('Inspect model',()=>{navigate(centers[1]);return openModel(n.id)}):n.type==='job'?button('Inspect job',()=>{navigate(centers[4]);return openJob(n.id)}):null;if(b&&!privacy)$('node-info').append(b)})
 function renderNav(){const nav=$('navigation');nav.replaceChildren();let group,box;for(const c of centers){if(user?.role==='employee'&&c[2]!=='enterprise')continue;if(c[0]!==group){group=c[0];box=els('div',undefined,'nav-group');box.append(els('p',group));nav.append(box)}const b=els('button');b.append(els('span',c[3],'nav-symbol'),els('span',c[1],'nav-label'));if(!c[4])b.append(els('span','Planned','pending'));b.setAttribute('aria-current',selectedCenter===c?'page':'false');b.title=c[1];b.onclick=()=>navigate(c);box.append(b)}}
-function navigate(c){if(selectedCenter[2]==='live'&&c[2]!=='live')stopLive();selectedCenter=c;for(const v of views)$(v+'-view').hidden=v!==c[2];$('page-title').textContent=c[1];$('breadcrumb').textContent=c[0]+' / '+c[1];$('section-label').textContent=c[0].toUpperCase();$('page-description').textContent=c[4]?'Tenant-scoped operational workspace':'Specified capability area · implementation pending';$('unavailable-title').textContent=c[1];$('favorite').textContent=prefs.favorites.has(c[1])?'★ Favorited':'☆ Favorite';prefs.recent=[c[1],...prefs.recent.filter(x=>x!==c[1])].slice(0,8);app.classList.remove('mobile-open');renderNav();if(c[2]==='overview')graph.draw();if(c[2]==='engineering')drawModel();if(c[2]==='evaluation')renderEvaluation();if(c[2]==='registry')renderRegistry();if(c[2]==='integrations')loadIntegrations().catch(e=>status(e.message));if(c[2]==='knowledge')loadKnowledge().catch(e=>status(e.message));if(c[2]==='twin')loadTwin().catch(e=>status(e.message));if(c[2]==='research')loadResearch().catch(e=>status(e.message));if(c[2]==='agents')loadAgents().catch(e=>status(e.message));if(c[2]==='semantic'){loadSemantic().catch(e=>status(e.message));loadNomic().catch(e=>status(e.message))}if(c[2]==='live')loadLive().catch(e=>status(e.message));if(c[2]==='operations')loadOperations().catch(e=>status(e.message))}
+function navigate(c){if(selectedCenter[2]==='live'&&c[2]!=='live')stopLive();selectedCenter=c;for(const v of views)$(v+'-view').hidden=v!==c[2];$('page-title').textContent=c[1];$('breadcrumb').textContent=c[0]+' / '+c[1];$('section-label').textContent=c[0].toUpperCase();$('page-description').textContent=c[4]?'Tenant-scoped operational workspace':'Specified capability area · implementation pending';$('unavailable-title').textContent=c[1];$('favorite').textContent=prefs.favorites.has(c[1])?'★ Favorited':'☆ Favorite';prefs.recent=[c[1],...prefs.recent.filter(x=>x!==c[1])].slice(0,8);app.classList.remove('mobile-open');renderNav();if(c[2]==='overview')graph.draw();if(c[2]==='engineering')drawModel();if(c[2]==='evaluation')renderEvaluation();if(c[2]==='registry')renderRegistry();if(c[2]==='integrations')loadIntegrations().catch(e=>status(e.message));if(c[2]==='knowledge')loadKnowledge().catch(e=>status(e.message));if(c[2]==='twin')loadTwin().catch(e=>status(e.message));if(c[2]==='research')loadResearch().catch(e=>status(e.message));if(c[2]==='agents')loadAgents().catch(e=>status(e.message));if(c[2]==='semantic'){loadSemantic().catch(e=>status(e.message));loadNomic().catch(e=>status(e.message))}if(c[2]==='live')loadLive().catch(e=>status(e.message));if(c[2]==='operations'){loadOperations().catch(e=>status(e.message));loadV5Ops().catch(e=>empty($('v5-ops-output'),e.message))}if(c[2]==='mlops')loadV5().catch(e=>status(e.message));if(c[2]==='mission-v5')loadSchedules().catch(e=>status(e.message));if(c[2]==='access-v5')loadAccess().catch(e=>status(e.message))}
 function count(list,states){return list.filter(x=>states.includes(x.state)).reduce((n,x)=>n+x.n,0)}
 function renderOverview(){if(!overview)return;const m=$('metrics');m.replaceChildren();for(const [title,value,sub] of [['Published models',count(overview.models,['published']),'Current deployment registry'],['Queued / running',count(overview.jobs,['queued','running']),'Actual persisted operations'],['Pending approvals',count(overview.reviews,['pending']),'Human decision required'],['Mean inference latency',overview.inference.avgLatencyMs===null?'—':fmt(overview.inference.avgLatencyMs)+' ms',overview.inference.succeeded+' successful calls'],['Inference calls / minute',overview.inference.lastMinuteCalls,'Measured in last 60 seconds'],['Internal inference cost','$'+fmt(overview.inference.externalCost),'Local events only; external cost not measured'],['Agent runs queued / running',count(overview.agentRuns,['queued','running']),'Persisted governed workflows'],['Semantic indexes',overview.semanticIndexes,'Trained tenant index versions'],['Capability evidence',overview.capabilities.localEvidence+overview.capabilities.individualLocalAcceptance,'Evidence-linked, not release validated'],['Release accepted',overview.capabilities.releaseValidated,'Independent acceptance pending']]){const card=els('div',undefined,'metric');card.append(els('span',title),els('strong',String(value)),els('small',sub));m.append(card)}
  const g=layout(privacy?models.map((m,i)=>({...m,name:'Model '+(i+1)})):models,jobs);if(privacy)for(const n of g.nodes)if(n.type==='job')n.label=n.label.split(' ')[0]+' job';graph.setGraph(g);const list=$('graph-list');list.replaceChildren();for(const n of g.nodes)record(list,n.label,n.type+' · '+(n.type==='job'?'model link recorded':'workspace membership'),n.status,()=>{if(n.type==='model'){navigate(centers[1]);return openModel(n.id)}if(n.type==='job'){navigate(centers[4]);return openJob(n.id)}});if(g.omitted)list.append(els('p',g.omitted+' nodes outside visualization cap. See full registry and queues.'))
@@ -312,3 +313,86 @@ async function loadOperations(){
  t.append(els('p',r.scope),button('Export metrics receipt',()=>download(r,'titan-operations.json')))
 }
 $('ops-refresh').onclick=action(loadOperations)
+
+// Enterprise V5: real persisted model evaluations, routing and schedule controls.
+let v5Catalog=null,v5Prediction=null
+function v5Select(id,items,placeholder){
+ const t=$(id),prior=t.value;t.replaceChildren(new Option(placeholder,''))
+ for(const [value,label] of items)t.append(new Option(label,value))
+ if(items.some(x=>x[0]===prior))t.value=prior
+}
+function v5Manager(){return user?.role==='manager'}
+function v5GovernanceLink(t){t.append(button('Open administrative step-up',()=>navigate(centers.find(c=>c[2]==='access-v5'))))}
+function v5EvalResult(r){
+ const t=$('v5-evaluation-result');t.replaceChildren(els('h3','Paired evaluation'));
+ detail(t,[['Examples',r.rows],['Champion accuracy',pct(r.champion.accuracy)],['Challenger accuracy',pct(r.challenger.accuracy)],['Agreement',pct(r.agreement)],['Champion mean latency',fmt(r.champion.meanLatencyMs)+' ms'],['Challenger mean latency',fmt(r.challenger.meanLatencyMs)+' ms']])
+ t.append(els('p',r.scope),button('Evidence receipt',()=>download(r,'titan-paired-evaluation.json')))
+ if(v5Manager())t.append(button('Export labeled dataset',async()=>{if(confirm('Export the authorized evaluation examples?'))download(await api('v5/evaluation/export',{id:r.id,confirm:true}),'titan-evaluation-data.json')}))
+}
+async function loadV5(){
+ const [c,m]=await Promise.all([api('v5/catalog'),api('models')]);v5Catalog=c
+ const choices=m.filter(x=>x.status==='published').map(x=>[x.id,x.name+' · v'+x.revision])
+ v5Select('v5-champion',choices,'Select champion');v5Select('v5-challenger',choices,'Select challenger')
+ v5Select('v5-evaluation',c.evaluations.map(x=>[x.id,(m.find(y=>y.id===x.championId)?.name||x.championId)+' vs '+(m.find(y=>y.id===x.challengerId)?.name||x.challengerId)+' · '+time(x.created)]),'Select evaluation')
+ v5Select('v5-parent',c.deployments.filter(x=>x.status==='active').map(x=>[x.id,x.name+' · r'+x.revision]),'New deployment')
+ v5Select('v5-deployment',c.deployments.map(x=>[x.id,x.name+' · r'+x.revision+' · '+x.status]),'Select deployment')
+ const approvals=$('v5-approvals');approvals.replaceChildren()
+ if(!c.proposals.length)approvals.append(els('p','No deployment proposals.'))
+ if(v5Manager())v5GovernanceLink(approvals)
+ for(const p of c.proposals.slice(0,30)){
+  const d=record(approvals,p.name,p.canaryPercent+'% challenger · '+(p.shadow?'shadow on':'shadow off'),p.state,undefined)
+  if(v5Manager()&&p.state==='pending')for(const decision of ['approve','reject'])d.append(button(decision,async()=>{if(confirm(decision+' this deployment proposal?')){await api('v5/decide',{id:p.id,decision,confirm:true});await loadV5()}}))
+ }
+ $('v5-rollback').disabled=!v5Manager();$('v5-retire').disabled=!v5Manager();$('v5-retrain').hidden=!v5Manager()
+ if($('v5-deployment').value)await loadV5Monitor()
+}
+$('v5-refresh').onclick=action(loadV5)
+$('v5-evaluate').onsubmit=action(async()=>{
+ const rows=$('v5-rows').value.trim().split(/\r?\n/).filter(x=>x.trim()).map(line=>{const cells=line.split(',').map(x=>x.trim());if(cells.some(x=>!x))throw Error('Empty CSV field');const nums=cells.map(Number);return {x:nums.slice(0,-1),y:nums.at(-1)}})
+ const r=await api('v5/evaluate',{championId:$('v5-champion').value,challengerId:$('v5-challenger').value,source:$('v5-source').value,license:$('v5-license').value,rows,authorized:$('v5-rights').checked,confirm:true});await loadV5();$('v5-evaluation').value=r.id;v5EvalResult(r)
+})
+$('v5-evaluation').onchange=()=>{const r=v5Catalog?.evaluations.find(x=>x.id===$('v5-evaluation').value);if(r)v5EvalResult(r)}
+$('v5-propose').onsubmit=action(async()=>{await api('v5/propose',{name:$('v5-name').value,evaluationId:$('v5-evaluation').value,deploymentId:$('v5-parent').value||null,canaryPercent:Number($('v5-canary').value),shadow:$('v5-shadow').checked,confirm:true});await loadV5()})
+async function loadV5Monitor(){
+ const id=$('v5-deployment').value,t=$('v5-monitor-output');t.replaceChildren()
+ if(!id){t.append(els('p','Select an approved deployment.'));return}
+ const r=await api('v5/monitor?id='+encodeURIComponent(id))
+ detail(t,[['Revision',r.revision],['Recorded requests',r.requests],['Challenger served',r.challengerServed],['Shadow agreement',pct(r.shadowAgreement)],['Feedback labels',r.feedbackCount],['Feedback accuracy',pct(r.feedbackAccuracy)]])
+ outputTable(t,'Prediction monitoring',r.models.map(x=>({Model:x.role,Samples:x.samples,'Positive rate':pct(x.positiveRate),Baseline:pct(x.baseline),Drift:x.drift===null?'Insufficient samples':x.drift?'Detected':'Not detected','Mean latency (ms)':fmt(x.meanLatencyMs)})))
+ if(r.timeline.length)outputTable(t,'Recent execution timeline',r.timeline.map(x=>({Time:time(x.time),Model:x.modelId.slice(0,8),'Latency (ms)':fmt(x.latencyMs)})))
+ t.append(els('p',r.scope),button('Export measurement receipt',()=>download(r,'titan-deployment-measurements.json')))
+}
+$('v5-monitor').onclick=action(loadV5Monitor)
+$('v5-deployment').onchange=action(async()=>{v5Prediction=null;$('v5-feedback').hidden=true;$('v5-prediction').replaceChildren();await loadV5Monitor()})
+for(const op of ['rollback','retire'])$('v5-'+op).onclick=action(async()=>{const d=v5Catalog?.deployments.find(x=>x.id===$('v5-deployment').value);if(!d)throw Error('Select a deployment');if(confirm(op+' revision '+d.revision+'?')){await api('v5/deployment/change',{id:d.id,action:op,expectedRevision:d.revision,confirm:true});await loadV5()}})
+$('v5-infer').onsubmit=action(async()=>{
+ const features=$('v5-features').value.split(',').map(x=>{if(!x.trim())throw Error('Empty feature');return Number(x)})
+ const r=await api('v5/predict',{id:$('v5-deployment').value,requestId:crypto.randomUUID(),features});v5Prediction=r.id;const t=$('v5-prediction');t.replaceChildren();detail(t,[['Predicted label',r.result.class],['Probability',pct(r.result.probability)],['Model',r.modelId.slice(0,8)],['Actual latency',fmt(r.result.latencyMs)+' ms'],['Shadow agreement',r.shadow?r.shadow.agrees?'Yes':'No':'Not executed']]);$('v5-feedback').hidden=false;await loadV5Monitor()
+})
+$('v5-feedback').onsubmit=action(async()=>{if(!v5Prediction)throw Error('Run inference first');await api('v5/feedback',{requestId:v5Prediction,label:Number($('v5-label').value),confirm:true});$('v5-feedback').hidden=true;await loadV5Monitor()})
+$('v5-retrain').onsubmit=action(async()=>{if(!confirm('Queue authorized local training?'))return;const q=await api('v5/retrain',{id:$('v5-deployment').value,name:$('v5-retrain-name').value,input:JSON.parse($('v5-retrain-config').value),confirm:true});navigate(centers.find(c=>c[2]==='training'));await openJob(q.jobId)})
+async function loadSchedules(){
+ const [c,agents]=await Promise.all([api('v5/catalog'),api('agents')]);v5Select('v5-agent',agents.definitions.filter(a=>a.status==='published').map(a=>[a.id,a.name+' · v'+a.revision]),'Select workflow')
+ const t=$('v5-schedules');t.replaceChildren();$('v5-schedule').hidden=!v5Manager();if(v5Manager())v5GovernanceLink(t)
+ if(!c.schedules.length)t.append(els('p','No recurring schedules.'))
+ for(const s of c.schedules){const row=record(t,agents.definitions.find(a=>a.id===s.definitionId)?.name||s.definitionId,s.runs+'/'+s.maxRuns+' runs · '+(s.status==='active'?time(s.nextAt):s.lastError||'No pending dispatch'),s.status,undefined)
+ if(v5Manager()&&['active','paused'].includes(s.status))for(const a of [s.status==='active'?'pause':'resume','cancel'])row.append(button(a,async()=>{if(confirm(a+' future occurrences?')){await api('v5/schedule/change',{id:s.id,action:a,confirm:true});await loadSchedules()}}))
+ if(s.lastRun)row.append(button('Last run receipt',async()=>download(await api('agent-runs/'+s.lastRun),'titan-agent-run.json')))
+ }
+}
+$('v5-schedule-refresh').onclick=action(loadSchedules)
+$('v5-schedule').onsubmit=action(async()=>{await api('v5/schedule',{definitionId:$('v5-agent').value,intervalMinutes:Number($('v5-interval').value),maxRuns:Number($('v5-runs').value),input:JSON.parse($('v5-agent-input').value),confirm:true});await loadSchedules()})
+async function loadAccess(){
+ const [sessions,step]=await Promise.all([api('v5/sessions'),api('v5/stepup')]);$('v5-step').hidden=!v5Manager();$('v5-step-state').textContent=step.active?'Step-up active for this session':'No current step-up';const t=$('v5-sessions');t.replaceChildren()
+ for(const s of sessions){const d=record(t,s.current?'Current session':'Session '+s.id.slice(0,8),'Expires '+time(s.expires),undefined,undefined);if(!s.current)d.append(button('Revoke',async()=>{if(confirm('Revoke this session?')){await api('v5/sessions/revoke',{id:s.id,confirm:true});await loadAccess()}}))}
+}
+$('v5-step').onsubmit=action(async()=>{try{const r=await api('v5/stepup',{password:$('v5-password').value,totp:$('v5-totp').value});$('v5-step-state').textContent='Verified until '+time(r.expires)}finally{$('v5-password').value='';$('v5-totp').value=''}})
+$('v5-session-refresh').onclick=action(loadAccess)
+async function loadV5Ops(){
+ const r=await api('v5/operations'),t=$('v5-ops-output');t.replaceChildren()
+ detail(t,[['Database',r.database],['Backend',r.backend],['Authenticated HTTP responses',r.http.count],['Mean response (ms)',r.http.count?fmt(1000*r.http.sum/r.http.count):'Not measured'],['Worker heartbeats',r.workers.length]])
+ if(r.workers.length)outputTable(t,'Actual worker observations',r.workers.map(w=>({Worker:w.id.slice(0,8),Status:w.status,'Last seen':time(w.lastSeen),'Age (s)':fmt(w.ageSeconds)})))
+ else t.append(els('p','No worker heartbeat recorded.'))
+ t.append(els('p',r.http.scope),button('Export observations',()=>download(r,'titan-v5-observations.json')))
+}
+$('v5-ops-refresh').onclick=action(loadV5Ops)

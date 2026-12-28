@@ -40,6 +40,6 @@ export function openPostgresStore(config=pgConfig(),key=process.env.TITAN_KEY){
  try{
   const init=rpc('init')
   try{requireAccess(primitives.open('titan:key-check:v1',init.sentinel)==='TITAN','wrong_key',500)}catch{throw Error('wrong_key')}
-  return {backend:'postgresql',tenant:init.tenant,role:init.role,get,all,run,tx,...primitives,health:()=>rpc('health'),close}
+  return {backend:'postgresql',enterpriseV5:init.enterpriseV5,tenant:init.tenant,role:init.role,get,all,run,tx,...primitives,health:()=>rpc('health'),close}
  }catch(e){try{close()}catch{}throw e}
 }

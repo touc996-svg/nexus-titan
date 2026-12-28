@@ -1,0 +1,6 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> nexus-titan@0.3.0-alpha.7 sbom:v5
+> node scripts/supply-chain-v5.mjs
+
+{"components":14,"sourceFiles":144,"python":[{"name":"numpy","version":"2.3.5"},{"name":"Pillow","version":"13.0.0"}],"scope":"Unsigned local source and dependency inventory; no signed provenance, vulnerability scan, image SBOM or SLSA level claimed."}

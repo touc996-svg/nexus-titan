@@ -1,0 +1,24 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> nexus-titan@0.3.0-alpha.7 test:load:v5
+> node scripts/load-v5.mjs
+
+{
+  "scope": "Local in-memory SQLite authenticated operations endpoint; not model serving, PostgreSQL, WAN or production capacity.",
+  "hardware": {
+    "platform": "linux",
+    "arch": "x64",
+    "logicalCpu": 9,
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "memoryBytes": 10451402752
+  },
+  "node": "v24.24.0",
+  "requests": 240,
+  "concurrency": 8,
+  "errors": 0,
+  "elapsedMs": 409.679378,
+  "requestsPerSecond": 585.8239708614282,
+  "p50Ms": 9.344071999999983,
+  "p95Ms": 32.528667999999925,
+  "p99Ms": 76.961274
+}

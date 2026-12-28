@@ -1,5 +1,7 @@
+import {tickSchedules} from './enterprise-v5.mjs'
+import {workerLoop} from './enterprise-observability.mjs'
 import {workAgentOnce} from './agents.mjs'
 import {openConfiguredStore} from './configured-store.mjs'
 import {workOnce} from './runtime.mjs'
-const s=openConfiguredStore();let stop=false;process.on('SIGTERM',()=>stop=true);process.on('SIGINT',()=>stop=true)
-try{while(!stop){const model=await workOnce(s),agent=await workAgentOnce(s);if(!model&&!agent)await new Promise(r=>setTimeout(r,350))}}finally{s.close()}
+const s=openConfiguredStore();const lifecycle=workerLoop(s);let stop=false;process.on('SIGTERM',()=>stop=true);process.on('SIGINT',()=>stop=true)
+try{while(!stop){tickSchedules(s);const model=await workOnce(s),agent=await workAgentOnce(s);lifecycle.beat(model||agent?'working':'idle');if(!model&&!agent)await new Promise(r=>setTimeout(r,350))}}finally{try{lifecycle.stop()}finally{s.close()}}
