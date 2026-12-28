@@ -2,7 +2,8 @@ import {Worker} from 'node:worker_threads'
 import {generateLocal} from './local-intelligence.mjs'
 import {nomicTarget,groundedAnswer} from './nomic.mjs'
 import {sha,uuid} from './store.mjs'
-import {requireAccess} from './errors.mjs'
+import {requireAccess,ApiError} from './errors.mjs'
+import {read,put} from './enterprise-records.mjs'
 import {researchCatalog,researchRun} from './research.mjs'
 import {search} from './knowledge.mjs'
 import {semanticSearch} from './semantic.mjs'
@@ -19,6 +20,7 @@ function validate(c){
  requireAccess(object(c)&&Array.isArray(c.nodes)&&c.nodes.length>=1&&c.nodes.length<=12&&Array.isArray(c.toolGrants)&&new Set(c.toolGrants).size===c.toolGrants.length&&c.toolGrants.every(x=>tools.includes(x))&&Number.isInteger(c.maxCalls)&&c.maxCalls>=c.nodes.length&&c.maxCalls<=12,'agent_budget_or_config')
  requireAccess(Number.isInteger(c.timeoutMs)&&c.timeoutMs>=100&&c.timeoutMs<=20000&&bytes(c)<=64000,'agent_budget_or_config')
  requireAccess(c.execution===undefined||c.execution==='parallel','agent_execution_mode')
+ requireAccess(c.maxGeneratedTokens===undefined||Number.isInteger(c.maxGeneratedTokens)&&c.maxGeneratedTokens>=1&&c.maxGeneratedTokens<=3072,'agent_token_budget')
  if(c.execution==='parallel')requireAccess(Number.isInteger(c.parallelism)&&c.parallelism>=2&&c.parallelism<=4&&c.nodes.every(n=>['research','synthesis'].includes(n.tool)),'parallel_pure_tools_only')
  const ids=new Set()
  for(const n of c.nodes){requireAccess(object(n)&&safeKey(n.id)&&!ids.has(n.id)&&tools.includes(n.tool)&&c.toolGrants.includes(n.tool)&&object(n.args)&&Array.isArray(n.dependsOn)&&new Set(n.dependsOn).size===n.dependsOn.length&&object(n.bindings??{}),'agent_node_or_grant');ids.add(n.id)
@@ -27,7 +29,7 @@ function validate(c){
   if(n.tool==='model')requireAccess(idOk(n.args.modelId),'agent_model_id')
   if(['semantic','grounded'].includes(n.tool))requireAccess(idOk(n.args.indexId),'agent_semantic_index')
   if(n.tool==='grounded')requireAccess(n.args.confirm===true,'agent_local_consent')
-  for(const [key,ref] of Object.entries(n.bindings??{})){requireAccess(bindingKey(key)&&!['capabilityId','modelId','indexId','confirm'].includes(key)&&object(ref)&&typeof ref.from==='string'&&Array.isArray(ref.path)&&ref.path.length<=6&&ref.path.every(p=>safeKey(p)||Number.isInteger(p)&&p>=0&&p<=200),'agent_binding');requireAccess(ref.from==='input'||n.dependsOn.includes(ref.from),'agent_binding_dependency')}
+  for(const [key,ref] of Object.entries(n.bindings??{})){requireAccess(bindingKey(key)&&!['capabilityId','modelId','indexId','confirm','maxTokens'].includes(key)&&object(ref)&&typeof ref.from==='string'&&Array.isArray(ref.path)&&ref.path.length<=6&&ref.path.every(p=>safeKey(p)||Number.isInteger(p)&&p>=0&&p<=200),'agent_binding');requireAccess(ref.from==='input'||n.dependsOn.includes(ref.from),'agent_binding_dependency')}
  }
  for(const n of c.nodes)requireAccess(n.dependsOn.every(d=>ids.has(d)&&d!==n.id),'agent_dependency')
  const ordered=[],done=new Set();while(ordered.length<c.nodes.length){const ready=c.nodes.find(n=>!done.has(n.id)&&n.dependsOn.every(d=>done.has(d)));requireAccess(ready,'agent_dependency_cycle');ordered.push(ready);done.add(ready.id)}
@@ -107,12 +109,20 @@ export async function workAgentOnce(s){
   // Yield between operations so cancellation/shutdown can be observed. No arbitrary code or external side effects.
   await new Promise(resolve=>setImmediate(resolve))
   if(n.tool==='grounded'){
-   const prep=s.tx(()=>{const {u}=fence(s,j);requireAccess(input.localInferenceConsent===true&&Date.now()-started<config.timeoutMs,'agent_local_consent',403);const prior=stepResult(s,j,n.id);if(prior!==null)return {prior};const args={...n.args};for(const [key,ref] of Object.entries(n.bindings??{})){requireAccess(!key.startsWith('input.'),'agent_binding_target');args[key]=ownPath(ref.from==='input'?input:previous.get(ref.from),ref.path)}requireAccess(bytes(args)<=64000,'agent_arguments_limit',413);return {u,args}})
+   const prep=s.tx(()=>{const {u}=fence(s,j);requireAccess(input.localInferenceConsent===true&&Date.now()-started<config.timeoutMs,'agent_local_consent',403);const prior=stepResult(s,j,n.id);if(prior!==null)return {prior};const args={...n.args};for(const [key,ref] of Object.entries(n.bindings??{})){requireAccess(!key.startsWith('input.'),'agent_binding_target');args[key]=ownPath(ref.from==='input'?input:previous.get(ref.from),ref.path)}requireAccess(bytes(args)<=64000,'agent_arguments_limit',413)
+    const cap=config.maxGeneratedTokens??config.nodes.filter(x=>x.tool==='grounded').length*256
+    const ledger=read(s,j.tenant,'agent_token_budget',j.id)?.data??{reserved:0}
+    const remaining=cap-ledger.reserved
+    requireAccess(remaining>0,'agent_token_quota',429)
+    const requested=n.args.maxTokens??256;requireAccess(Number.isInteger(requested)&&requested>=1&&requested<=256,'agent_token_budget')
+    args.maxTokens=Math.min(remaining,requested)
+    put(s,j.tenant,'agent_token_budget',j.id,{reserved:ledger.reserved+args.maxTokens,cap})
+    return {u,args}})
    if(Object.hasOwn(prep,'prior')){previous.set(n.id,prep.prior);continue}
    const controller=new AbortController(),deadline=AbortSignal.timeout(Math.max(1,config.timeoutMs-(Date.now()-started)))
    const monitor=setInterval(()=>{try{fence(s,j)}catch{controller.abort()}},100);monitor.unref()
-   let value;try{value=await groundedAnswer(s,prep.u,prep.args,AbortSignal.any([controller.signal,deadline]))}finally{clearInterval(monitor)}
-   s.tx(()=>{fence(s,j);requireAccess(Date.now()-started<=config.timeoutMs&&bytes(value)<=64000,'agent_result_limit',409);s.run('INSERT INTO agent_run_steps VALUES(?,?,?,?,?,?,?)',j.tenant,j.id,n.id,sequence,s.seal(aad(j.tenant,j.id,'step:'+n.id),value),sha(value),Date.now());s.audit(j.tenant,j.owner,'agent.step_completed',j.id+':'+n.id)})
+   let value;try{value=await groundedAnswer(s,prep.u,prep.args,AbortSignal.any([controller.signal,deadline]))}catch(e){if(deadline.aborted&&!controller.signal.aborted)throw new ApiError('agent_timeout',409);throw e}finally{clearInterval(monitor)}
+   s.tx(()=>{fence(s,j);requireAccess(Date.now()-started<=config.timeoutMs,'agent_timeout',409);requireAccess(Number.isInteger(value.generated?.generatedTokens)&&value.generated.generatedTokens<=prep.args.maxTokens,'agent_token_quota',429);requireAccess(bytes(value)<=64000,'agent_result_limit',409);s.run('INSERT INTO agent_run_steps VALUES(?,?,?,?,?,?,?)',j.tenant,j.id,n.id,sequence,s.seal(aad(j.tenant,j.id,'step:'+n.id),value),sha(value),Date.now());s.audit(j.tenant,j.owner,'agent.step_completed',j.id+':'+n.id)})
    previous.set(n.id,value);continue
   }
   const result=s.tx(()=>{const {u}=fence(s,j);requireAccess(Date.now()-started<=config.timeoutMs,'agent_timeout',409);const prior=stepResult(s,j,n.id);if(prior!==null)return prior
@@ -136,9 +146,9 @@ function isolatedResearch(args,timeout,signal){
   const w=new Worker(new URL('./research-thread.mjs',import.meta.url),{workerData:args,resourceLimits:{maxOldGenerationSizeMb:64,stackSizeMb:4},execArgv:[]})
   let settled=false
   const done=(err,value)=>{if(settled)return;settled=true;clearTimeout(timer);signal.removeEventListener('abort',abort);w.terminate().catch(()=>{});if(err)reject(err);else resolve(value)}
-  const abort=()=>done(new Error('agent_parallel_cancelled')),timer=setTimeout(()=>done(new Error('agent_parallel_timeout')),Math.max(1,timeout))
+  const abort=()=>done(new ApiError('agent_parallel_cancelled',409)),timer=setTimeout(()=>done(new ApiError('agent_parallel_timeout',409)),Math.max(1,timeout))
   signal.addEventListener('abort',abort,{once:true});if(signal.aborted)abort()
-  w.on('message',m=>m.ok?done(null,m.result):done(new Error('agent_parallel_tool_failed')))
+  w.on('message',m=>m.ok?done(null,m.result):done(new ApiError('agent_parallel_tool_failed',409)))
   w.on('error',e=>done(e));w.on('exit',()=>done(new Error('agent_parallel_worker_closed')))
  })
 }

@@ -1,0 +1,31 @@
+✔ TITAN-0079 agent definition create: positive persistence, tenant denial and invalid definition (479.756338ms)
+✔ TITAN-0080 agent version publication: manager approval, immutable revisions and revocation (57.748627ms)
+✔ TITAN-0081 permission manifest explicit allowed tools and unknown grant denied (12.565956ms)
+✔ TITAN-0082 bounded budget allocation rejects impossible timeout and input budgets (37.322536ms)
+✔ TITAN-0084 agent tool grant validation denies ungranted tool and nonexistent target (26.396138ms)
+✔ TITAN-0086 dependency cycle detection and stable topological order (31.269207ms)
+✔ TITAN-0091 call quota rejects over-budget graph; actual invocation count bounded (53.229043ms)
+{"capabilityId":"TITAN-0092","status":"completed","trace":[{"id":"estimate","digest":"7c87503da64ed535bc96ffaa242551aadddbb068dda1f7188e6c9b4142e095d9"},{"id":"verify","digest":"cf8e682bb5d9f9a62d75a264749617e7968a626c09f3ec76732b8bfb78f51083"},{"id":"report","digest":"3175082de198c087e71398df5b234c550913fb97d682918ffca58d1ead5a4c0d"}]}
+✔ TITAN-0092 execution trace: persisted ordered steps, content digests, network tenant denial (26.193911ms)
+✔ TITAN-0095 dependency handoff passes prior forecast into numerical sum and rejects unauthorized references (67.468506ms)
+✔ TITAN-0097 structured result synthesis combines actual dependency outputs and stops on invalid input (43.40201ms)
+✔ TITAN-0098 run replay recovers persisted steps without duplicate execution; idempotency conflict (56.660071ms)
+✔ TITAN-0099 one active workflow per tenant across worker claims and cancellation (95.550028ms)
+{"scope":"Original local classifier trained, reviewed, published and used through governed workflow; revoked model refused","modelId":"303c1d8e-2173-4a1d-89f0-47c9fdb0bb3a","result":{"artifactSha256":"08e8f90328e2a86544378ef45676c1632e7fbe39d9ed079a6276a6949657bcbc","probability":0.9999772345905762,"class":1,"quantized":true,"latencyMs":0.059707999999773165,"execution":"local CPU; no external model"},"receipt":"5b574c4caf3b7101147796bb7a5124a8914b7f95094d4ff77e13a4b1f1f27733"}
+✔ Actual original model training, published model agent inference, foreign model denial and revocation at execution (216.849522ms)
+{"capabilityId":"TITAN-0064","output":{"cancelled":true,"oldLeaseOutputCommitted":false,"scope":"Concurrent local worker and HTTP cancellation; distributed PostgreSQL fencing pending."}}
+✔ TITAN-0064 stale worker fenced when active lease is cancelled before asynchronous handoff (88.05358ms)
+{"capabilityId":"TITAN-0087","output":{"workerThreads":[3,4],"dependencies":2,"invalidParallelismDenied":400,"scope":"Actual separate local workers; not external peer delegation."}}
+✔ TITAN-0087 independent parallel research tasks produce separate worker thread identities with dependency barrier (478.759106ms)
+{"capabilityId":"TITAN-0094","output":{"error":"interval_shape","dependentOutputAbsent":true}}
+✔ TITAN-0094 actual invalid research input classified and blocks dependent output (47.84675ms)
+{"capabilityId":"TITAN-0096","output":{"revision":2,"oldDigest":"11dfa9fde5b368c060bfa1d6e67d1542609f6948dc8ea59b6c8a9976a2edbfcb","newDigest":"8dc475c7758f6995d9e06dd0cd8547c3449b3c0b59e406f0b38c719f2ec314ed","foreignDenied":404}}
+✔ TITAN-0096 revised agent plan persists independent version and prior digest remains unchanged; foreign revision denied (52.002879ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3149.014666

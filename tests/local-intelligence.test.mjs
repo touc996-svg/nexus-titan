@@ -103,3 +103,25 @@ test('Grounded agent cancellation interrupts in-flight local request and discard
  assert.ok(calls.filter(c=>c.path==='/api/generate').length>count);await req('agent-runs/'+j.id+'/cancel',{},eng);await work;mode=''
  const r=await req('agent-runs/'+j.id,undefined,eng);assert.equal(r.status,'cancelled');assert.equal(r.steps.length,0);assert.equal(r.report,null)
 })
+
+async function isolatedBudgetTenant(tenant){
+ const password='Additional synthetic agent budget fixture password';createUser(s,{tenant,username:'manager',password,role:'manager'});const token=(await req('login',{tenant,username:'manager',password})).token
+ await req('knowledge/documents',{title:'automobile',text:'road engine driver vehicle',license:'CC0',source:'synthetic fixture',authorized:true},token,201)
+ const idx=await req('nomic/indexes',{confirm:true},token,201);return {token,indexId:idx.id}
+}
+test('TITAN-0090 actual local model token budget reservations cap two grounded calls, exhaustion denies next dispatch',async()=>{
+ const {token,indexId}=await isolatedBudgetTenant('gamma');const config={toolGrants:['grounded'],maxCalls:2,maxGeneratedTokens:16,timeoutMs:20000,nodes:[{id:'first',tool:'grounded',args:{confirm:true,indexId,query:'car',topK:1,depth:0,maxTokens:8},dependsOn:[]},{id:'second',tool:'grounded',args:{confirm:true,indexId,query:'car',topK:1,depth:0,maxTokens:8},dependsOn:['first']}]}
+ await req('agents',{name:'Bad budget',config:{...config,maxGeneratedTokens:0}},token,400)
+ const make=async(c)=>{const d=await req('agents',{name:'Token budget',config:c},token,201);await req('agents/'+d.id+'/publish',{},token);return req('agents/'+d.id+'/run',{requestId:randomUUID(),input:{localInferenceConsent:true}},token,202)}
+ let j=await make(config),before=calls.filter(c=>c.path==='/api/generate').length;await workAgentOnce(s);let r=await req('agent-runs/'+j.id,undefined,token);assert.equal(r.status,'completed',JSON.stringify(r));assert.equal(r.steps.reduce((n,x)=>n+x.result.generated.generatedTokens,0),16);assert.deepEqual(calls.filter(c=>c.path==='/api/generate').slice(before).map(c=>c.body.options.num_predict),[8,8])
+ j=await make({...config,maxGeneratedTokens:8});before=calls.filter(c=>c.path==='/api/generate').length;await workAgentOnce(s);r=await req('agent-runs/'+j.id,undefined,token);assert.equal(r.error,'agent_token_quota');assert.equal(calls.filter(c=>c.path==='/api/generate').length-before,1)
+ console.log(JSON.stringify({capabilityId:'TITAN-0090',output:{reservedCap:16,observedGeneratedTokens:16,exhaustedSecondDispatchDenied:true,scope:'Actual local HTTP contract fixture; conservative persistent output-token reservation, not provider billing or prompt-token quota.'}}))
+})
+test('TITAN-0089 actual in-flight grounded agent deadline prevents late step commit',async()=>{
+ const {token,indexId}=await isolatedBudgetTenant('delta');const config={toolGrants:['grounded'],maxCalls:1,timeoutMs:200,nodes:[{id:'answer',tool:'grounded',args:{confirm:true,indexId,query:'car',topK:1,depth:0},dependsOn:[]}]}
+ const d=await req('agents',{name:'Timeout research',config},token,201);await req('agents/'+d.id+'/publish',{},token)
+ const j=await req('agents/'+d.id+'/run',{requestId:randomUUID(),input:{localInferenceConsent:true}},token,202)
+ mode='slow';try{await workAgentOnce(s)}finally{mode=''}
+ const r=await req('agent-runs/'+j.id,undefined,token);assert.equal(r.status,'failed');assert.equal(r.error,'agent_timeout');assert.equal(r.steps.length,0)
+ console.log(JSON.stringify({capabilityId:'TITAN-0089',output:{timeoutMs:200,error:r.error,lateStepCommitted:false,scope:'Bounded local HTTP fixture, not independent provider latency.'}}))
+})

@@ -1,3 +1,6 @@
+import {securityCheck} from './priority-security.mjs'
+import {evaluateSpeech} from './speech-evaluation.mjs'
+import * as priorityEngineering from './priority-engineering.mjs'
 import * as priorityOps from './priority-operations.mjs'
 import {loadRegistry,scopeSummary} from './release-scope.mjs'
 import {passkeyStatus,passkeyOperation} from './passkeys.mjs'
@@ -19,7 +22,8 @@ import {checkAdmin} from './mfa.mjs'
 import {ingest,link,search,memory,document} from './knowledge.mjs'
 import {verifyChunk,knowledgeFreshness,exportDocument} from './knowledge-evidence.mjs'
 import {twin,scenario,proposal,decide} from './twin.mjs'
-import {integrationStatus,mcpRead,a2aMessage} from './protocols.mjs'
+import {integrationStatus} from './protocols.mjs'
+import * as peerOps from './priority-integrations.mjs'
 import {saveDataset,readDataset,measuredPredict,gatewayInfer,overview} from './engineering.mjs'
 import {createServer} from 'node:http'
 import {readFileSync} from 'node:fs'
@@ -84,6 +88,8 @@ export function titanServer(s){
    if(op==='storage')return json(200,priorityOps.storageMetric(s,u))
    if(op==='incidents')return json(200,priorityOps.incidents(s,u))
    if(op==='scope')return json(200,scopeSummary(registry))
+   if(op==='compute-profile'){manager();return json(200,priorityEngineering.computeProfile(s,u))}
+   if(op==='provenance')return json(200,priorityEngineering.provenance(s,u,url.searchParams.get('id')))
    if(op==='catalog')return json(200,v5.catalog(s,u))
    if(op==='sessions')return json(200,v5.sessions(s,u,token))
    if(op==='stepup'){let active=false;try{v5.requireStep(s,u,token);active=true}catch(e){if(!e.status)throw e}return json(200,{active})}
@@ -103,6 +109,10 @@ export function titanServer(s){
     return json(200,v5.stepUp(s,u,token,body))
    }
    if(op==='batch/create')return json(202,priorityOps.batchCreate(s,u,body))
+   if(op==='experiment-compare')return json(200,priorityEngineering.modelComparison(s,u,body))
+   if(op==='secret-scan'||op==='certificate-expiry'){manager();return json(200,securityCheck(s,u,op,body))}
+   if(op==='speech-wer')return json(200,evaluateSpeech(s,u,body))
+   if(op==='serving-memory')return json(200,priorityEngineering.servingMemory(s,u,body))
    if(op==='batch/change')return json(200,priorityOps.batchChange(s,u,token,body))
    if(op==='capacity')return json(200,priorityOps.capacity(s,u,body))
    if(op==='slo/check')return json(200,priorityOps.checkSlo(s,u,body))
@@ -164,8 +174,11 @@ export function titanServer(s){
  if(path==='/api/registry'&&req.method==='GET'){engineering();return json(200,registry)}
  if(path==='/api/fixture'&&req.method==='GET'){engineering();const kind=url.searchParams.get('kind');if(!kind||kind==='dense')return json(200,fixture());requireAccess(['mlp','cnn','transformer','iris'].includes(kind),'fixture_kind');return json(200,JSON.parse(readFileSync(new URL('../datasets/'+kind+'.json',import.meta.url),'utf8')))}
  if(path==='/api/integrations'&&req.method==='GET'){engineering();return json(200,integrationStatus())}
- if(path==='/api/integrations/mcp'&&req.method==='POST'){manager();const result=await mcpRead(body);s.audit(u.tenant,u.id,'integration.mcp_read',result.tool);return json(200,result)}
- if(path==='/api/integrations/a2a'&&req.method==='POST'){manager();const result=await a2aMessage(body);s.audit(u.tenant,u.id,'integration.a2a_message',result.messageId);return json(200,result)}
+ if(path==='/api/integrations/mcp'&&req.method==='POST'){manager();return json(200,await peerOps.invokeTool(s,u,body,signal))}
+ if(path==='/api/integrations/mcp/discover'&&req.method==='POST'){manager();return json(200,await peerOps.discoverTools(s,u,body,signal))}
+ if(path==='/api/integrations/a2a'&&req.method==='POST'){manager();return json(200,await peerOps.sendMessage(s,u,body,signal))}
+ if(path==='/api/integrations/a2a/exchanges'&&req.method==='GET'){manager();return json(200,peerOps.exchanges(s,u))}
+ if(path==='/api/integrations/a2a/status'&&req.method==='POST'){manager();return json(200,await peerOps.taskStatus(s,u,body,signal))}
  if(path==='/api/operations'&&req.method==='GET'){engineering();return json(200,operations(s,u,Number(url.searchParams.get('minutes')??60),Number(url.searchParams.get('target')??99)))}
  if(path==='/api/overview'&&req.method==='GET'){engineering();return json(200,overview(s,u,registry))}
  if(path==='/api/timeline'&&req.method==='GET'){engineering();return json(200,s.all('SELECT id,event,target,created FROM audit WHERE tenant=? ORDER BY id DESC LIMIT 300',u.tenant).reverse())}

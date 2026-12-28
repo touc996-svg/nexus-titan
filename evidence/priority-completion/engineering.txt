@@ -1,0 +1,36 @@
+{"capabilityId":"TITAN-0016","output":{"count":25,"digest":"48bcf36ee28952bb8ad599055d7fa78849d0eb0976c254623b35471acc3978a9","differentSeedChangesWeights":true,"invalidSeedDenied":true}}
+{"capabilityId":"TITAN-0017","output":{"epoch1":[11,8,4,10,7,6,5,0,9,2,1,3],"epoch2":[10,9,0,3,1,5,11,4,7,8,6,2],"invalidLengthDenied":true}}
+{"capabilityId":"TITAN-0019","output":{"weights":[0.95,0.9249999999999999],"velocity":[0.5,0.25],"nonfiniteDenied":true}}
+✔ TITAN-0016 seeded parameter initialization matches independent LCG reference and rejects invalid seed (488.870985ms)
+✔ TITAN-0017 seeded epoch shuffle is reproducible across epochs, permutation preserved and invalid length rejected (1.278441ms)
+✔ TITAN-0019 momentum update matches two independent numerical reference steps; nonfinite denied (0.416002ms)
+{"capabilityId":"TITAN-0021","output":{"epoch":12,"minimumValidationLoss":0.000213538903216078,"artifactCheckpointMatch":true,"invalidTrainingDenied":true}}
+{"capabilityId":"TITAN-0023","output":{"finiteAccepted":true,"infiniteWeightsAndLossRejected":true,"invalidTrainingDataRejected":true}}
+✔ TITAN-0021 actual selected epoch corresponds to lowest validation history and final artifact (26.956747ms)
+✔ TITAN-0023 actual training finite guard rejects overflow and NaN; correct finite weights accepted (1.295556ms)
+{"capabilityId":"TITAN-0045","output":{"startRssBytes":130613248,"peakSampledRssBytes":130613248,"endRssBytes":130613248,"scope":"Shared Node process RSS sampled at epochs, not model-exclusive peak allocation."}}
+✔ TITAN-0045 actual dense training memory profiling records RSS samples and denies invalid config (16.473078ms)
+{"capabilityId":"TITAN-0053","output":{"models":[{"id":"853e192d-562e-415e-852c-0c36688a3eef","loss":0.00031821827823904524,"parameters":25},{"id":"6b745292-eed5-446c-a381-f1d628730b3c","loss":0.000356359303492029,"parameters":25}],"dataset":"aa8e7561763eecd4ddac4a105ae3b67fd9735207afd410e2b2757c68bb5c22c9","foreignDenied":404,"duplicateDenied":400,"scope":"Same recorded dataset fingerprint and task family; historical training observations, not an independent benchmark or hardware-normalized speed comparison."}}
+✔ TITAN-0053 comparison endpoint reports actual comparable model experiment metrics and denies foreign tenant (37.554222ms)
+{"capabilityId":"TITAN-0058","output":{"parameters":25,"actualCoefficients":25,"foreignDenied":404,"scope":"HTTP model detail provides measured architecture count; browser rendering pending."}}
+✔ TITAN-0058 actual API parameter count agrees with number of stored artifact coefficients; foreign denied (24.099888ms)
+{"capabilityId":"TITAN-0337","output":{"modelId":"853e192d-562e-415e-852c-0c36688a3eef","modelDigest":"3899383d91a65c710c2e51ee2bd8b6edee153ae47bf1b1a1e99376e7b64af519","attempted":2,"succeeded":1,"results":[{"ok":true,"digest":"3899383d91a65c710c2e51ee2bd8b6edee153ae47bf1b1a1e99376e7b64af519","latencyMs":0.055742000000009284},{"ok":false,"error":"titan_tensor_shape"}],"rssBeforeBytes":130875392,"rssSamplesBytes":[130875392,130875392,130875392],"peakSampledRssBytes":130875392,"rssAfterBytes":130875392,"elapsedMs":3.4495439999998325,"scope":"Sequential local serving and audit; shared Node RSS samples omit Python child process memory and between-sample peaks. No production capacity or exclusive allocation claim."}}
+✔ TITAN-0337 real sequential serving RSS measurements, successful and failed predictions, explicit confirmation and tenant isolation (22.293281ms)
+{"capabilityId":"TITAN-0439","output":{"modelId":"853e192d-562e-415e-852c-0c36688a3eef","revision":1,"artifactSha256":"3899383d91a65c710c2e51ee2bd8b6edee153ae47bf1b1a1e99376e7b64af519","manifestSha256":"ca7b114342c59f4b9ec98258dbef9a8563dad313a86891e8e3f9e58291ca6bdd","datasetFingerprint":"aa8e7561763eecd4ddac4a105ae3b67fd9735207afd410e2b2757c68bb5c22c9","checkpoint":{"sha256":"cc085297aa4b0cb512876663b555991f975aeed10d4fa31bbae1aac687ee9f5a","epoch":12,"selectedLearningRate":0.08},"architecture":{"inputs":2,"hidden":6,"activation":"tanh","optimizer":"momentum","loss":"binary-cross-entropy"},"dependencies":{"node":"v24.24.0","engine":"nexus.titan.dense-binary.v1"},"trainingParameters":{"seed":42,"epochs":12,"learningRates":[0.025,0.08],"patience":12},"hardware":{"platform":"linux","arch":"x64","cpu":"AMD EPYC 9V74 80-Core Processor","logicalCpus":9,"totalMemoryBytes":10451402752},"scope":"Verified registry artifact and manifest digest; unsigned lineage receipt, not SLSA attestation or legal certification.","receiptSha256":"8639208ac8bdea06f458ea6579d267912dc8b177098fc9b7c0dc97f007037fc5"}}
+✔ TITAN-0439 verified artifact provenance receipt and cross-tenant denial; recompute manifest digest (21.204654ms)
+{"capabilityId":"TITAN-0266","output":{"cpu":{"available":true,"numpy":"2.3.5","observed":[4,10],"machine":"x86_64"},"architecture":"x64","engineerDenied":403}}
+✔ TITAN-0266 CPU probe performs known NumPy matrix multiplication, denies unauthorized role (306.760653ms)
+{"capabilityId":"TITAN-0267","output":{"gpu":{"mps":{"available":false,"reason":"torch_unavailable_or_probe_failed"},"cuda":{"available":false,"reason":"torch_unavailable_or_probe_failed"}},"scope":"Runtime availability only; no GPU execution claimed.","unauthenticated":401}}
+{"capabilityId":"TITAN-0319","output":{"epochs":[{"limit":0.01,"maxBefore":1.5153094180197726,"maxAfter":0.010000000000000002,"clippedBatches":8},{"limit":0.01,"maxBefore":0.4333143707422677,"maxAfter":0.01,"clippedBatches":8},{"limit":0.01,"maxBefore":0.10141562958536356,"maxAfter":0.01,"clippedBatches":8},{"limit":0.01,"maxBefore":0.01905951224412296,"maxAfter":0.01,"clippedBatches":2}],"invalidBoundDenied":true}}
+{"capabilityId":"TITAN-0320","output":{"rates":[0.025,0.020000000000000004,0.016000000000000004,0.012800000000000004,0.010240000000000003,0.008192000000000003,0.006553600000000003,0.005242880000000002],"resumedEpoch":5,"exactRecoveredArtifact":true,"invalidScheduleDenied":true}}
+✔ TITAN-0267 GPU runtime detection distinguishes available, unavailable and not probed without CPU fallback (7.806264ms)
+✔ TITAN-0319 configurable NumPy gradient clipping records measured pre/post norms and rejects invalid bound (270.930042ms)
+✔ TITAN-0320 actual NumPy learning rate decay applied per epoch with reproducible checkpoint recovery (315.824226ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2847.481741

@@ -1,0 +1,16 @@
+{"capabilityId":"TITAN-0782","output":{"findings":[{"line":2,"kind":"github_token"},{"line":3,"kind":"private_key"}],"rawSecretReturned":false,"engineerDenied":403,"scope":"Bounded pattern detector; no secret values returned. False positives/negatives possible; no credential validation or comprehensive leak guarantee."}}
+✔ TITAN-0782 bounded secret detector finds synthetic token patterns without returning secret values and denies unconfirmed/unauthorized scan (552.46933ms)
+{"capabilityId":"TITAN-0788","output":{"state":"expiring","remainingDays":1.9999926851851852,"expiredAtFutureFixture":"expired","invalidDenied":400,"scope":"Supplied X.509 leaf certificate validity dates; no network connection, chain trust or hostname validation."}}
+{"capabilityId":"TITAN-0272","output":{"declaredPackages":37,"missingIntegrity":0,"tamperedFixtureRejected":true,"missingIntegrityDetected":true,"scope":"Declared npm lockfile SHA-512 inventory; no installed-file integrity or vulnerability assessment."}}
+✔ TITAN-0788 actual X.509 date inspection identifies expiry warning, expired and invalid certificate, manager gate (32.405477ms)
+✔ TITAN-0272 actual package lock SHA512 inventory and independent byte integrity verification, tampering rejected (5.121794ms)
+{"capabilityId":"TITAN-0742","output":{"referenceWords":4,"hypothesisWords":5,"substitutions":1,"deletions":0,"insertions":1,"errors":2,"wer":0.5,"scope":"Normalized word edit distance for supplied reference and observed transcript. No independent ASR corpus, translation score or real-time provider accuracy claim.","referenceDigest":"63e5f1d937b9ab52c6154155be4f6103864e291f5a4275318f4f91fee48a13c1","hypothesisDigest":"d2cd3a908a05cda4f18f95b0e6bd49a97a34d51df5e81f8b3358a99379e5b7c8"}}
+✔ TITAN-0742 multilingual word error rate matched independent reference; consent and empty reference denied (26.769977ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1839.454639

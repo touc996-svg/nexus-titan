@@ -1,0 +1,24 @@
+{"capabilityId":"TITAN-0155","scope":"Real image decode, re-encode and HTTP fixture; no actual Moondream output claim","frameDigest":"ec2ab712d0ea37f35579e1cbb2627b9b5a84f3e5ee350b3e0b2f0f5f4352b356","width":128,"height":96}
+✔ TITAN-0155 real PNG decoding, JPEG normalization and invalid image rejected before peer (857.749923ms)
+✔ TITAN-0153 explicit current-frame consent, stale frame refusal and employee/no-session denial (161.434022ms)
+✔ Local voice WAV validation, genuine multipart HTTP contract and no silent cloud fallback (216.688358ms)
+✔ Local Qwen text adapter fixed peer, role, consent and redirect refusal (40.543681ms)
+{"scope":"Controlled vector HTTP fixture, not real learned model inference","dimensions":768,"lexical":0,"similarity":1,"graphDepth":2}
+✔ Nomic 768-dimensional index, learned-vector HTTP contract fixture and tenant isolation (156.606264ms)
+{"capabilityId":"TITAN-0452","reused":2,"embedded":1,"previous":"efa4700f-f890-48f2-94f8-879aeaef9cc3","artifactDigest":"667a8bde76444c345619715d1643aad353f50d381ebfe508015d7906a745e4c0"}
+✔ TITAN-0452 incremental embedding refresh only changed chunks, stale index denial and preserved previous revision (24.129098ms)
+✔ Graph-grounded answer verifies exact citation quotes and rejects invented references (138.211669ms)
+✔ Governed agent performs local GraphRAG handoff, requires per-run consent, persists receipt (60.963932ms)
+✔ Grounded agent cancellation interrupts in-flight local request and discards late output (156.904077ms)
+{"capabilityId":"TITAN-0090","output":{"reservedCap":16,"observedGeneratedTokens":16,"exhaustedSecondDispatchDenied":true,"scope":"Actual local HTTP contract fixture; conservative persistent output-token reservation, not provider billing or prompt-token quota."}}
+✔ TITAN-0090 actual local model token budget reservations cap two grounded calls, exhaustion denies next dispatch (442.445258ms)
+{"capabilityId":"TITAN-0089","output":{"timeoutMs":200,"error":"agent_timeout","lateStepCommitted":false,"scope":"Bounded local HTTP fixture, not independent provider latency."}}
+✔ TITAN-0089 actual in-flight grounded agent deadline prevents late step commit (496.340975ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4092.628755

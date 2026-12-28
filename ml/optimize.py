@@ -9,7 +9,7 @@ from ml.adapt import adapt_transformer,distill_mlp
 def optimize(raw):
     start=time.perf_counter();cpu=time.process_time()
     base,original,cfg,mode=raw['base'],raw['original'],raw['config'],raw['mode']
-    validate(original);validate(cfg);a=cfg['architecture'];insist(a==base['artifact']['architecture'],'optimization_architecture')
+    validate(original);validate(cfg);insist(not ({'lrDecay','gradientClipNorm'} & set(cfg['training'])),'optimization_schedule_not_supported');a=cfg['architecture'];insist(a==base['artifact']['architecture'],'optimization_architecture')
     def key(x):return digest(normal_text(x)) if isinstance(x,str) else digest(np.asarray(x['x'],dtype=float).tolist())
     old={key(x) for p in ('train','validation','holdout') for x in original['dataset'][p]}
     insist(not any(key(x) in old for p in ('train','validation','holdout') for x in cfg['dataset'][p]),'optimization_contamination')

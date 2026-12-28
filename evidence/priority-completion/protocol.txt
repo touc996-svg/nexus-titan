@@ -1,0 +1,36 @@
+{"capabilityId":"TITAN-0278","output":{"version":"2025-03-26","mismatchDeniedBeforeListing":true}}
+✔ TITAN-0278 MCP negotiates pinned version, rejects mismatched peer before listing (464.414973ms)
+{"capabilityId":"TITAN-0279","output":{"tools":["sum"],"unconfirmedDenied":403}}
+✔ TITAN-0279 discover approved read-only tools, filter unsupported and mutating schema (18.749053ms)
+{"capabilityId":"TITAN-0280","output":{"valid":"11","requiredExtraUnsupportedTypeRejected":true}}
+✔ TITAN-0280 validate full supported tool schema and required properties before invocation (26.102044ms)
+{"capabilityId":"TITAN-0281","output":{"transport":"text/event-stream","fragmented":true,"mismatchDenied":true}}
+✔ TITAN-0281 actual HTTP SSE fragmented messages and notifications, mismatched RPC denied (24.063962ms)
+{"capabilityId":"TITAN-0283","output":{"output":"11","mutationDenied":403}}
+✔ TITAN-0283 actual read-only tool call and deny mutating invocation (18.095742ms)
+{"capabilityId":"TITAN-0284","output":{"cancelled":true,"subsequentRequestHealthy":true,"scope":"Local transport abort; no peer-side cancellation acknowledgment."}}
+✔ TITAN-0284 stalled stream cancelled by caller, actual completed request remains healthy (52.163479ms)
+{"capabilityId":"TITAN-0285","output":{"literalLoopbackAccepted":true,"ssrfVariantsDenied":4,"redirectDenied":true}}
+✔ TITAN-0285 SSRF allows literal pinned loopback only; reject DNS, metadata, alternate notation and redirects (19.289338ms)
+{"capabilityId":"TITAN-0288","output":{"managerAllowed":true,"engineer":403,"unauthenticated":401,"otherTenant":403,"missingPinInMultiTenant":403,"scope":"Configured process-wide peer bound to one authorized tenant; not remote tenant identity."}}
+✔ TITAN-0288 real manager-only MCP access and denied engineer or unauthenticated requests before dispatch (33.226194ms)
+{"capabilityId":"TITAN-0289","output":{"verifiedOutputDigest":"133451d1aaa72ccc9347ca58910955ff6d33406a985f44a8cfbe4b5e9800567a","unauthorizedReceiptAbsent":true}}
+✔ TITAN-0289 audit receipt stores digest of actual output; denied invocation creates no receipt (18.205649ms)
+{"capabilityId":"TITAN-0291","output":{"taskId":"fixture-task","state":"working","unconfirmedDenied":403}}
+✔ TITAN-0291 authorized A2A task submission returns genuine peer task receipt (22.306166ms)
+{"capabilityId":"TITAN-0292","output":{"state":"completed","inventedReceiptDenied":404}}
+✔ TITAN-0292 status query bound to returned peer task and rejects invented receipt (32.998769ms)
+{"capabilityId":"TITAN-0295","output":{"validCredentialAccepted":true,"wrongCredentialDenied":true,"scope":"Loopback bearer auth; not TLS peer authentication."}}
+✔ TITAN-0295 peer bearer authentication verified on actual HTTP; wrong credential denied (5.524977ms)
+{"capabilityId":"TITAN-0296","output":{"crossTenantDenied":404,"foreignList":0,"ownerList":1}}
+✔ TITAN-0296 A2A exchange isolation denies other tenant before peer request (5.415866ms)
+{"capabilityId":"TITAN-0300","output":{"exactReplayNoDispatch":true,"changedReplayDenied":409,"scope":"Local durable reservation; no distributed exactly-once claim."}}
+✔ TITAN-0300 external execution idempotency reserves before dispatch, exact replay not transmitted, changed replay denied (7.173761ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1358.687164

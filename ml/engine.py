@@ -28,7 +28,8 @@ def validate(cfg):
     if k=="transformer":
         insist(exact(a,["kind","context","width","heads","ff"]) and integer(a["context"],4,24) and integer(a["width"],8,32) and integer(a["heads"],1,4) and a["width"]%a["heads"]==0 and integer(a["ff"],8,64),"invalid_transformer")
     insist(exact(d,["name","license","provenance","authorized","synthetic","train","validation","holdout"]) and d["authorized"] is True and type(d["synthetic"]) is bool and all(isinstance(d[z],str) and 2<=len(d[z])<=300 for z in ("name","license","provenance")),"dataset_authorization")
-    insist(exact(t,["seed","epochs","learningRate","batchSize","patience"]) and integer(t["seed"],1,2**31-1) and integer(t["epochs"],1,150) and number(t["learningRate"],.0001,.1) and integer(t["batchSize"],1,32) and integer(t["patience"],1,40),"invalid_training")
+    insist(isinstance(t,dict) and set(["seed","epochs","learningRate","batchSize","patience"])<=set(t)<=set(["seed","epochs","learningRate","batchSize","patience","lrDecay","gradientClipNorm"]) and integer(t["seed"],1,2**31-1) and integer(t["epochs"],1,150) and number(t["learningRate"],.0001,.1) and integer(t["batchSize"],1,32) and integer(t["patience"],1,40),"invalid_training")
+    insist(number(t.get("lrDecay",1),.5,1) and number(t.get("gradientClipNorm",5),.01,5),"invalid_training_schedule")
     seen=set()
     for split in ("train","validation","holdout"):
         data=d[split]; insist(isinstance(data,list) and (8 if split=="train" else 4)<=len(data)<=256,"invalid_split_size")
@@ -175,6 +176,17 @@ def quantize(params):
 
 def dequantize(q):return {n:(np.asarray(v["values"])*v["scale"]).tolist() for n,v in q.items()}
 
+def epoch_rate(t,epoch):
+    insist(integer(epoch,1,150),"invalid_epoch")
+    return max(1e-6,t["learningRate"]*t.get("lrDecay",1)**(epoch-1))
+
+def gradient_clip(gr,limit):
+    insist(number(limit,.01,5) and all(np.isfinite(v).all() for v in gr.values()),"nonfinite_gradient")
+    norm=math.sqrt(sum(float((v*v).sum()) for v in gr.values()))
+    insist(math.isfinite(norm),"nonfinite_gradient")
+    scale=min(1,limit/max(norm,1e-12))
+    return scale,norm,norm*scale
+
 def train(config,resume=None,emit=None):
     cfg=validate(config);a,d,t=cfg["architecture"],cfg["dataset"],cfg["training"]
     start=time.perf_counter();cpu=time.process_time()
@@ -191,14 +203,15 @@ def train(config,resume=None,emit=None):
         insist(0<=first<=t["epochs"],"invalid_checkpoint_epoch")
     x,y,mask=trainset
     for epoch in range(first+1,t["epochs"]+1):
+        rate=epoch_rate(t,epoch);max_before=0;max_after=0;clipped=0
         for ix in np.array_split(rng.permutation(len(x)),math.ceil(len(x)/t["batchSize"])):
             logits,cache=net.forward(x[ix]);_,_,g,_=cross_entropy(logits,y[ix],None if mask is None else mask[ix]);gr=net.backward(g,cache);steps+=1
-            norm=math.sqrt(sum(float((v*v).sum()) for v in gr.values()));clip=min(1,5/max(norm,1e-12))
+            clip,norm,after=gradient_clip(gr,t.get("gradientClipNorm",5));max_before=max(max_before,norm);max_after=max(max_after,after);clipped+=int(clip<1)
             for n,p in net.p.items():
                 g=gr[n]*clip;mom[n]=.9*mom[n]+.1*g;vel[n]=.999*vel[n]+.001*g*g
-                p-=t["learningRate"]*(mom[n]/(1-.9**steps))/(np.sqrt(vel[n]/(1-.999**steps))+1e-8)
+                p-=rate*(mom[n]/(1-.9**steps))/(np.sqrt(vel[n]/(1-.999**steps))+1e-8)
                 insist(np.isfinite(p).all(),"nonfinite_weights")
-        validation=evaluate(net,valset);history.append({"epoch":epoch,"train":evaluate(net,trainset),"validation":validation,"learningRate":t["learningRate"],"optimizerSteps":steps,"elapsedMs":(time.perf_counter()-start)*1000,"peakRssKiB":resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/(1024 if platform.system()=="Darwin" else 1)})
+        validation=evaluate(net,valset);history.append({"epoch":epoch,"train":evaluate(net,trainset),"validation":validation,"learningRate":rate,"gradientClip":{"limit":t.get("gradientClipNorm",5),"maxBefore":max_before,"maxAfter":max_after,"clippedBatches":clipped},"optimizerSteps":steps,"elapsedMs":(time.perf_counter()-start)*1000,"peakRssKiB":resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/(1024 if platform.system()=="Darwin" else 1)})
         if validation["loss"]<best_loss-1e-9:best_loss=validation["loss"];best={"epoch":epoch,"weights":net.export()};stale=0
         else:stale+=1
         # Emit recoverable full optimizer/RNG state only periodically and at final/early stop.

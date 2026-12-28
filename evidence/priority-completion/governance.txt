@@ -1,0 +1,22 @@
+{"capabilityId":"TITAN-0212","output":{"pending":"3696f95b-ff5a-4db5-9347-ac155f027fdf","engineerDenied":403,"foreignInboxEmpty":true,"scope":"Real HTTP inbox data; previous UI retained."}}
+✔ TITAN-0212 manager review inbox includes actual pending generated mission, engineer denied and foreign inbox empty (1246.303502ms)
+{"capabilityId":"TITAN-0215","output":{"state":"rejected","auditVerified":true,"foreignDenied":404,"repeatDenied":409}}
+✔ TITAN-0215 rejected review persisted with audit event and denies repeat or cross-tenant rejection (64.913975ms)
+{"capabilityId":"TITAN-0216","output":{"states":["queued","completed","cancelled"],"foreignEmpty":true,"employeeDenied":403}}
+{"capabilityId":"TITAN-0200","output":{"expiredDenied":true,"replayDenied":true,"nextStepAccepted":true,"scope":"TOTP with existing ±1 step window; not email or SMS OTP delivery."}}
+✔ TITAN-0216 operational job status list reflects queued, completed and cancelled states with tenant and role boundaries (26.007565ms)
+✔ TITAN-0200 actual TOTP expiration and single-use enforcement including time-window boundary (81.30599ms)
+{"capabilityId":"TITAN-0206","output":{"denied":5,"ownerRetainsPublishedModel":true,"scope":"SQLite application-layer tenant isolation; separate PostgreSQL baseline Mac RLS previously passed."}}
+✔ TITAN-0206 adversarial cross-tenant requests across model, job, review and provenance deny reads and writes (33.641336ms)
+{"capabilityId":"TITAN-0784","output":{"attemptedRoleInjectionDenied":403,"attemptedTenantInjectionDenied":404,"modelUnchanged":true}}
+✔ TITAN-0784 attempted role and tenant escalation in JSON body ignored by authorization (18.73391ms)
+{"capabilityId":"TITAN-0785","output":{"roles":["manager","engineer","employee","anonymous"],"matrix":[{"path":"v5/scope","codes":[200,200,403,401]},{"path":"reviews","codes":[200,403,403,401]},{"path":"v5/secret-scan","codes":[200,403,403,401]},{"path":"models/d8afae4c-3f7e-488a-9bcd-ff7a7fa0326c","codes":[200,200,403,401]}],"checks":16,"scope":"Representative new and existing endpoint authorization; not exhaustive proof over all endpoints."}}
+✔ TITAN-0785 observed authorization matrix for manager, engineer, employee, anonymous across distinct operations (85.471567ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2864.403483

@@ -1,0 +1,1166 @@
+[
+  {
+    "capabilityId": "TITAN-0016",
+    "title": "Seeded parameter initialization",
+    "test": "TITAN-0016 seeded parameter initialization matches independent LCG reference and rejects invalid seed",
+    "testSource": "tests/priority-engineering.test.mjs",
+    "implementation": "src/model.ts",
+    "observed": {
+      "capabilityId": "TITAN-0016",
+      "output": {
+        "count": 25,
+        "digest": "48bcf36ee28952bb8ad599055d7fa78849d0eb0976c254623b35471acc3978a9",
+        "differentSeedChangesWeights": true,
+        "invalidSeedDenied": true
+      }
+    },
+    "result": "passed_local",
+    "duration": "488.870985ms",
+    "evidence": "evidence/priority-completion/engineering.txt",
+    "limitations": "Local synthetic CPU/HTTP; browser, external acceptance and production performance not certified."
+  },
+  {
+    "capabilityId": "TITAN-0017",
+    "title": "Seeded epoch shuffle",
+    "test": "TITAN-0017 seeded epoch shuffle is reproducible across epochs, permutation preserved and invalid length rejected",
+    "testSource": "tests/priority-engineering.test.mjs",
+    "implementation": "src/model.ts",
+    "observed": {
+      "capabilityId": "TITAN-0017",
+      "output": {
+        "epoch1": [
+          11,
+          8,
+          4,
+          10,
+          7,
+          6,
+          5,
+          0,
+          9,
+          2,
+          1,
+          3
+        ],
+        "epoch2": [
+          10,
+          9,
+          0,
+          3,
+          1,
+          5,
+          11,
+          4,
+          7,
+          8,
+          6,
+          2
+        ],
+        "invalidLengthDenied": true
+      }
+    },
+    "result": "passed_local",
+    "duration": "1.278441ms",
+    "evidence": "evidence/priority-completion/engineering.txt",
+    "limitations": "Local synthetic CPU/HTTP; browser, external acceptance and production performance not certified."
+  },
+  {
+    "capabilityId": "TITAN-0019",
+    "title": "Momentum update",
+    "test": "TITAN-0019 momentum update matches two independent numerical reference steps; nonfinite denied",
+    "testSource": "tests/priority-engineering.test.mjs",
+    "implementation": "src/model.ts",
+    "observed": {
+      "capabilityId": "TITAN-0019",
+      "output": {
+        "weights": [
+          0.95,
+          0.9249999999999999
+        ],
+        "velocity": [
+          0.5,
+          0.25
+        ],
+        "nonfiniteDenied": true
+      }
+    },
+    "result": "passed_local",
+    "duration": "0.416002ms",
+    "evidence": "evidence/priority-completion/engineering.txt",
+    "limitations": "Local synthetic CPU/HTTP; browser, external acceptance and production performance not certified."
+  },
+  {
+    "capabilityId": "TITAN-0021",
+    "title": "Validation checkpoint selection",
+    "test": "TITAN-0021 actual selected epoch corresponds to lowest validation history and final artifact",
+    "testSource": "tests/priority-engineering.test.mjs",
+    "implementation": "src/model.ts",
+    "observed": {
+      "capabilityId": "TITAN-0021",
+      "output": {
+        "epoch": 12,
+        "minimumValidationLoss": 0.000213538903216078,
+        "artifactCheckpointMatch": true,
+        "invalidTrainingDenied": true
+      }
+    },
+    "result": "passed_local",
+    "duration": "26.956747ms",
+    "evidence": "evidence/priority-completion/engineering.txt",
+    "limitations": "Local synthetic CPU/HTTP; browser, external acceptance and production performance not certified."
+  },
+  {
+    "capabilityId": "TITAN-0023",
+    "title": "Nonfinite training detection",
+    "test": "TITAN-0023 actual training finite guard rejects overflow and NaN; correct finite weights accepted",
+    "testSource": "tests/priority-engineering.test.mjs",
+    "implementation": "src/model.ts",
+    "observed": {
+      "capabilityId": "TITAN-0023",
+      "output": {
+        "finiteAccepted": true,
+        "infiniteWeightsAndLossRejected": true,
+        "invalidTrainingDataRejected": true
+      }
+    },
+    "result": "passed_local",
+    "duration": "1.295556ms",
+    "evidence": "evidence/priority-completion/engineering.txt",
+    "limitations": "Local synthetic CPU/HTTP; browser, external acceptance and production performance not certified."
+  },
+  {
+    "capabilityId": "TITAN-0045",
+    "title": "Memory profiling",
+    "test": "TITAN-0045 actual dense training memory profiling records RSS samples and denies invalid config",
+    "testSource": "tests/priority-engineering.test.mjs",
+    "implementation": "src/model.ts",
+    "observed": {
+      "capabilityId": "TITAN-0045",
+      "output": {
+        "startRssBytes": 130613248,
+        "peakSampledRssBytes": 130613248,
+        "endRssBytes": 130613248,
+        "scope": "Shared Node process RSS sampled at epochs, not model-exclusive peak allocation."
+      }
+    },
+    "result": "passed_local",
+    "duration": "16.473078ms",
+    "evidence": "evidence/priority-completion/engineering.txt",
+    "limitations": "Actual process RSS sampled during training, not exclusive memory attribution."
+  },
+  {
+    "capabilityId": "TITAN-0053",
+    "title": "Experiment comparison view",
+    "test": "TITAN-0053 comparison endpoint reports actual comparable model experiment metrics and denies foreign tenant",
+    "testSource": "tests/priority-engineering.test.mjs",
+    "implementation": "src/priority-engineering.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0053",
+      "output": {
+        "models": [
+          {
+            "id": "853e192d-562e-415e-852c-0c36688a3eef",
+            "loss": 0.00031821827823904524,
+            "parameters": 25
+          },
+          {
+            "id": "6b745292-eed5-446c-a381-f1d628730b3c",
+            "loss": 0.000356359303492029,
+            "parameters": 25
+          }
+        ],
+        "dataset": "aa8e7561763eecd4ddac4a105ae3b67fd9735207afd410e2b2757c68bb5c22c9",
+        "foreignDenied": 404,
+        "duplicateDenied": 400,
+        "scope": "Same recorded dataset fingerprint and task family; historical training observations, not an independent benchmark or hardware-normalized speed comparison."
+      }
+    },
+    "result": "passed_local",
+    "duration": "37.554222ms",
+    "evidence": "evidence/priority-completion/engineering.txt",
+    "limitations": "Same dataset/task comparison API; browser check pending. Independent generalization not certified."
+  },
+  {
+    "capabilityId": "TITAN-0058",
+    "title": "Parameter count display",
+    "test": "TITAN-0058 actual API parameter count agrees with number of stored artifact coefficients; foreign denied",
+    "testSource": "tests/priority-engineering.test.mjs",
+    "implementation": "src/model.ts; src/server.mjs; public/app.js",
+    "observed": {
+      "capabilityId": "TITAN-0058",
+      "output": {
+        "parameters": 25,
+        "actualCoefficients": 25,
+        "foreignDenied": 404,
+        "scope": "HTTP model detail provides measured architecture count; browser rendering pending."
+      }
+    },
+    "result": "passed_local",
+    "duration": "24.099888ms",
+    "evidence": "evidence/priority-completion/engineering.txt",
+    "limitations": "Actual parameter coefficients and API count; UI browser check pending."
+  },
+  {
+    "capabilityId": "TITAN-0337",
+    "title": "Serving memory benchmark",
+    "test": "TITAN-0337 real sequential serving RSS measurements, successful and failed predictions, explicit confirmation and tenant isolation",
+    "testSource": "tests/priority-engineering.test.mjs",
+    "implementation": "src/priority-engineering.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0337",
+      "output": {
+        "modelId": "853e192d-562e-415e-852c-0c36688a3eef",
+        "modelDigest": "3899383d91a65c710c2e51ee2bd8b6edee153ae47bf1b1a1e99376e7b64af519",
+        "attempted": 2,
+        "succeeded": 1,
+        "results": [
+          {
+            "ok": true,
+            "digest": "3899383d91a65c710c2e51ee2bd8b6edee153ae47bf1b1a1e99376e7b64af519",
+            "latencyMs": 0.055742000000009284
+          },
+          {
+            "ok": false,
+            "error": "titan_tensor_shape"
+          }
+        ],
+        "rssBeforeBytes": 130875392,
+        "rssSamplesBytes": [
+          130875392,
+          130875392,
+          130875392
+        ],
+        "peakSampledRssBytes": 130875392,
+        "rssAfterBytes": 130875392,
+        "elapsedMs": 3.4495439999998325,
+        "scope": "Sequential local serving and audit; shared Node RSS samples omit Python child process memory and between-sample peaks. No production capacity or exclusive allocation claim."
+      }
+    },
+    "result": "passed_local",
+    "duration": "22.293281ms",
+    "evidence": "evidence/priority-completion/engineering.txt",
+    "limitations": "Local synthetic CPU/HTTP; browser, external acceptance and production performance not certified."
+  },
+  {
+    "capabilityId": "TITAN-0439",
+    "title": "Artifact provenance export",
+    "test": "TITAN-0439 verified artifact provenance receipt and cross-tenant denial; recompute manifest digest",
+    "testSource": "tests/priority-engineering.test.mjs",
+    "implementation": "src/priority-engineering.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0439",
+      "output": {
+        "modelId": "853e192d-562e-415e-852c-0c36688a3eef",
+        "revision": 1,
+        "artifactSha256": "3899383d91a65c710c2e51ee2bd8b6edee153ae47bf1b1a1e99376e7b64af519",
+        "manifestSha256": "ca7b114342c59f4b9ec98258dbef9a8563dad313a86891e8e3f9e58291ca6bdd",
+        "datasetFingerprint": "aa8e7561763eecd4ddac4a105ae3b67fd9735207afd410e2b2757c68bb5c22c9",
+        "checkpoint": {
+          "sha256": "cc085297aa4b0cb512876663b555991f975aeed10d4fa31bbae1aac687ee9f5a",
+          "epoch": 12,
+          "selectedLearningRate": 0.08
+        },
+        "architecture": {
+          "inputs": 2,
+          "hidden": 6,
+          "activation": "tanh",
+          "optimizer": "momentum",
+          "loss": "binary-cross-entropy"
+        },
+        "dependencies": {
+          "node": "v24.24.0",
+          "engine": "nexus.titan.dense-binary.v1"
+        },
+        "trainingParameters": {
+          "seed": 42,
+          "epochs": 12,
+          "learningRates": [
+            0.025,
+            0.08
+          ],
+          "patience": 12
+        },
+        "hardware": {
+          "platform": "linux",
+          "arch": "x64",
+          "cpu": "AMD EPYC 9V74 80-Core Processor",
+          "logicalCpus": 9,
+          "totalMemoryBytes": 10451402752
+        },
+        "scope": "Verified registry artifact and manifest digest; unsigned lineage receipt, not SLSA attestation or legal certification.",
+        "receiptSha256": "8639208ac8bdea06f458ea6579d267912dc8b177098fc9b7c0dc97f007037fc5"
+      }
+    },
+    "result": "passed_local",
+    "duration": "21.204654ms",
+    "evidence": "evidence/priority-completion/engineering.txt",
+    "limitations": "Unsigned artifact provenance, not SLSA provenance."
+  },
+  {
+    "capabilityId": "TITAN-0266",
+    "title": "CPU compatibility check",
+    "test": "TITAN-0266 CPU probe performs known NumPy matrix multiplication, denies unauthorized role",
+    "testSource": "tests/priority-engineering.test.mjs",
+    "implementation": "src/priority-engineering.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0266",
+      "output": {
+        "cpu": {
+          "available": true,
+          "numpy": "2.3.5",
+          "observed": [
+            4,
+            10
+          ],
+          "machine": "x86_64"
+        },
+        "architecture": "x64",
+        "engineerDenied": 403
+      }
+    },
+    "result": "passed_local",
+    "duration": "306.760653ms",
+    "evidence": "evidence/priority-completion/engineering.txt",
+    "limitations": "Local synthetic CPU/HTTP; browser, external acceptance and production performance not certified."
+  },
+  {
+    "capabilityId": "TITAN-0267",
+    "title": "Local GPU detection",
+    "test": "TITAN-0267 GPU runtime detection distinguishes available, unavailable and not probed without CPU fallback",
+    "testSource": "tests/priority-engineering.test.mjs",
+    "implementation": "src/priority-engineering.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0267",
+      "output": {
+        "gpu": {
+          "mps": {
+            "available": false,
+            "reason": "torch_unavailable_or_probe_failed"
+          },
+          "cuda": {
+            "available": false,
+            "reason": "torch_unavailable_or_probe_failed"
+          }
+        },
+        "scope": "Runtime availability only; no GPU execution claimed.",
+        "unauthenticated": 401
+      }
+    },
+    "result": "passed_local",
+    "duration": "7.806264ms",
+    "evidence": "evidence/priority-completion/engineering.txt",
+    "limitations": "Local hardware runtime detection only. GPU acceleration, training and inference are not validated."
+  },
+  {
+    "capabilityId": "TITAN-0319",
+    "title": "Gradient clipping",
+    "test": "TITAN-0319 configurable NumPy gradient clipping records measured pre/post norms and rejects invalid bound",
+    "testSource": "tests/priority-engineering.test.mjs",
+    "implementation": "ml/engine.py; ml/gpu_train.py",
+    "observed": {
+      "capabilityId": "TITAN-0319",
+      "output": {
+        "epochs": [
+          {
+            "limit": 0.01,
+            "maxBefore": 1.5153094180197726,
+            "maxAfter": 0.010000000000000002,
+            "clippedBatches": 8
+          },
+          {
+            "limit": 0.01,
+            "maxBefore": 0.4333143707422677,
+            "maxAfter": 0.01,
+            "clippedBatches": 8
+          },
+          {
+            "limit": 0.01,
+            "maxBefore": 0.10141562958536356,
+            "maxAfter": 0.01,
+            "clippedBatches": 8
+          },
+          {
+            "limit": 0.01,
+            "maxBefore": 0.01905951224412296,
+            "maxAfter": 0.01,
+            "clippedBatches": 2
+          }
+        ],
+        "invalidBoundDenied": true
+      }
+    },
+    "result": "passed_local",
+    "duration": "270.930042ms",
+    "evidence": "evidence/priority-completion/engineering.txt",
+    "limitations": "Actual CPU NumPy clipping; GPU path not exercised."
+  },
+  {
+    "capabilityId": "TITAN-0320",
+    "title": "Learning rate scheduler",
+    "test": "TITAN-0320 actual NumPy learning rate decay applied per epoch with reproducible checkpoint recovery",
+    "testSource": "tests/priority-engineering.test.mjs",
+    "implementation": "ml/engine.py; ml/gpu_train.py",
+    "observed": {
+      "capabilityId": "TITAN-0320",
+      "output": {
+        "rates": [
+          0.025,
+          0.020000000000000004,
+          0.016000000000000004,
+          0.012800000000000004,
+          0.010240000000000003,
+          0.008192000000000003,
+          0.006553600000000003,
+          0.005242880000000002
+        ],
+        "resumedEpoch": 5,
+        "exactRecoveredArtifact": true,
+        "invalidScheduleDenied": true
+      }
+    },
+    "result": "passed_local",
+    "duration": "315.824226ms",
+    "evidence": "evidence/priority-completion/engineering.txt",
+    "limitations": "Actual CPU NumPy schedule and checkpoint resume; GPU path not exercised."
+  },
+  {
+    "capabilityId": "TITAN-0278",
+    "title": "MCP capability negotiation",
+    "test": "TITAN-0278 MCP negotiates pinned version, rejects mismatched peer before listing",
+    "testSource": "tests/priority-protocols.test.mjs",
+    "implementation": "src/priority-integrations.mjs; src/protocols.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0278",
+      "output": {
+        "version": "2025-03-26",
+        "mismatchDeniedBeforeListing": true
+      }
+    },
+    "result": "passed_local",
+    "duration": "464.414973ms",
+    "evidence": "evidence/priority-completion/protocol.txt",
+    "limitations": "Real loopback HTTP peer fixture; bounded protocol subset only. Independent MCP/A2A implementation, external TLS/auth and production compatibility pending."
+  },
+  {
+    "capabilityId": "TITAN-0279",
+    "title": "MCP tool discovery",
+    "test": "TITAN-0279 discover approved read-only tools, filter unsupported and mutating schema",
+    "testSource": "tests/priority-protocols.test.mjs",
+    "implementation": "src/priority-integrations.mjs; src/protocols.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0279",
+      "output": {
+        "tools": [
+          "sum"
+        ],
+        "unconfirmedDenied": 403
+      }
+    },
+    "result": "passed_local",
+    "duration": "18.749053ms",
+    "evidence": "evidence/priority-completion/protocol.txt",
+    "limitations": "Real loopback HTTP peer fixture; bounded protocol subset only. Independent MCP/A2A implementation, external TLS/auth and production compatibility pending."
+  },
+  {
+    "capabilityId": "TITAN-0280",
+    "title": "MCP tool JSON schema validation",
+    "test": "TITAN-0280 validate full supported tool schema and required properties before invocation",
+    "testSource": "tests/priority-protocols.test.mjs",
+    "implementation": "src/priority-integrations.mjs; src/protocols.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0280",
+      "output": {
+        "valid": "11",
+        "requiredExtraUnsupportedTypeRejected": true
+      }
+    },
+    "result": "passed_local",
+    "duration": "26.102044ms",
+    "evidence": "evidence/priority-completion/protocol.txt",
+    "limitations": "Real loopback HTTP peer fixture; bounded protocol subset only. Independent MCP/A2A implementation, external TLS/auth and production compatibility pending."
+  },
+  {
+    "capabilityId": "TITAN-0281",
+    "title": "MCP HTTP streamable transport",
+    "test": "TITAN-0281 actual HTTP SSE fragmented messages and notifications, mismatched RPC denied",
+    "testSource": "tests/priority-protocols.test.mjs",
+    "implementation": "src/priority-integrations.mjs; src/protocols.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0281",
+      "output": {
+        "transport": "text/event-stream",
+        "fragmented": true,
+        "mismatchDenied": true
+      }
+    },
+    "result": "passed_local",
+    "duration": "24.063962ms",
+    "evidence": "evidence/priority-completion/protocol.txt",
+    "limitations": "Real loopback HTTP peer fixture; bounded protocol subset only. Independent MCP/A2A implementation, external TLS/auth and production compatibility pending."
+  },
+  {
+    "capabilityId": "TITAN-0283",
+    "title": "MCP tool call execution",
+    "test": "TITAN-0283 actual read-only tool call and deny mutating invocation",
+    "testSource": "tests/priority-protocols.test.mjs",
+    "implementation": "src/priority-integrations.mjs; src/protocols.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0283",
+      "output": {
+        "output": "11",
+        "mutationDenied": 403
+      }
+    },
+    "result": "passed_local",
+    "duration": "18.095742ms",
+    "evidence": "evidence/priority-completion/protocol.txt",
+    "limitations": "Real loopback HTTP peer fixture; bounded protocol subset only. Independent MCP/A2A implementation, external TLS/auth and production compatibility pending."
+  },
+  {
+    "capabilityId": "TITAN-0284",
+    "title": "MCP timeout cancellation",
+    "test": "TITAN-0284 stalled stream cancelled by caller, actual completed request remains healthy",
+    "testSource": "tests/priority-protocols.test.mjs",
+    "implementation": "src/priority-integrations.mjs; src/protocols.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0284",
+      "output": {
+        "cancelled": true,
+        "subsequentRequestHealthy": true,
+        "scope": "Local transport abort; no peer-side cancellation acknowledgment."
+      }
+    },
+    "result": "passed_local",
+    "duration": "52.163479ms",
+    "evidence": "evidence/priority-completion/protocol.txt",
+    "limitations": "Caller abort and bounded timeout; remote peer-side cancellation not certified."
+  },
+  {
+    "capabilityId": "TITAN-0285",
+    "title": "MCP endpoint SSRF rejection",
+    "test": "TITAN-0285 SSRF allows literal pinned loopback only; reject DNS, metadata, alternate notation and redirects",
+    "testSource": "tests/priority-protocols.test.mjs",
+    "implementation": "src/priority-integrations.mjs; src/protocols.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0285",
+      "output": {
+        "literalLoopbackAccepted": true,
+        "ssrfVariantsDenied": 4,
+        "redirectDenied": true
+      }
+    },
+    "result": "passed_local",
+    "duration": "19.289338ms",
+    "evidence": "evidence/priority-completion/protocol.txt",
+    "limitations": "Real loopback HTTP peer fixture; bounded protocol subset only. Independent MCP/A2A implementation, external TLS/auth and production compatibility pending."
+  },
+  {
+    "capabilityId": "TITAN-0288",
+    "title": "MCP tenant authorization",
+    "test": "TITAN-0288 real manager-only MCP access and denied engineer or unauthenticated requests before dispatch",
+    "testSource": "tests/priority-protocols.test.mjs",
+    "implementation": "src/priority-integrations.mjs; src/protocols.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0288",
+      "output": {
+        "managerAllowed": true,
+        "engineer": 403,
+        "unauthenticated": 401,
+        "otherTenant": 403,
+        "missingPinInMultiTenant": 403,
+        "scope": "Configured process-wide peer bound to one authorized tenant; not remote tenant identity."
+      }
+    },
+    "result": "passed_local",
+    "duration": "33.226194ms",
+    "evidence": "evidence/priority-completion/protocol.txt",
+    "limitations": "Real loopback HTTP peer fixture; bounded protocol subset only. Independent MCP/A2A implementation, external TLS/auth and production compatibility pending."
+  },
+  {
+    "capabilityId": "TITAN-0289",
+    "title": "MCP audit receipts",
+    "test": "TITAN-0289 audit receipt stores digest of actual output; denied invocation creates no receipt",
+    "testSource": "tests/priority-protocols.test.mjs",
+    "implementation": "src/priority-integrations.mjs; src/protocols.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0289",
+      "output": {
+        "verifiedOutputDigest": "133451d1aaa72ccc9347ca58910955ff6d33406a985f44a8cfbe4b5e9800567a",
+        "unauthorizedReceiptAbsent": true
+      }
+    },
+    "result": "passed_local",
+    "duration": "18.205649ms",
+    "evidence": "evidence/priority-completion/protocol.txt",
+    "limitations": "Real loopback HTTP peer fixture; bounded protocol subset only. Independent MCP/A2A implementation, external TLS/auth and production compatibility pending."
+  },
+  {
+    "capabilityId": "TITAN-0291",
+    "title": "A2A task submission",
+    "test": "TITAN-0291 authorized A2A task submission returns genuine peer task receipt",
+    "testSource": "tests/priority-protocols.test.mjs",
+    "implementation": "src/priority-integrations.mjs; src/protocols.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0291",
+      "output": {
+        "taskId": "fixture-task",
+        "state": "working",
+        "unconfirmedDenied": 403
+      }
+    },
+    "result": "passed_local",
+    "duration": "22.306166ms",
+    "evidence": "evidence/priority-completion/protocol.txt",
+    "limitations": "Real loopback HTTP peer fixture; bounded protocol subset only. Independent MCP/A2A implementation, external TLS/auth and production compatibility pending."
+  },
+  {
+    "capabilityId": "TITAN-0292",
+    "title": "A2A status query",
+    "test": "TITAN-0292 status query bound to returned peer task and rejects invented receipt",
+    "testSource": "tests/priority-protocols.test.mjs",
+    "implementation": "src/priority-integrations.mjs; src/protocols.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0292",
+      "output": {
+        "state": "completed",
+        "inventedReceiptDenied": 404
+      }
+    },
+    "result": "passed_local",
+    "duration": "32.998769ms",
+    "evidence": "evidence/priority-completion/protocol.txt",
+    "limitations": "Real loopback HTTP peer fixture; bounded protocol subset only. Independent MCP/A2A implementation, external TLS/auth and production compatibility pending."
+  },
+  {
+    "capabilityId": "TITAN-0295",
+    "title": "A2A peer authentication",
+    "test": "TITAN-0295 peer bearer authentication verified on actual HTTP; wrong credential denied",
+    "testSource": "tests/priority-protocols.test.mjs",
+    "implementation": "src/priority-integrations.mjs; src/protocols.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0295",
+      "output": {
+        "validCredentialAccepted": true,
+        "wrongCredentialDenied": true,
+        "scope": "Loopback bearer auth; not TLS peer authentication."
+      }
+    },
+    "result": "passed_local",
+    "duration": "5.524977ms",
+    "evidence": "evidence/priority-completion/protocol.txt",
+    "limitations": "Real loopback HTTP peer fixture; bounded protocol subset only. Independent MCP/A2A implementation, external TLS/auth and production compatibility pending."
+  },
+  {
+    "capabilityId": "TITAN-0296",
+    "title": "A2A tenant isolation",
+    "test": "TITAN-0296 A2A exchange isolation denies other tenant before peer request",
+    "testSource": "tests/priority-protocols.test.mjs",
+    "implementation": "src/priority-integrations.mjs; src/protocols.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0296",
+      "output": {
+        "crossTenantDenied": 404,
+        "foreignList": 0,
+        "ownerList": 1
+      }
+    },
+    "result": "passed_local",
+    "duration": "5.415866ms",
+    "evidence": "evidence/priority-completion/protocol.txt",
+    "limitations": "Real loopback HTTP peer fixture; bounded protocol subset only. Independent MCP/A2A implementation, external TLS/auth and production compatibility pending."
+  },
+  {
+    "capabilityId": "TITAN-0300",
+    "title": "External execution idempotency",
+    "test": "TITAN-0300 external execution idempotency reserves before dispatch, exact replay not transmitted, changed replay denied",
+    "testSource": "tests/priority-protocols.test.mjs",
+    "implementation": "src/priority-integrations.mjs; src/protocols.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0300",
+      "output": {
+        "exactReplayNoDispatch": true,
+        "changedReplayDenied": 409,
+        "scope": "Local durable reservation; no distributed exactly-once claim."
+      }
+    },
+    "result": "passed_local",
+    "duration": "7.173761ms",
+    "evidence": "evidence/priority-completion/protocol.txt",
+    "limitations": "Durable local reservation and replay denial; not distributed exactly-once."
+  },
+  {
+    "capabilityId": "TITAN-0782",
+    "title": "Static secret detector",
+    "test": "TITAN-0782 bounded secret detector finds synthetic token patterns without returning secret values and denies unconfirmed/unauthorized scan",
+    "testSource": "tests/priority-security.test.mjs",
+    "implementation": "src/priority-security.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0782",
+      "output": {
+        "findings": [
+          {
+            "line": 2,
+            "kind": "github_token"
+          },
+          {
+            "line": 3,
+            "kind": "private_key"
+          }
+        ],
+        "rawSecretReturned": false,
+        "engineerDenied": 403,
+        "scope": "Bounded pattern detector; no secret values returned. False positives/negatives possible; no credential validation or comprehensive leak guarantee."
+      }
+    },
+    "result": "passed_local",
+    "duration": "552.46933ms",
+    "evidence": "evidence/priority-completion/security.txt",
+    "limitations": "Bounded regex pattern detector, not exhaustive secret scanning."
+  },
+  {
+    "capabilityId": "TITAN-0788",
+    "title": "Certificate expiry monitor",
+    "test": "TITAN-0788 actual X.509 date inspection identifies expiry warning, expired and invalid certificate, manager gate",
+    "testSource": "tests/priority-security.test.mjs",
+    "implementation": "src/priority-security.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0788",
+      "output": {
+        "state": "expiring",
+        "remainingDays": 1.9999926851851852,
+        "expiredAtFutureFixture": "expired",
+        "invalidDenied": 400,
+        "scope": "Supplied X.509 leaf certificate validity dates; no network connection, chain trust or hostname validation."
+      }
+    },
+    "result": "passed_local",
+    "duration": "32.405477ms",
+    "evidence": "evidence/priority-completion/security.txt",
+    "limitations": "Actual public certificate date inspection, not an online TLS chain or revocation check."
+  },
+  {
+    "capabilityId": "TITAN-0272",
+    "title": "Dependency integrity inventory",
+    "test": "TITAN-0272 actual package lock SHA512 inventory and independent byte integrity verification, tampering rejected",
+    "testSource": "tests/priority-security.test.mjs",
+    "implementation": "src/priority-security.mjs; scripts/priority-supply-chain.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0272",
+      "output": {
+        "declaredPackages": 37,
+        "missingIntegrity": 0,
+        "tamperedFixtureRejected": true,
+        "missingIntegrityDetected": true,
+        "scope": "Declared npm lockfile SHA-512 inventory; no installed-file integrity or vulnerability assessment."
+      }
+    },
+    "result": "passed_local",
+    "duration": "5.121794ms",
+    "evidence": "evidence/priority-completion/security.txt",
+    "limitations": "Lockfile SHA-512 inventory and byte verification fixture; installed dependencies and live CVEs not certified."
+  },
+  {
+    "capabilityId": "TITAN-0742",
+    "title": "Word error rate evaluation",
+    "test": "TITAN-0742 multilingual word error rate matched independent reference; consent and empty reference denied",
+    "testSource": "tests/priority-security.test.mjs",
+    "implementation": "src/speech-evaluation.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0742",
+      "output": {
+        "referenceWords": 4,
+        "hypothesisWords": 5,
+        "substitutions": 1,
+        "deletions": 0,
+        "insertions": 1,
+        "errors": 2,
+        "wer": 0.5,
+        "scope": "Normalized word edit distance for supplied reference and observed transcript. No independent ASR corpus, translation score or real-time provider accuracy claim.",
+        "referenceDigest": "63e5f1d937b9ab52c6154155be4f6103864e291f5a4275318f4f91fee48a13c1",
+        "hypothesisDigest": "d2cd3a908a05cda4f18f95b0e6bd49a97a34d51df5e81f8b3358a99379e5b7c8"
+      }
+    },
+    "result": "passed_local",
+    "duration": "26.769977ms",
+    "evidence": "evidence/priority-completion/security.txt",
+    "limitations": "Word edit distance on supplied text, not independently evaluated ASR or physical microphone."
+  },
+  {
+    "capabilityId": "TITAN-0064",
+    "title": "Lease fencing",
+    "test": "TITAN-0064 stale worker fenced when active lease is cancelled before asynchronous handoff",
+    "testSource": "tests/agents.test.mjs",
+    "implementation": "src/agents.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0064",
+      "output": {
+        "cancelled": true,
+        "oldLeaseOutputCommitted": false,
+        "scope": "Concurrent local worker and HTTP cancellation; distributed PostgreSQL fencing pending."
+      }
+    },
+    "result": "passed_local",
+    "duration": "88.05358ms",
+    "evidence": "evidence/priority-completion/agents.txt",
+    "limitations": "Local SQLite agent workflow fixture; no distributed PostgreSQL worker, provider or production acceptance."
+  },
+  {
+    "capabilityId": "TITAN-0087",
+    "title": "Agent parallel task scheduling",
+    "test": "TITAN-0087 independent parallel research tasks produce separate worker thread identities with dependency barrier",
+    "testSource": "tests/agents.test.mjs",
+    "implementation": "src/agents.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0087",
+      "output": {
+        "workerThreads": [
+          3,
+          4
+        ],
+        "dependencies": 2,
+        "invalidParallelismDenied": 400,
+        "scope": "Actual separate local workers; not external peer delegation."
+      }
+    },
+    "result": "passed_local",
+    "duration": "478.759106ms",
+    "evidence": "evidence/priority-completion/agents.txt",
+    "limitations": "Actual local worker scheduling, not distributed cluster scheduling."
+  },
+  {
+    "capabilityId": "TITAN-0094",
+    "title": "Agent failure classification",
+    "test": "TITAN-0094 actual invalid research input classified and blocks dependent output",
+    "testSource": "tests/agents.test.mjs",
+    "implementation": "src/agents.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0094",
+      "output": {
+        "error": "interval_shape",
+        "dependentOutputAbsent": true
+      }
+    },
+    "result": "passed_local",
+    "duration": "47.84675ms",
+    "evidence": "evidence/priority-completion/agents.txt",
+    "limitations": "Local SQLite agent workflow fixture; no distributed PostgreSQL worker, provider or production acceptance."
+  },
+  {
+    "capabilityId": "TITAN-0096",
+    "title": "Agent plan revision",
+    "test": "TITAN-0096 revised agent plan persists independent version and prior digest remains unchanged; foreign revision denied",
+    "testSource": "tests/agents.test.mjs",
+    "implementation": "src/agents.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0096",
+      "output": {
+        "revision": 2,
+        "oldDigest": "11dfa9fde5b368c060bfa1d6e67d1542609f6948dc8ea59b6c8a9976a2edbfcb",
+        "newDigest": "8dc475c7758f6995d9e06dd0cd8547c3449b3c0b59e406f0b38c719f2ec314ed",
+        "foreignDenied": 404
+      }
+    },
+    "result": "passed_local",
+    "duration": "52.002879ms",
+    "evidence": "evidence/priority-completion/agents.txt",
+    "limitations": "Local SQLite agent workflow fixture; no distributed PostgreSQL worker, provider or production acceptance."
+  },
+  {
+    "capabilityId": "TITAN-0090",
+    "title": "Agent token quota",
+    "test": "TITAN-0090 actual local model token budget reservations cap two grounded calls, exhaustion denies next dispatch",
+    "testSource": "tests/local-intelligence.test.mjs",
+    "implementation": "src/agents.mjs; src/nomic.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0090",
+      "output": {
+        "reservedCap": 16,
+        "observedGeneratedTokens": 16,
+        "exhaustedSecondDispatchDenied": true,
+        "scope": "Actual local HTTP contract fixture; conservative persistent output-token reservation, not provider billing or prompt-token quota."
+      }
+    },
+    "result": "passed_local",
+    "duration": "442.445258ms",
+    "evidence": "evidence/priority-completion/live-agent.txt",
+    "limitations": "Real HTTP contract fixture, not independent provider; output-token reservation only, not financial or prompt-token quota."
+  },
+  {
+    "capabilityId": "TITAN-0089",
+    "title": "Agent run timeout",
+    "test": "TITAN-0089 actual in-flight grounded agent deadline prevents late step commit",
+    "testSource": "tests/local-intelligence.test.mjs",
+    "implementation": "src/agents.mjs; src/nomic.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0089",
+      "output": {
+        "timeoutMs": 200,
+        "error": "agent_timeout",
+        "lateStepCommitted": false,
+        "scope": "Bounded local HTTP fixture, not independent provider latency."
+      }
+    },
+    "result": "passed_local",
+    "duration": "496.340975ms",
+    "evidence": "evidence/priority-completion/live-agent.txt",
+    "limitations": "Real HTTP contract fixture, not independent provider; output-token reservation only, not financial or prompt-token quota."
+  },
+  {
+    "capabilityId": "TITAN-0420",
+    "title": "Disaster recovery drill",
+    "test": "TITAN-0420 actual disposable disaster drill restores authenticated service and verifies inference",
+    "testSource": "tests/priority-recovery.test.mjs",
+    "implementation": "scripts/priority-recovery-drill.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0420",
+      "output": {
+        "service": {
+          "health": 200,
+          "login": 200,
+          "inference": 200,
+          "classification": 1,
+          "auditInvalid": 0
+        },
+        "tamperDenied": true,
+        "scope": "Isolated synthetic SQLite snapshot to working authenticated HTTP inference. No production RPO/RTO, PostgreSQL failover or actual outage certification."
+      }
+    },
+    "result": "passed_local",
+    "duration": "510.269577ms",
+    "evidence": "evidence/priority-completion/recovery.txt",
+    "limitations": "Isolated synthetic SQLite backup and restore; production PostgreSQL RPO/RTO or failover not certified."
+  },
+  {
+    "capabilityId": "TITAN-0838",
+    "title": "Disaster snapshot restoration",
+    "test": "TITAN-0838 actual snapshot restoration preserves prior model and excludes post-snapshot committed records",
+    "testSource": "tests/priority-recovery.test.mjs",
+    "implementation": "scripts/priority-recovery-drill.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0838",
+      "output": {
+        "snapshot": {
+          "sha256": "a8c1d409a9930865a0fd9cbc513398439b82e2667eeac673d0cb9aa1afcaf4e5",
+          "schema": 5,
+          "bytes": 282624
+        },
+        "restore": {
+          "integrity": "ok",
+          "tamperDenied": true,
+          "postSnapshotAbsent": true,
+          "restoredPublishedModel": true
+        },
+        "scope": "Isolated synthetic SQLite snapshot to working authenticated HTTP inference. No production RPO/RTO, PostgreSQL failover or actual outage certification."
+      }
+    },
+    "result": "passed_local",
+    "duration": "0.468289ms",
+    "evidence": "evidence/priority-completion/recovery.txt",
+    "limitations": "Isolated synthetic SQLite backup and restore; production PostgreSQL RPO/RTO or failover not certified."
+  },
+  {
+    "capabilityId": "TITAN-0839",
+    "title": "Recovery time objective measurement",
+    "test": "TITAN-0839 measured local recovery duration from restore to verified authenticated inference, objective evaluated not assumed",
+    "testSource": "tests/priority-recovery.test.mjs",
+    "implementation": "scripts/priority-recovery-drill.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0839",
+      "output": {
+        "targetMs": 5000,
+        "measuredRtoMs": 241.5842859999998,
+        "metTarget": true,
+        "snapshotAgeAtEndMs": 348,
+        "invalidTargetDenied": true,
+        "scope": "Isolated synthetic SQLite snapshot to working authenticated HTTP inference. No production RPO/RTO, PostgreSQL failover or actual outage certification."
+      }
+    },
+    "result": "passed_local",
+    "duration": "1.035023ms",
+    "evidence": "evidence/priority-completion/recovery.txt",
+    "limitations": "Isolated synthetic SQLite backup and restore; production PostgreSQL RPO/RTO or failover not certified."
+  },
+  {
+    "capabilityId": "TITAN-0212",
+    "title": "Manager review inbox",
+    "test": "TITAN-0212 manager review inbox includes actual pending generated mission, engineer denied and foreign inbox empty",
+    "testSource": "tests/priority-governance.test.mjs",
+    "implementation": "src/server.mjs; src/mfa.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0212",
+      "output": {
+        "pending": "3696f95b-ff5a-4db5-9347-ac155f027fdf",
+        "engineerDenied": 403,
+        "foreignInboxEmpty": true,
+        "scope": "Real HTTP inbox data; previous UI retained."
+      }
+    },
+    "result": "passed_local",
+    "duration": "1246.303502ms",
+    "evidence": "evidence/priority-completion/governance.txt",
+    "limitations": "Representative local SQLite HTTP and TOTP fixtures, not exhaustive production authorization or independent security evaluation."
+  },
+  {
+    "capabilityId": "TITAN-0215",
+    "title": "Review rejection audit",
+    "test": "TITAN-0215 rejected review persisted with audit event and denies repeat or cross-tenant rejection",
+    "testSource": "tests/priority-governance.test.mjs",
+    "implementation": "src/server.mjs; src/mfa.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0215",
+      "output": {
+        "state": "rejected",
+        "auditVerified": true,
+        "foreignDenied": 404,
+        "repeatDenied": 409
+      }
+    },
+    "result": "passed_local",
+    "duration": "64.913975ms",
+    "evidence": "evidence/priority-completion/governance.txt",
+    "limitations": "Representative local SQLite HTTP and TOTP fixtures, not exhaustive production authorization or independent security evaluation."
+  },
+  {
+    "capabilityId": "TITAN-0216",
+    "title": "Operational job status list",
+    "test": "TITAN-0216 operational job status list reflects queued, completed and cancelled states with tenant and role boundaries",
+    "testSource": "tests/priority-governance.test.mjs",
+    "implementation": "src/server.mjs; src/mfa.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0216",
+      "output": {
+        "states": [
+          "queued",
+          "completed",
+          "cancelled"
+        ],
+        "foreignEmpty": true,
+        "employeeDenied": 403
+      }
+    },
+    "result": "passed_local",
+    "duration": "26.007565ms",
+    "evidence": "evidence/priority-completion/governance.txt",
+    "limitations": "Representative local SQLite HTTP and TOTP fixtures, not exhaustive production authorization or independent security evaluation."
+  },
+  {
+    "capabilityId": "TITAN-0200",
+    "title": "OTP expiry and replay protection",
+    "test": "TITAN-0200 actual TOTP expiration and single-use enforcement including time-window boundary",
+    "testSource": "tests/priority-governance.test.mjs",
+    "implementation": "src/server.mjs; src/mfa.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0200",
+      "output": {
+        "expiredDenied": true,
+        "replayDenied": true,
+        "nextStepAccepted": true,
+        "scope": "TOTP with existing ±1 step window; not email or SMS OTP delivery."
+      }
+    },
+    "result": "passed_local",
+    "duration": "81.30599ms",
+    "evidence": "evidence/priority-completion/governance.txt",
+    "limitations": "TOTP replay/expiry fixture, not SMS/email OTP delivery."
+  },
+  {
+    "capabilityId": "TITAN-0206",
+    "title": "Tenant adversarial tests",
+    "test": "TITAN-0206 adversarial cross-tenant requests across model, job, review and provenance deny reads and writes",
+    "testSource": "tests/priority-governance.test.mjs",
+    "implementation": "src/server.mjs; src/mfa.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0206",
+      "output": {
+        "denied": 5,
+        "ownerRetainsPublishedModel": true,
+        "scope": "SQLite application-layer tenant isolation; separate PostgreSQL baseline Mac RLS previously passed."
+      }
+    },
+    "result": "passed_local",
+    "duration": "33.641336ms",
+    "evidence": "evidence/priority-completion/governance.txt",
+    "limitations": "Representative local SQLite HTTP and TOTP fixtures, not exhaustive production authorization or independent security evaluation."
+  },
+  {
+    "capabilityId": "TITAN-0784",
+    "title": "Privilege escalation regression",
+    "test": "TITAN-0784 attempted role and tenant escalation in JSON body ignored by authorization",
+    "testSource": "tests/priority-governance.test.mjs",
+    "implementation": "src/server.mjs; src/mfa.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0784",
+      "output": {
+        "attemptedRoleInjectionDenied": 403,
+        "attemptedTenantInjectionDenied": 404,
+        "modelUnchanged": true
+      }
+    },
+    "result": "passed_local",
+    "duration": "18.73391ms",
+    "evidence": "evidence/priority-completion/governance.txt",
+    "limitations": "Representative local SQLite HTTP and TOTP fixtures, not exhaustive production authorization or independent security evaluation."
+  },
+  {
+    "capabilityId": "TITAN-0785",
+    "title": "Authorization matrix proof",
+    "test": "TITAN-0785 observed authorization matrix for manager, engineer, employee, anonymous across distinct operations",
+    "testSource": "tests/priority-governance.test.mjs",
+    "implementation": "src/server.mjs; src/mfa.mjs",
+    "observed": {
+      "capabilityId": "TITAN-0785",
+      "output": {
+        "roles": [
+          "manager",
+          "engineer",
+          "employee",
+          "anonymous"
+        ],
+        "matrix": [
+          {
+            "path": "v5/scope",
+            "codes": [
+              200,
+              200,
+              403,
+              401
+            ]
+          },
+          {
+            "path": "reviews",
+            "codes": [
+              200,
+              403,
+              403,
+              401
+            ]
+          },
+          {
+            "path": "v5/secret-scan",
+            "codes": [
+              200,
+              403,
+              403,
+              401
+            ]
+          },
+          {
+            "path": "models/d8afae4c-3f7e-488a-9bcd-ff7a7fa0326c",
+            "codes": [
+              200,
+              200,
+              403,
+              401
+            ]
+          }
+        ],
+        "checks": 16,
+        "scope": "Representative new and existing endpoint authorization; not exhaustive proof over all endpoints."
+      }
+    },
+    "result": "passed_local",
+    "duration": "85.471567ms",
+    "evidence": "evidence/priority-completion/governance.txt",
+    "limitations": "Representative authorization matrix, not proof across every endpoint."
+  }
+]

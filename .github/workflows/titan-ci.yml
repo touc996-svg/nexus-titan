@@ -46,6 +46,7 @@ jobs:
       - name: Supply chain inventory and npm advisory gate
         run: |
           npm run sbom:v5
+          npm run security:priority
           npm audit --audit-level=high
       - name: Local bounded HTTP load test
         run: npm run test:load:v5
@@ -74,5 +75,7 @@ jobs:
           npm run test:browser:live-direct
           npm run test:browser:passkey
           npm run test:browser:final
+          npm run test:browser:priority
+          npm run test:browser:completion
       - name: Build and smoke-test a restricted local container (no push)
         run: sh scripts/test-container.sh

@@ -2,7 +2,7 @@
 import argparse, json, os, platform, time
 from pathlib import Path
 import numpy as np
-from .engine import validate, insist, canonical, digest, quantize, predict
+from .engine import validate, insist, canonical, digest, quantize, predict, epoch_rate
 
 def train_gpu(config, device):
     cfg = validate(config)
@@ -50,17 +50,22 @@ def train_gpu(config, device):
     best_loss, best, best_epoch, stale, steps = float('inf'), None, 0, 0, 0
     history = []
     for epoch in range(1, t['epochs']+1):
+        rate=epoch_rate(t,epoch)
+        for group in opt.param_groups: group["lr"]=rate
+        max_before=0.;max_after=0.;clipped=0
         for indices in np.array_split(rng.permutation(len(x)), int(np.ceil(len(x)/t['batchSize']))):
             ix = torch.tensor(indices, device=device)
             opt.zero_grad(set_to_none=True)
             loss = torch.nn.functional.cross_entropy(model(x[ix]), y[ix])
             insist(bool(torch.isfinite(loss).item()), 'nonfinite_loss')
             loss.backward()
-            torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0, error_if_nonfinite=True)
+            limit=t.get("gradientClipNorm",5)
+            norm=float(torch.nn.utils.clip_grad_norm_(model.parameters(), limit, error_if_nonfinite=True).item())
+            max_before=max(max_before,norm);max_after=max(max_after,min(norm,limit));clipped+=int(norm>limit)
             opt.step()
             steps += 1
         val = evaluate(valx, valy)
-        history.append({'epoch':epoch,'validation':val,'optimizerSteps':steps})
+        history.append({'epoch':epoch,'validation':val,'optimizerSteps':steps,'learningRate':rate,'gradientClip':{'limit':t.get('gradientClipNorm',5),'maxBefore':max_before,'maxAfter':max_after,'clippedBatches':clipped}})
         if val['loss'] < best_loss:
             best_loss, best, best_epoch, stale = val['loss'], weights(), epoch, 0
         else:

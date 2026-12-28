@@ -24,7 +24,22 @@ export function validateInput(raw:unknown):Run{
  return r
 }
 type Weights={hidden:number[][];output:number[]}
-const rng=(seed:number)=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+export const rng=(seed:number)=>{requireAccess(integer(seed,1,4294967295),'titan_seed_invalid');return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
+export function seededEpochOrder(length:number,random:()=>number){
+ requireAccess(integer(length,1,128),'titan_shuffle_length')
+ const order=Array.from({length},(_,i)=>i)
+ for(let i=order.length-1;i>0;i--){const j=Math.floor(random()*(i+1));requireAccess(integer(j,0,i),'titan_shuffle_rng');[order[i],order[j]]=[order[j],order[i]]}
+ return order
+}
+export function momentumUpdate(weight:number,velocity:number,gradient:number,rate:number,momentum:number){
+ requireAccess([weight,velocity,gradient].every(Number.isFinite)&&num(rate,.001,.2)&&num(momentum,0,.99),'titan_nonfinite_training',409)
+ const nextVelocity=momentum*velocity+gradient,nextWeight=weight-rate*nextVelocity
+ requireAccess(Number.isFinite(nextVelocity)&&Number.isFinite(nextWeight),'titan_nonfinite_training',409)
+ return [nextWeight,nextVelocity]
+}
+export function finiteTraining(weights:Weights,loss:number){
+ requireAccess(Number.isFinite(loss)&&[...weights.hidden,weights.output].flat().every(Number.isFinite),'titan_nonfinite_training',409)
+}
 const activate=(a:Architecture,n:number)=>a.activation==='tanh'?Math.tanh(n):Math.max(0,n)
 const deriv=(a:Architecture,v:number)=>a.activation==='tanh'?1-v*v:Number(v>0)
 const sigmoid=(v:number)=>1/(1+Math.exp(-Math.max(-40,Math.min(40,v))))
@@ -38,7 +53,8 @@ function metrics(a:Architecture,w:Weights,data:Sample[]){
  for(const {x,y} of data){const p=forward(a,w,x).p,pred=Number(p>=.5);correct+=Number(pred===y);loss-=y*Math.log(Math.max(1e-12,p))+(1-y)*Math.log(Math.max(1e-12,1-p));if(y)pred?tp++:fn++;else pred?fp++:tn++}
  return {examples:data.length,accuracy:correct/data.length,loss:loss/data.length,confusion:{tp,tn,fp,fn}}
 }
-function weights(a:Architecture,seed:number):Weights{
+export function weights(a:Architecture,seed:number):Weights{
+ requireAccess(integer(a.inputs,1,8)&&integer(a.hidden,0,12),'titan_architecture_invalid')
  const r=rng(seed),init=(n:number)=>Array.from({length:n},()=> (r()-.5)*.5)
  return {hidden:Array.from({length:a.hidden},()=>init(a.inputs+1)),output:init((a.hidden||a.inputs)+1)}
 }
@@ -67,16 +83,15 @@ export async function trainTitanModel(raw:unknown,signal?:AbortSignal){
   const {architecture:a,dataset:d,parameters:p}=input
   const check=()=>{requireAccess(!signal?.aborted,'cancelled',409);requireAccess(performance.now()-started<8000,'titan_training_timeout',409)}
   let chosen:{weights:Weights;epoch:number;rate:number;validation:ReturnType<typeof metrics>}|undefined
-  const experiments=[]
+  const experiments=[];const startRss=process.memoryUsage.rss();let peakSampledRss=startRss
   for(const rate of p.learningRates){
    const w=weights(a,p.seed),velocity={hidden:w.hidden.map(row=>row.map(()=>0)),output:w.output.map(()=>0)},random=rng(p.seed+1)
    let best:{weights:Weights;epoch:number;rate:number;validation:ReturnType<typeof metrics>}|undefined
-   let stale=0,epochsRun=0
-   const update=(row:number[],v:number[],i:number,g:number)=>{v[i]=(a.optimizer==='momentum'?.9:0)*v[i]+g;row[i]-=rate*v[i]}
+   let stale=0,epochsRun=0;const history=[];const initialWeightsSha256=sha(w)
+   const update=(row:number[],v:number[],i:number,g:number)=>{[row[i],v[i]]=momentumUpdate(row[i],v[i],g,rate,a.optimizer==='momentum'?.9:0)}
    for(let epoch=1;epoch<=p.epochs;epoch++){
     check()
-    const order=d.train.map((_,i)=>i)
-    for(let i=order.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+    const order=seededEpochOrder(d.train.length,random)
     for(const i of order){
      const {x,y}=d.train[i],{h,p:prediction}=forward(a,w,x),error=prediction-y
      const delta=a.hidden?h.map((v,j)=>error*w.output[j]*deriv(a,v)):[]
@@ -85,13 +100,13 @@ export async function trainTitanModel(raw:unknown,signal?:AbortSignal){
     }
     epochsRun=epoch
     const validation=metrics(a,w,d.validation)
-    requireAccess(Number.isFinite(validation.loss)&&[...w.hidden,w.output].flat().every(Number.isFinite),'titan_nonfinite_training',409)
+    finiteTraining(w,validation.loss);history.push({epoch,loss:validation.loss});peakSampledRss=Math.max(peakSampledRss,process.memoryUsage.rss())
     if(!best||validation.loss<best.validation.loss-1e-9){best={weights:copy(w),epoch,rate,validation};stale=0}else stale++
     if(stale>=p.patience)break
     await yieldTurn()
    }
    check();requireAccess(best,'titan_no_checkpoint',409)
-   experiments.push({learningRate:rate,epochsRun,bestEpoch:best.epoch,validation:best.validation,checkpointSha256:sha(best.weights)})
+   experiments.push({learningRate:rate,epochsRun,bestEpoch:best.epoch,validation:best.validation,checkpointSha256:sha(best.weights),initialWeightsSha256,history})
    if(!chosen||best.validation.loss<chosen.validation.loss)chosen=best
   }
   requireAccess(chosen,'titan_no_checkpoint',409);check()
@@ -106,7 +121,7 @@ export async function trainTitanModel(raw:unknown,signal?:AbortSignal){
     datasetFingerprint:sha(d),splitFingerprints:{train:sha(d.train),validation:sha(d.validation),holdout:sha(d.holdout)},provenance:d.provenance,license:d.license,synthetic:d.synthetic,authorization:'Manager attestation; rights independently unverified',
     architecture:a,parameterCount:parameters(a),trainingParameters:p,randomSeeds:{initialization:p.seed,shuffle:p.seed+1},dependencies:{node:process.version,engine:'nexus.titan.dense-binary.v1'},hardware:{platform:platform(),arch:arch(),cpu:cpus()[0]?.model||'unknown',logicalCpus:cpus().length,totalMemoryBytes:totalmem()},checkpoint:{sha256:sha(checkpoint),epoch:chosen.epoch,selectedLearningRate:chosen.rate},
     methodology:'Separately supplied labeled splits; exact feature-vector duplicates rejected across all splits. Validation BCE selects checkpoint and learning rate; holdout evaluated after selection. Baseline: majority class from training split. No cross-validation or external validation.',
-    results:{experiments,train:metrics(a,checkpoint,d.train),validation:chosen.validation,holdout:evaluation,baselineAccuracy,quantizedHoldout:edgeEvaluation,artifactBytes:Buffer.byteLength(JSON.stringify(artifact)),elapsedMs:performance.now()-started,processCpuMicroseconds:cpu,externalComputeInvocations:0},
+    results:{experiments,train:metrics(a,checkpoint,d.train),validation:chosen.validation,holdout:evaluation,baselineAccuracy,quantizedHoldout:edgeEvaluation,artifactBytes:Buffer.byteLength(JSON.stringify(artifact)),elapsedMs:performance.now()-started,processCpuMicroseconds:cpu,memory:{startRssBytes:startRss,peakSampledRssBytes:peakSampledRss,endRssBytes:process.memoryUsage.rss(),scope:'Shared Node process RSS sampled at epochs, not model-exclusive peak allocation.'},externalComputeInvocations:0},
     limitations:['Small binary tabular classifier; no frontier capability, privacy, generalization or external superiority claim.','Synthetic fixtures are not representative of production. Holdout labels are caller-supplied and independence is not externally verified.','Quantized weights are dequantized to JS numbers at inference; no integer-kernel speedup claim. Process CPU measurement may include concurrent work.']
    }}
  }finally{active--}

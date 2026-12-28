@@ -52,7 +52,11 @@
     "test:postgres:key-rotation": "node scripts/test-postgres-key-rotation.mjs",
     "test:postgres:failover": "sh scripts/test-postgres-failover.sh",
     "test:priority": "node --test tests/priority-350.test.mjs tests/priority-model.test.mjs",
-    "test:browser:priority": "python3 scripts/browser-priority-350.py"
+    "test:browser:priority": "python3 scripts/browser-priority-350.py",
+    "test:priority:completion": "node --test tests/priority-engineering.test.mjs tests/priority-governance.test.mjs tests/priority-protocols.test.mjs tests/priority-recovery.test.mjs tests/priority-security.test.mjs tests/agents.test.mjs tests/local-intelligence.test.mjs",
+    "test:browser:completion": "python3 scripts/browser-priority-completion.py",
+    "security:priority": "node scripts/priority-supply-chain.mjs",
+    "drill:priority": "node scripts/priority-recovery-drill.mjs"
   },
   "optionalDependencies": {
     "@simplewebauthn/server": "13.3.3",

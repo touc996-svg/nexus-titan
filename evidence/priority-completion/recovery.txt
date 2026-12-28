@@ -1,0 +1,14 @@
+{"capabilityId":"TITAN-0420","output":{"service":{"health":200,"login":200,"inference":200,"classification":1,"auditInvalid":0},"tamperDenied":true,"scope":"Isolated synthetic SQLite snapshot to working authenticated HTTP inference. No production RPO/RTO, PostgreSQL failover or actual outage certification."}}
+{"capabilityId":"TITAN-0838","output":{"snapshot":{"sha256":"a8c1d409a9930865a0fd9cbc513398439b82e2667eeac673d0cb9aa1afcaf4e5","schema":5,"bytes":282624},"restore":{"integrity":"ok","tamperDenied":true,"postSnapshotAbsent":true,"restoredPublishedModel":true},"scope":"Isolated synthetic SQLite snapshot to working authenticated HTTP inference. No production RPO/RTO, PostgreSQL failover or actual outage certification."}}
+{"capabilityId":"TITAN-0839","output":{"targetMs":5000,"measuredRtoMs":241.5842859999998,"metTarget":true,"snapshotAgeAtEndMs":348,"invalidTargetDenied":true,"scope":"Isolated synthetic SQLite snapshot to working authenticated HTTP inference. No production RPO/RTO, PostgreSQL failover or actual outage certification."}}
+✔ TITAN-0420 actual disposable disaster drill restores authenticated service and verifies inference (510.269577ms)
+✔ TITAN-0838 actual snapshot restoration preserves prior model and excludes post-snapshot committed records (0.468289ms)
+✔ TITAN-0839 measured local recovery duration from restore to verified authenticated inference, objective evaluated not assumed (1.035023ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1680.074558

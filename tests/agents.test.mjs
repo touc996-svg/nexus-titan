@@ -55,3 +55,27 @@ test('Actual original model training, published model agent inference, foreign m
  const pending=await queue(d.id,other);await req('models/'+m.modelId+'/revoke',{},other);assert.equal(await workAgentOnce(s),true);const failed=await req('agent-runs/'+pending.id,undefined,other);assert.equal(failed.status,'failed');assert.equal(failed.error,'published_model_required');assert.equal(failed.steps.length,0)
  console.log(JSON.stringify({scope:'Original local classifier trained, reviewed, published and used through governed workflow; revoked model refused',modelId:m.modelId,result:r.steps[0].result,receipt:r.steps[0].digest}))
 })
+
+test('TITAN-0064 stale worker fenced when active lease is cancelled before asynchronous handoff',async()=>{
+ const c={execution:'parallel',parallelism:2,toolGrants:['research'],maxCalls:2,timeoutMs:15000,nodes:[{id:'one',tool:'research',dependsOn:[],args:{capabilityId:'TITAN-0528',input:{a:[[1]],b:[3],x:[2],tolerance:1e-9}}},{id:'two',tool:'research',dependsOn:[],args:{capabilityId:'TITAN-0528',input:{a:[[1]],b:[1],x:[2],tolerance:1e-9}}}]}
+ const d=await publish(c),j=await queue(d.id);const work=workAgentOnce(s);const current=s.get('SELECT lease,status FROM agent_runs WHERE id=?',j.id);assert.equal(current.status,'running');assert.ok(current.lease)
+ await req('agent-runs/'+j.id+'/cancel',{},engineer);await work;const r=await req('agent-runs/'+j.id,undefined,engineer);assert.equal(r.status,'cancelled');assert.equal(r.steps.length,0);assert.equal(r.report,null)
+ console.log(JSON.stringify({capabilityId:'TITAN-0064',output:{cancelled:true,oldLeaseOutputCommitted:false,scope:'Concurrent local worker and HTTP cancellation; distributed PostgreSQL fencing pending.'}}))
+})
+test('TITAN-0087 independent parallel research tasks produce separate worker thread identities with dependency barrier',async()=>{
+ const c={execution:'parallel',parallelism:2,toolGrants:['research','synthesis'],maxCalls:3,timeoutMs:15000,nodes:[{id:'one',tool:'research',dependsOn:[],args:{capabilityId:'TITAN-0528',input:{a:[[1]],b:[3],x:[2],tolerance:1e-9}}},{id:'two',tool:'research',dependsOn:[],args:{capabilityId:'TITAN-0528',input:{a:[[1]],b:[1],x:[2],tolerance:1e-9}}},{id:'report',tool:'synthesis',dependsOn:['one','two'],args:{}}]}
+ await req('agents',{name:'Bad parallelism',config:{...c,parallelism:5}},engineer,400)
+ const d=await publish(c),j=await queue(d.id);await workAgentOnce(s);const r=await req('agent-runs/'+j.id,undefined,engineer)
+ assert.equal(r.status,'completed');const ids=r.steps.slice(0,2).map(x=>x.result.workerThread);assert.ok(ids.every(x=>x>0)&&ids[0]!==ids[1]);assert.equal(r.report.final.dependencies.length,2)
+ console.log(JSON.stringify({capabilityId:'TITAN-0087',output:{workerThreads:ids,dependencies:2,invalidParallelismDenied:400,scope:'Actual separate local workers; not external peer delegation.'}}))
+})
+test('TITAN-0094 actual invalid research input classified and blocks dependent output',async()=>{
+ const d=await publish(),j=await queue(d.id,engineer,randomUUID(),{validation:{actual:[1],lower:[4],upper:[0]}})
+ await workAgentOnce(s);const r=await req('agent-runs/'+j.id,undefined,engineer);assert.equal(r.status,'failed');assert.ok(r.error&&r.error!=='agent_execution_failed');assert.equal(r.report,null);assert.ok(!r.steps.some(x=>x.node_id==='report'))
+ console.log(JSON.stringify({capabilityId:'TITAN-0094',output:{error:r.error,dependentOutputAbsent:true}}))
+})
+test('TITAN-0096 revised agent plan persists independent version and prior digest remains unchanged; foreign revision denied',async()=>{
+ const d=await publish(),prior=await req('agents/'+d.id,undefined,engineer),next=cfg();next.nodes[0].args.input.horizon=2
+ const revision=await create(next,engineer,d.id),r=await req('agents/'+revision.id,undefined,engineer);assert.equal(r.revision,2);assert.equal(r.previous,d.id);assert.notEqual(r.digest,prior.digest);assert.equal((await req('agents/'+d.id,undefined,engineer)).digest,prior.digest);await req('agents',{name:'foreign revision',config:next,previous:d.id},other,404)
+ console.log(JSON.stringify({capabilityId:'TITAN-0096',output:{revision:r.revision,oldDigest:prior.digest,newDigest:r.digest,foreignDenied:404}}))
+})
