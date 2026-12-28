@@ -1,0 +1,16 @@
+{
+  "stages": [
+    "local HTTP startup",
+    "dataset + architecture queued",
+    "actual training + holdout + quantization",
+    "reviewed model publication",
+    "deployed HTTP inference",
+    "persistent multi-agent execution",
+    "manager internal transaction",
+    "audit events"
+  ],
+  "holdoutAccuracy": 1,
+  "baselineAccuracy": 0.5,
+  "quantizedAccuracy": 1,
+  "totalElapsedMs": 912
+}

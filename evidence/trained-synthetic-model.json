@@ -1,0 +1,245 @@
+{
+  "artifact": {
+    "format": "nexus.titan.dense-binary.v1",
+    "architecture": {
+      "inputs": 2,
+      "hidden": 6,
+      "activation": "tanh",
+      "optimizer": "momentum",
+      "loss": "binary-cross-entropy"
+    },
+    "checkpoint": {
+      "hidden": [
+        [
+          1.4918430815505153,
+          -0.1332501448318964,
+          0.03820142503306073
+        ],
+        [
+          1.3080072892138803,
+          -0.03542680826858578,
+          -0.010350475947736915
+        ],
+        [
+          -0.4917475628923896,
+          -0.17079657322227904,
+          0.05126864836397271
+        ],
+        [
+          1.8837700814286107,
+          0.10209768408433358,
+          0.060236512454572046
+        ],
+        [
+          1.8123674785701773,
+          0.14400430368575465,
+          0.04321441888926505
+        ],
+        [
+          -3.0901738689494325,
+          -0.09320319048231868,
+          -0.06989268558269275
+        ]
+      ],
+      "output": [
+        1.669952966914381,
+        1.3261343161282142,
+        -0.43552046698560615,
+        2.1720934251494715,
+        2.069204457693633,
+        -4.160313216875448,
+        -0.3116692134404333
+      ]
+    },
+    "quantized": {
+      "scale": 0.032758371786420847,
+      "hidden": [
+        [
+          46,
+          -4,
+          1
+        ],
+        [
+          40,
+          -1,
+          0
+        ],
+        [
+          -15,
+          -5,
+          2
+        ],
+        [
+          58,
+          3,
+          2
+        ],
+        [
+          55,
+          4,
+          1
+        ],
+        [
+          -94,
+          -3,
+          -2
+        ]
+      ],
+      "output": [
+        51,
+        40,
+        -13,
+        66,
+        63,
+        -127,
+        -10
+      ]
+    }
+  },
+  "artifactSha256": "08e8f90328e2a86544378ef45676c1632e7fbe39d9ed079a6276a6949657bcbc",
+  "manifest": {
+    "datasetFingerprint": "aa8e7561763eecd4ddac4a105ae3b67fd9735207afd410e2b2757c68bb5c22c9",
+    "splitFingerprints": {
+      "train": "ecf0ed4c5773e3088e81af9b542a7b181e1768887c196962d0ec085d0b94e550",
+      "validation": "bbd54fc93ae144b3d33da293c35aac73784fc2827e19c79655e7033b21f0de6b",
+      "holdout": "a89cbbd5f5f0a3f45616cdaa4a178a0eb34110caa7bf1557fd441f2736b2eafc"
+    },
+    "provenance": "TITAN synthetic boundary x0+x1>0; generated disjoint indexed examples",
+    "license": "CC0 synthetic fixture",
+    "synthetic": true,
+    "authorization": "Manager attestation; rights independently unverified",
+    "architecture": {
+      "inputs": 2,
+      "hidden": 6,
+      "activation": "tanh",
+      "optimizer": "momentum",
+      "loss": "binary-cross-entropy"
+    },
+    "parameterCount": 25,
+    "trainingParameters": {
+      "seed": 42,
+      "epochs": 70,
+      "learningRates": [
+        0.025,
+        0.08
+      ],
+      "patience": 12
+    },
+    "randomSeeds": {
+      "initialization": 42,
+      "shuffle": 43
+    },
+    "dependencies": {
+      "node": "v24.24.0",
+      "engine": "nexus.titan.dense-binary.v1"
+    },
+    "hardware": {
+      "platform": "linux",
+      "arch": "x64",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "logicalCpus": 9,
+      "totalMemoryBytes": 10451402752
+    },
+    "checkpoint": {
+      "sha256": "5dd66fed9747b8c53ee0c050cba4c99037accc72d5248223c8910a519ad38046",
+      "epoch": 70,
+      "selectedLearningRate": 0.08
+    },
+    "methodology": "Separately supplied labeled splits; exact feature-vector duplicates rejected across all splits. Validation BCE selects checkpoint and learning rate; holdout evaluated after selection. Baseline: majority class from training split. No cross-validation or external validation.",
+    "results": {
+      "experiments": [
+        {
+          "learningRate": 0.025,
+          "epochsRun": 70,
+          "bestEpoch": 70,
+          "validation": {
+            "examples": 24,
+            "accuracy": 1,
+            "loss": 0.0001504222528995247,
+            "confusion": {
+              "tp": 12,
+              "tn": 12,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "checkpointSha256": "39782b964a2d2826a8d64c3b9539045207a0c08a423444c93237834dbfabff9d"
+        },
+        {
+          "learningRate": 0.08,
+          "epochsRun": 70,
+          "bestEpoch": 70,
+          "validation": {
+            "examples": 24,
+            "accuracy": 1,
+            "loss": 0.00004100136878996006,
+            "confusion": {
+              "tp": 12,
+              "tn": 12,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "checkpointSha256": "5dd66fed9747b8c53ee0c050cba4c99037accc72d5248223c8910a519ad38046"
+        }
+      ],
+      "train": {
+        "examples": 80,
+        "accuracy": 1,
+        "loss": 0.00006183595242268035,
+        "confusion": {
+          "tp": 40,
+          "tn": 40,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "validation": {
+        "examples": 24,
+        "accuracy": 1,
+        "loss": 0.00004100136878996006,
+        "confusion": {
+          "tp": 12,
+          "tn": 12,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "holdout": {
+        "examples": 24,
+        "accuracy": 1,
+        "loss": 0.00005932509293815659,
+        "confusion": {
+          "tp": 12,
+          "tn": 12,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "baselineAccuracy": 0.5,
+      "quantizedHoldout": {
+        "examples": 24,
+        "accuracy": 1,
+        "loss": 0.00006061603615289689,
+        "confusion": {
+          "tp": 12,
+          "tn": 12,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "artifactBytes": 849,
+      "elapsedMs": 34.60023400000006,
+      "processCpuMicroseconds": {
+        "user": 41132,
+        "system": 14540
+      },
+      "externalComputeInvocations": 0
+    },
+    "limitations": [
+      "Small binary tabular classifier; no frontier capability, privacy, generalization or external superiority claim.",
+      "Synthetic fixtures are not representative of production. Holdout labels are caller-supplied and independence is not externally verified.",
+      "Quantized weights are dequantized to JS numbers at inference; no integer-kernel speedup claim. Process CPU measurement may include concurrent work."
+    ]
+  }
+}

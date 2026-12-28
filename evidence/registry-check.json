@@ -1,0 +1,22 @@
+{
+  "total": 1000,
+  "distribution": {
+    "V1": 300,
+    "V2": 200,
+    "V3": 500
+  },
+  "v1Groups": [
+    60,
+    40,
+    35,
+    35,
+    40,
+    35,
+    30,
+    25
+  ],
+  "byStatus": {
+    "locally_tested": 50,
+    "specified": 950
+  }
+}

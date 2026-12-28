@@ -1,0 +1,68 @@
+import {createServer} from 'node:http'
+import {readFileSync} from 'node:fs'
+import {randomBytes} from 'node:crypto'
+import {openStore,passwordMatches,passwordHash,sha} from './store.mjs'
+import {ApiError,requireAccess} from './errors.mjs'
+import {validateInput,titanPredict} from './model.ts'
+import {fixture} from './fixture.mjs'
+import {enqueueTraining,transitionModel,enqueueMission,inspectJob,modelResult,workOnce} from './runtime.mjs'
+const registry=JSON.parse(readFileSync(new URL('../docs/capabilities.json',import.meta.url),'utf8'))
+const dummy=passwordHash(randomBytes(20).toString('hex'))
+export function titanServer(s){
+ const loginAttempts=new Map()
+ const staticPaths={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']}
+ const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"}
+ return createServer(async(req,res)=>{
+ const json=(status,value)=>{res.writeHead(status,{...headers,'Content-Type':'application/json'});res.end(JSON.stringify(value))}
+ try{
+ const url=new URL(req.url,'http://localhost'),path=url.pathname
+ if(req.method==='GET'&&staticPaths[path]){const [name,mime]=staticPaths[path];res.writeHead(200,{...headers,'Content-Type':mime});return res.end(readFileSync(new URL('../public/'+name,import.meta.url)))}
+ if(req.method==='GET'&&path==='/health')return json(200,{status:'ok',schema:1})
+ requireAccess(path.startsWith('/api/'),'not_found',404)
+ let body={}
+ if(req.method==='POST'){requireAccess(req.headers['content-type']?.split(';')[0]==='application/json','json_required',415);let len=0,chunks=[];for await(const chunk of req){len+=chunk.length;requireAccess(len<=128000,'body_limit',413);chunks.push(chunk)}try{body=JSON.parse(Buffer.concat(chunks).toString())}catch{throw new ApiError('invalid_json')}requireAccess(body&&typeof body==='object'&&!Array.isArray(body),'invalid_body')}
+ else requireAccess(req.method==='GET','method_not_allowed',405)
+ if(path==='/api/login'&&req.method==='POST'){
+  const ip=req.socket.remoteAddress,now=Date.now()
+  for(const [k,v] of loginAttempts)if(v.until<now)loginAttempts.delete(k)
+  const attempt=loginAttempts.get(ip)||{n:0,until:now+60000};requireAccess(attempt.n<10&&loginAttempts.size<10000,'rate_limit',429);attempt.n++;loginAttempts.set(ip,attempt)
+  const u=s.get('SELECT * FROM users WHERE tenant=? AND username=? AND active=1',String(body.tenant||''),String(body.username||''))
+  const match=passwordMatches(body.password,u?.password||dummy);requireAccess(match&&u,'invalid_credentials',401)
+  const token=randomBytes(32).toString('hex');s.run('DELETE FROM sessions WHERE expires<?',now);s.run('INSERT INTO sessions VALUES(?,?,?)',sha(token),u.id,now+3600000);s.audit(u.tenant,u.id,'session.login',u.id)
+  return json(200,{token,user:{id:u.id,tenant:u.tenant,role:u.role,username:u.username}})
+ }
+ const token=req.headers.authorization?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];requireAccess(token,'authentication_required',401)
+ const u=s.get('SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.digest=? AND s.expires>? AND u.active=1',sha(token),Date.now());requireAccess(u,'authentication_required',401)
+ const engineering=()=>requireAccess(['manager','engineer'].includes(u.role),'engineering_role_required',403),manager=()=>requireAccess(u.role==='manager','manager_required',403)
+ if(path==='/api/logout'&&req.method==='POST'){s.run('DELETE FROM sessions WHERE digest=?',sha(token));return json(200,{ok:true})}
+ if(path==='/api/registry'&&req.method==='GET'){engineering();return json(200,registry)}
+ if(path==='/api/fixture'&&req.method==='GET'){engineering();return json(200,fixture())}
+ if(path==='/api/models'&&req.method==='GET'){engineering();return json(200,s.all('SELECT id,name,revision,status,digest,created FROM models WHERE tenant=? ORDER BY created DESC LIMIT 200',u.tenant))}
+ if(path==='/api/models'&&req.method==='POST'){engineering();validateInput(body.input);return json(202,enqueueTraining(s,u,body))}
+ if(path==='/api/jobs'&&req.method==='GET'){engineering();return json(200,s.all('SELECT id,kind,model_id,status,attempts,created,updated,error FROM jobs WHERE tenant=? ORDER BY created DESC LIMIT 200',u.tenant))}
+ if(path==='/api/reviews'&&req.method==='GET'){manager();return json(200,s.all('SELECT id,job_id,status,created,decided FROM review_tasks WHERE tenant=? ORDER BY created DESC LIMIT 200',u.tenant))}
+ if(path==='/api/audit'&&req.method==='GET'){manager();return json(200,s.all('SELECT id,event,target,created FROM audit WHERE tenant=? ORDER BY id DESC LIMIT 200',u.tenant))}
+ const m=path.match(/^\/api\/models\/([a-f0-9-]{36})(?:\/(review|publish|revoke|predict|mission))?$/)
+ if(m){engineering();const [_,id,op]=m,row=s.get('SELECT * FROM models WHERE tenant=? AND id=?',u.tenant,id);requireAccess(row,'not_found',404)
+  if(req.method==='GET'&&!op)return json(200,{id,status:row.status,name:row.name,revision:row.revision,result:row.result_box?modelResult(s,row):null})
+  requireAccess(req.method==='POST','method_not_allowed',405)
+  if(['review','publish','revoke'].includes(op)){manager();return json(200,transitionModel(s,u,id,op))}
+  if(op==='predict'){requireAccess(row.status==='published','published_model_required',409);const r=titanPredict(modelResult(s,row),body.features,body.quantized===true);s.audit(u.tenant,u.id,'model.predicted',id);return json(200,r)}
+  if(op==='mission')return json(202,enqueueMission(s,u,id,body.features,body.requestId))
+ }
+ const j=path.match(/^\/api\/jobs\/([a-f0-9-]{36})(?:\/(cancel))?$/)
+ if(j){engineering();const [_,id,op]=j;if(req.method==='GET'&&!op)return json(200,inspectJob(s,u,id))
+  if(req.method==='POST'&&op==='cancel'){return json(200,s.tx(()=>{const job=s.get('SELECT * FROM jobs WHERE tenant=? AND id=?',u.tenant,id);requireAccess(job,'not_found',404);requireAccess(job.owner===u.id||u.role==='manager','owner_required',403);requireAccess(['queued','running'].includes(job.status),'cancel_conflict',409);s.run("UPDATE jobs SET status='cancelled',lease=NULL,updated=? WHERE id=? AND tenant=?",Date.now(),id,u.tenant);if(job.kind==='train')s.run("UPDATE models SET status='cancelled' WHERE id=? AND tenant=?",job.model_id,u.tenant);s.audit(u.tenant,u.id,'job.cancelled',id);return {status:'cancelled'}}))}
+ }
+ const r=path.match(/^\/api\/reviews\/([a-f0-9-]{36})\/(approve|reject)$/)
+ if(r&&req.method==='POST'){manager();return json(200,s.tx(()=>{const [_,id,op]=r,t=s.get('SELECT * FROM review_tasks WHERE id=? AND tenant=?',id,u.tenant);requireAccess(t,'not_found',404);requireAccess(t.status==='pending','review_conflict',409);const model=s.get('SELECT m.status FROM jobs j JOIN models m ON m.id=j.model_id AND m.tenant=j.tenant WHERE j.id=? AND j.tenant=?',t.job_id,u.tenant);requireAccess(model?.status==='published','model_revoked',409);const status=op==='approve'?'approved':'rejected';s.run('UPDATE review_tasks SET status=?,decided=? WHERE id=? AND tenant=?',status,Date.now(),id,u.tenant);s.audit(u.tenant,u.id,'review.'+status,id);return {status}}))}
+ throw new ApiError('not_found',404)
+ }catch(e){if(!res.headersSent)json(e.status||500,{error:e.status?e.message:'internal_error'});else res.end()}
+ })
+}
+if(process.argv[1]&&new URL(import.meta.url).pathname===process.argv[1]){
+ const store=openStore(),server=titanServer(store),port=Number(process.env.PORT||8080)
+ server.requestTimeout=15000;server.headersTimeout=10000;server.listen(port,process.env.TITAN_HOST||'127.0.0.1',()=>console.log('TITAN listening on',server.address().port))
+ let busy=false;const worker=process.env.TITAN_INLINE_WORKER==='1'?setInterval(async()=>{if(busy)return;busy=true;try{await workOnce(store)}catch{console.error('worker iteration failed')}finally{busy=false}},400):null
+ const stop=()=>{if(worker)clearInterval(worker);server.close(()=>{const timer=setInterval(()=>{if(busy)return;clearInterval(timer);store.close()},50)})};process.on('SIGTERM',stop);process.on('SIGINT',stop)
+}

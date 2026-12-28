@@ -1,0 +1,12 @@
+PRAGMA foreign_keys=ON;
+CREATE TABLE store_meta(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE tenants(id TEXT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE users(id TEXT PRIMARY KEY, tenant TEXT NOT NULL REFERENCES tenants(id), username TEXT NOT NULL, password TEXT NOT NULL, role TEXT NOT NULL CHECK(role IN ('manager','engineer','employee')), active INTEGER NOT NULL DEFAULT 1, UNIQUE(tenant,username));
+CREATE TABLE sessions(digest TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), expires INTEGER NOT NULL);
+CREATE TABLE models(id TEXT PRIMARY KEY, tenant TEXT NOT NULL REFERENCES tenants(id), name TEXT NOT NULL, owner TEXT NOT NULL REFERENCES users(id), previous TEXT, revision INTEGER NOT NULL DEFAULT 1, status TEXT NOT NULL CHECK(status IN ('queued','training','draft','reviewed','published','revoked','failed','cancelled')), input_box TEXT NOT NULL, result_box TEXT, digest TEXT, created INTEGER NOT NULL, UNIQUE(tenant,id), FOREIGN KEY(tenant,previous) REFERENCES models(tenant,id));
+CREATE TABLE jobs(id TEXT PRIMARY KEY, tenant TEXT NOT NULL REFERENCES tenants(id), model_id TEXT NOT NULL, owner TEXT NOT NULL REFERENCES users(id), kind TEXT NOT NULL CHECK(kind IN ('train','mission')), status TEXT NOT NULL CHECK(status IN ('queued','running','completed','failed','cancelled')), input_box TEXT NOT NULL, result_box TEXT, lease TEXT, lease_until INTEGER, attempts INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL, updated INTEGER NOT NULL, error TEXT, FOREIGN KEY(tenant,model_id) REFERENCES models(tenant,id));
+CREATE INDEX jobs_claim ON jobs(status,created);
+CREATE TABLE steps(job_id TEXT NOT NULL REFERENCES jobs(id), name TEXT NOT NULL, sequence INTEGER NOT NULL, result_box TEXT NOT NULL, PRIMARY KEY(job_id,name));
+CREATE TABLE review_tasks(id TEXT PRIMARY KEY, tenant TEXT NOT NULL REFERENCES tenants(id), job_id TEXT NOT NULL UNIQUE REFERENCES jobs(id), owner TEXT NOT NULL REFERENCES users(id), status TEXT NOT NULL CHECK(status IN ('pending','approved','rejected')), created INTEGER NOT NULL, decided INTEGER);
+CREATE TABLE audit(id INTEGER PRIMARY KEY, tenant TEXT NOT NULL REFERENCES tenants(id), actor TEXT NOT NULL, event TEXT NOT NULL, target TEXT NOT NULL, created INTEGER NOT NULL);
+PRAGMA user_version=1;

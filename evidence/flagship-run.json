@@ -1,0 +1,220 @@
+{
+  "scope": "Local two-process HTTP execution, synthetic dataset; no external or production validation",
+  "events": [
+    {
+      "stage": "local HTTP startup",
+      "elapsedMs": 216,
+      "status": "ok",
+      "schema": 1
+    },
+    {
+      "stage": "dataset + architecture queued",
+      "elapsedMs": 272,
+      "modelId": "45925c32-4de1-433d-944d-f8886aca2987",
+      "jobId": "22a70cc5-d119-4793-8199-074216303e5e"
+    },
+    {
+      "stage": "actual training + holdout + quantization",
+      "elapsedMs": 588,
+      "artifactSha256": "08e8f90328e2a86544378ef45676c1632e7fbe39d9ed079a6276a6949657bcbc",
+      "checkpoint": {
+        "sha256": "5dd66fed9747b8c53ee0c050cba4c99037accc72d5248223c8910a519ad38046",
+        "epoch": 70,
+        "selectedLearningRate": 0.08
+      },
+      "metrics": {
+        "experiments": [
+          {
+            "learningRate": 0.025,
+            "epochsRun": 70,
+            "bestEpoch": 70,
+            "validation": {
+              "examples": 24,
+              "accuracy": 1,
+              "loss": 0.0001504222528995247,
+              "confusion": {
+                "tp": 12,
+                "tn": 12,
+                "fp": 0,
+                "fn": 0
+              }
+            },
+            "checkpointSha256": "39782b964a2d2826a8d64c3b9539045207a0c08a423444c93237834dbfabff9d"
+          },
+          {
+            "learningRate": 0.08,
+            "epochsRun": 70,
+            "bestEpoch": 70,
+            "validation": {
+              "examples": 24,
+              "accuracy": 1,
+              "loss": 0.00004100136878996006,
+              "confusion": {
+                "tp": 12,
+                "tn": 12,
+                "fp": 0,
+                "fn": 0
+              }
+            },
+            "checkpointSha256": "5dd66fed9747b8c53ee0c050cba4c99037accc72d5248223c8910a519ad38046"
+          }
+        ],
+        "train": {
+          "examples": 80,
+          "accuracy": 1,
+          "loss": 0.00006183595242268035,
+          "confusion": {
+            "tp": 40,
+            "tn": 40,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "validation": {
+          "examples": 24,
+          "accuracy": 1,
+          "loss": 0.00004100136878996006,
+          "confusion": {
+            "tp": 12,
+            "tn": 12,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "holdout": {
+          "examples": 24,
+          "accuracy": 1,
+          "loss": 0.00005932509293815659,
+          "confusion": {
+            "tp": 12,
+            "tn": 12,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "baselineAccuracy": 0.5,
+        "quantizedHoldout": {
+          "examples": 24,
+          "accuracy": 1,
+          "loss": 0.00006061603615289689,
+          "confusion": {
+            "tp": 12,
+            "tn": 12,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "artifactBytes": 849,
+        "elapsedMs": 34.60023400000006,
+        "processCpuMicroseconds": {
+          "user": 41132,
+          "system": 14540
+        },
+        "externalComputeInvocations": 0
+      }
+    },
+    {
+      "stage": "reviewed model publication",
+      "elapsedMs": 595,
+      "modelId": "45925c32-4de1-433d-944d-f8886aca2987"
+    },
+    {
+      "stage": "deployed HTTP inference",
+      "elapsedMs": 598,
+      "artifactSha256": "08e8f90328e2a86544378ef45676c1632e7fbe39d9ed079a6276a6949657bcbc",
+      "probability": 0.9999782846935725,
+      "class": 1,
+      "quantized": false,
+      "latencyMs": 0.20279599999992115,
+      "execution": "local CPU; no external model"
+    },
+    {
+      "stage": "persistent multi-agent execution",
+      "elapsedMs": 908,
+      "jobId": "674527b6-0f57-4c45-97e0-9688e894fca9",
+      "steps": [
+        {
+          "name": "inference-agent",
+          "result": {
+            "artifactSha256": "08e8f90328e2a86544378ef45676c1632e7fbe39d9ed079a6276a6949657bcbc",
+            "probability": 0.9999782846935725,
+            "class": 1,
+            "quantized": false,
+            "latencyMs": 0.019128999999907137,
+            "execution": "local CPU; no external model"
+          }
+        },
+        {
+          "name": "verification-agent",
+          "result": {
+            "matched": true,
+            "scope": "Exact deterministic replay; not independent scientific validation"
+          }
+        },
+        {
+          "name": "report-agent",
+          "result": {
+            "inference": {
+              "artifactSha256": "08e8f90328e2a86544378ef45676c1632e7fbe39d9ed079a6276a6949657bcbc",
+              "probability": 0.9999782846935725,
+              "class": 1,
+              "quantized": false,
+              "latencyMs": 0.019128999999907137,
+              "execution": "local CPU; no external model"
+            },
+            "verification": {
+              "matched": true,
+              "scope": "Exact deterministic replay; not independent scientific validation"
+            },
+            "externalActions": 0,
+            "reviewRequired": true,
+            "limitations": "Synthetic or supplied numeric classification only"
+          }
+        }
+      ],
+      "report": {
+        "inference": {
+          "artifactSha256": "08e8f90328e2a86544378ef45676c1632e7fbe39d9ed079a6276a6949657bcbc",
+          "probability": 0.9999782846935725,
+          "class": 1,
+          "quantized": false,
+          "latencyMs": 0.019128999999907137,
+          "execution": "local CPU; no external model"
+        },
+        "verification": {
+          "matched": true,
+          "scope": "Exact deterministic replay; not independent scientific validation"
+        },
+        "externalActions": 0,
+        "reviewRequired": true,
+        "limitations": "Synthetic or supplied numeric classification only"
+      },
+      "review": {
+        "id": "ef3ffbd5-4aeb-4626-8a01-0c10d97f8e91",
+        "status": "pending"
+      }
+    },
+    {
+      "stage": "manager internal transaction",
+      "elapsedMs": 911,
+      "status": "approved"
+    },
+    {
+      "stage": "audit events",
+      "elapsedMs": 912,
+      "events": [
+        "review.approved",
+        "mission.completed",
+        "mission.queued",
+        "model.predicted",
+        "model.publish",
+        "model.review",
+        "training.completed",
+        "training.queued",
+        "session.login",
+        "user.created"
+      ]
+    }
+  ],
+  "totalElapsedMs": 912
+}

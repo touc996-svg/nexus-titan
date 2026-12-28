@@ -1,0 +1,8 @@
+{
+  "artifactSha256": "08e8f90328e2a86544378ef45676c1632e7fbe39d9ed079a6276a6949657bcbc",
+  "probability": 0.9999772345905762,
+  "class": 1,
+  "quantized": true,
+  "latencyMs": 0.370176999999984,
+  "execution": "local CPU; no external model"
+}
