@@ -1,3 +1,8 @@
+import {generateReport,reportGet,reportDelete} from './generated-report.mjs'
+import {createServer as createHttpsServer} from 'node:https'
+import {privateTLS} from './private-tls.mjs'
+import * as delegation from './agent-delegation.mjs'
+import * as computeAdmission from './compute-admission.mjs'
 import {securityCheck} from './priority-security.mjs'
 import {evaluateSpeech} from './speech-evaluation.mjs'
 import * as priorityEngineering from './priority-engineering.mjs'
@@ -11,7 +16,7 @@ import {ready,remove} from './enterprise-records.mjs'
 import {randomUUID} from 'node:crypto'
 import {performance} from 'node:perf_hooks'
 import {portableExport,pinnedPredict,throughputProbe,operations} from './operations.mjs'
-import {localStatus,visionAnalyze,transcribeLocal,generateLocal} from './local-intelligence.mjs'
+import {localStatus,visionAnalyze,transcribeLocal,generateLocal,mediaTrace,deleteMediaTrace} from './local-intelligence.mjs'
 import {nomicList,nomicIndex,nomicSearch,groundedAnswer} from './nomic.mjs'
 import {agentCatalog,agentPlan,agentCreate,agentRead,agentTransition,agentEnqueue,agentRunRead,agentCancel,workAgentOnce} from './agents.mjs'
 import {semanticList,semanticTrain,semanticArtifact,semanticSearch} from './semantic.mjs'
@@ -37,11 +42,12 @@ import {enqueueTraining,transitionModel,enqueueMission,inspectJob,modelResult,wo
 const registry=loadRegistry()
 const dummy=passwordHash(randomBytes(20).toString('hex'))
 function modelConfig(s,u,row){const x=s.open(u.tenant+':'+row.id+':model-input',row.input_box);if(x.engine==='titan.automl.v1')return {...x,architecture:row.result_box?modelResult(s,row).artifact.architecture:{kind:'automl-pending'}};if(x.engine!=='titan.optimization.v1')return x;return {...x.config,architecture:row.result_box?modelResult(s,row).artifact.architecture:x.config.architecture}}
-export function titanServer(s){
+export function titanServer(s,tls=null){
  const loginAttempts=new Map(),stepAttempts=new Map(),routeProvider=providerRouter(),telemetry=httpTelemetry(),tracer=traceExporter()
  const staticPaths={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8'],'/spatial.js':['spatial.js','text/javascript; charset=utf-8'],'/webgl.js':['webgl.js','text/javascript; charset=utf-8'],'/live-context.js':['live-context.js','text/javascript; charset=utf-8']}
  const headers={'Permissions-Policy':'camera=(self), microphone=(self), display-capture=(self)','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"}
- return createServer(async(req,res)=>{
+ const bind=tls?handler=>createHttpsServer(tls,handler):createServer
+ return bind(async(req,res)=>{
  const traceId=randomUUID(),started=performance.now(),span=tracer.begin(req.method);let tenant
  res.setHeader('X-Request-Id',traceId);res.setHeader('traceparent',span.header)
  res.once('finish',()=>{telemetry.observe(tenant,res.statusCode,(performance.now()-started)/1000);span.end(res.statusCode)})
@@ -89,6 +95,7 @@ export function titanServer(s){
    if(op==='incidents')return json(200,priorityOps.incidents(s,u))
    if(op==='scope')return json(200,scopeSummary(registry))
    if(op==='compute-profile'){manager();return json(200,priorityEngineering.computeProfile(s,u))}
+   if(op==='generated-report')return json(200,reportGet(s,u,url.searchParams.get('id')))
    if(op==='provenance')return json(200,priorityEngineering.provenance(s,u,url.searchParams.get('id')))
    if(op==='catalog')return json(200,v5.catalog(s,u))
    if(op==='sessions')return json(200,v5.sessions(s,u,token))
@@ -109,6 +116,10 @@ export function titanServer(s){
     return json(200,v5.stepUp(s,u,token,body))
    }
    if(op==='batch/create')return json(202,priorityOps.batchCreate(s,u,body))
+   if(op==='compute-estimate')return json(200,computeAdmission.estimate(s,u,body))
+   if(op==='compute-queue')return json(202,computeAdmission.queueBudgeted(s,u,body))
+   if(op==='generated-report/create')return json(201,generateReport(s,u,body))
+   if(op==='generated-report/delete')return json(200,reportDelete(s,u,body))
    if(op==='experiment-compare')return json(200,priorityEngineering.modelComparison(s,u,body))
    if(op==='secret-scan'||op==='certificate-expiry'){manager();return json(200,securityCheck(s,u,op,body))}
    if(op==='speech-wer')return json(200,evaluateSpeech(s,u,body))
@@ -135,6 +146,8 @@ export function titanServer(s){
  if(path==='/api/providers'&&req.method==='GET'){engineering();return json(200,providerStatus())}
  if(path==='/api/providers/infer'&&req.method==='POST'){engineering();return json(200,await routeProvider(s,u,body))}
  if(path==='/api/live/status'&&req.method==='GET'){engineering();return json(200,localStatus())}
+ if(path==='/api/live/trace'&&req.method==='GET'){engineering();return json(200,mediaTrace(s,u,url.searchParams.get('id')))}
+ if(path==='/api/live/trace/delete'&&req.method==='POST'){engineering();return json(200,deleteMediaTrace(s,u,body))}
  if(path==='/api/live/vision'&&req.method==='POST'){engineering();return json(200,await visionAnalyze(s,u,body,signal))}
  if(path==='/api/live/transcribe'&&req.method==='POST'){engineering();return json(200,await transcribeLocal(s,u,body,signal))}
  if(path==='/api/live/chat'&&req.method==='POST'){engineering();requireAccess(body.confirm===true&&typeof body.prompt==='string'&&body.prompt.length<=4000,'local_chat_consent',403);const r=await generateLocal(u,{prompt:body.prompt,maxTokens:body.maxTokens??128,signal});s.audit(u.tenant,u.id,'live.chat',r.outputDigest);return json(200,r)}
@@ -144,6 +157,11 @@ export function titanServer(s){
  if(path==='/api/nomic/answer'&&req.method==='POST'){engineering();return json(200,await groundedAnswer(s,u,body,signal))}
  if(path==='/api/research'&&req.method==='GET'){engineering();return json(200,researchCatalog())}
  if(path==='/api/research/run'&&req.method==='POST'){engineering();return json(200,researchRun(s,u,body.id,body.input))}
+ if(path==='/api/agents/decompose'&&req.method==='POST'){engineering();return json(200,delegation.decompose(s,u,body))}
+ if(path==='/api/agents/delegations/detail'&&req.method==='GET'){engineering();return json(200,delegation.delegationDetail(s,u,url.searchParams.get('id')))}
+ if(path==='/api/agents/delegations'&&req.method==='GET'){engineering();return json(200,delegation.delegationList(s,u))}
+ if(path==='/api/agents/delegations'&&req.method==='POST'){engineering();return json(201,delegation.delegation(s,u,body))}
+ if(path==='/api/agents/delegations/decide'&&req.method==='POST'){manager();return json(200,delegation.decideDelegation(s,u,body))}
  if(path==='/api/agents/plan'&&req.method==='POST'){engineering();return json(200,await agentPlan(s,u,body,signal))}
  if(path==='/api/agents'&&req.method==='GET'){engineering();return json(200,agentCatalog(s,u))}
  if(path==='/api/agents'&&req.method==='POST'){engineering();return json(201,agentCreate(s,u,body))}
@@ -175,6 +193,9 @@ export function titanServer(s){
  if(path==='/api/fixture'&&req.method==='GET'){engineering();const kind=url.searchParams.get('kind');if(!kind||kind==='dense')return json(200,fixture());requireAccess(['mlp','cnn','transformer','iris'].includes(kind),'fixture_kind');return json(200,JSON.parse(readFileSync(new URL('../datasets/'+kind+'.json',import.meta.url),'utf8')))}
  if(path==='/api/integrations'&&req.method==='GET'){engineering();return json(200,integrationStatus())}
  if(path==='/api/integrations/mcp'&&req.method==='POST'){manager();return json(200,await peerOps.invokeTool(s,u,body,signal))}
+ if(path==='/api/integrations/mutations'&&req.method==='GET'){engineering();return json(200,peerOps.mutationList(s,u))}
+ if(path==='/api/integrations/mutations'&&req.method==='POST'){engineering();return json(201,peerOps.proposeMutation(s,u,body))}
+ if(path==='/api/integrations/mutations/decide'&&req.method==='POST'){manager();return json(200,await peerOps.decideMutation(s,u,body,signal,token))}
  if(path==='/api/integrations/mcp/discover'&&req.method==='POST'){manager();return json(200,await peerOps.discoverTools(s,u,body,signal))}
  if(path==='/api/integrations/a2a'&&req.method==='POST'){manager();return json(200,await peerOps.sendMessage(s,u,body,signal))}
  if(path==='/api/integrations/a2a/exchanges'&&req.method==='GET'){manager();return json(200,peerOps.exchanges(s,u))}
@@ -218,8 +239,8 @@ export function titanServer(s){
  })
 }
 if(process.argv[1]&&new URL(import.meta.url).pathname===process.argv[1]){
- const store=openConfiguredStore(),server=titanServer(store),port=Number(process.env.PORT||8080)
+ const tls=privateTLS(),store=openConfiguredStore(),server=titanServer(store,tls),port=Number(process.env.PORT||8080)
  server.requestTimeout=15000;server.headersTimeout=10000;server.listen(port,process.env.TITAN_HOST||'127.0.0.1',()=>console.log('TITAN listening on',server.address().port))
- let busy=false;const lifecycle=workerLoop(store);const worker=process.env.TITAN_INLINE_WORKER==='1'?setInterval(async()=>{if(busy)return;busy=true;try{v5.tickSchedules(store);v5.tickMLOps(store);const a=await workOnce(store),b=await workAgentOnce(store),c=priorityOps.tickBatch(store);lifecycle.beat(a||b||c?'working':'idle')}catch{console.error('worker iteration failed');try{lifecycle.beat('error',true)}catch{}}finally{busy=false}},400):null
+ let busy=false;const lifecycle=workerLoop(store);const worker=process.env.TITAN_INLINE_WORKER==='1'?setInterval(async()=>{if(busy)return;busy=true;try{v5.tickSchedules(store);if(stopping)return;v5.tickMLOps(store);if(stopping)return;const a=await workOnce(store);if(stopping)return;const b=await workAgentOnce(store);if(stopping)return;const c=priorityOps.tickBatch(store);lifecycle.beat(a||b||c?'working':'idle')}catch{console.error('worker iteration failed');try{lifecycle.beat('error',true)}catch{}}finally{busy=false}},400):null
  let stopping=false;const stop=()=>{if(stopping)return;stopping=true;if(worker)clearInterval(worker);server.close(()=>{const timer=setInterval(()=>{if(busy)return;clearInterval(timer);try{if(worker)lifecycle.stop()}finally{store.close()}},50)})};process.on('SIGTERM',stop);process.on('SIGINT',stop)
 }

@@ -1,0 +1,223 @@
+{
+  "baselineCommit": "db7fbc1fd9ec6319b3273cedc0cff1c4b950dde7",
+  "priority": 350,
+  "backlog": 650,
+  "newLocalEvidence": 30,
+  "priorityStatus": {
+    "local_evidence": 320,
+    "specified": 30
+  },
+  "independentlyAccepted": 0,
+  "remaining": [
+    {
+      "id": "TITAN-0100",
+      "title": "Agent mission status UI",
+      "release": "V1",
+      "group": "Multi-Agent Intelligence and Execution",
+      "status": "specified"
+    },
+    {
+      "id": "TITAN-0136",
+      "title": "Microphone permission control",
+      "release": "V1",
+      "group": "Live Voice, Vision and Generative AI",
+      "status": "specified"
+    },
+    {
+      "id": "TITAN-0137",
+      "title": "Camera permission control",
+      "release": "V1",
+      "group": "Live Voice, Vision and Generative AI",
+      "status": "specified"
+    },
+    {
+      "id": "TITAN-0138",
+      "title": "Audio stream start",
+      "release": "V1",
+      "group": "Live Voice, Vision and Generative AI",
+      "status": "specified"
+    },
+    {
+      "id": "TITAN-0139",
+      "title": "Audio stream stop",
+      "release": "V1",
+      "group": "Live Voice, Vision and Generative AI",
+      "status": "specified"
+    },
+    {
+      "id": "TITAN-0141",
+      "title": "Speech endpoint detection",
+      "release": "V1",
+      "group": "Live Voice, Vision and Generative AI",
+      "status": "specified"
+    },
+    {
+      "id": "TITAN-0142",
+      "title": "Streaming speech recognition",
+      "release": "V1",
+      "group": "Live Voice, Vision and Generative AI",
+      "status": "specified"
+    },
+    {
+      "id": "TITAN-0145",
+      "title": "Speech synthesis playback",
+      "release": "V1",
+      "group": "Live Voice, Vision and Generative AI",
+      "status": "specified"
+    },
+    {
+      "id": "TITAN-0146",
+      "title": "Playback interruption",
+      "release": "V1",
+      "group": "Live Voice, Vision and Generative AI",
+      "status": "specified"
+    },
+    {
+      "id": "TITAN-0147",
+      "title": "Echo cancellation configuration",
+      "release": "V1",
+      "group": "Live Voice, Vision and Generative AI",
+      "status": "specified"
+    },
+    {
+      "id": "TITAN-0148",
+      "title": "Voice session turn memory",
+      "release": "V1",
+      "group": "Live Voice, Vision and Generative AI",
+      "status": "specified"
+    },
+    {
+      "id": "TITAN-0150",
+      "title": "Voice session recovery",
+      "release": "V1",
+      "group": "Live Voice, Vision and Generative AI",
+      "status": "specified"
+    },
+    {
+      "id": "TITAN-0152",
+      "title": "Camera frame capture",
+      "release": "V1",
+      "group": "Live Voice, Vision and Generative AI",
+      "status": "specified"
+    },
+    {
+      "id": "TITAN-0162",
+      "title": "Image generation authorization",
+      "release": "V1",
+      "group": "Live Voice, Vision and Generative AI",
+      "status": "specified"
+    },
+    {
+      "id": "TITAN-0164",
+      "title": "Video generation authorization",
+      "release": "V1",
+      "group": "Live Voice, Vision and Generative AI",
+      "status": "specified"
+    },
+    {
+      "id": "TITAN-0198",
+      "title": "Passkey enrollment",
+      "release": "V1",
+      "group": "Cybersecurity and Governance",
+      "status": "specified"
+    },
+    {
+      "id": "TITAN-0203",
+      "title": "Database row-level security",
+      "release": "V1",
+      "group": "Cybersecurity and Governance",
+      "status": "specified"
+    },
+    {
+      "id": "TITAN-0252",
+      "title": "Container build definition",
+      "release": "V1",
+      "group": "Software Engineering, Cloud and DevOps",
+      "status": "specified"
+    },
+    {
+      "id": "TITAN-0253",
+      "title": "Container nonroot user",
+      "release": "V1",
+      "group": "Software Engineering, Cloud and DevOps",
+      "status": "specified"
+    },
+    {
+      "id": "TITAN-0254",
+      "title": "Persistent volume configuration",
+      "release": "V1",
+      "group": "Software Engineering, Cloud and DevOps",
+      "status": "specified"
+    },
+    {
+      "id": "TITAN-0256",
+      "title": "Runtime secret configuration",
+      "release": "V1",
+      "group": "Software Engineering, Cloud and DevOps",
+      "status": "specified"
+    },
+    {
+      "id": "TITAN-0259",
+      "title": "Regression test runner",
+      "release": "V1",
+      "group": "Software Engineering, Cloud and DevOps",
+      "status": "specified"
+    },
+    {
+      "id": "TITAN-0268",
+      "title": "Remote GPU authorization",
+      "release": "V1",
+      "group": "Software Engineering, Cloud and DevOps",
+      "status": "specified"
+    },
+    {
+      "id": "TITAN-0274",
+      "title": "Deployment rollback verification",
+      "release": "V1",
+      "group": "Software Engineering, Cloud and DevOps",
+      "status": "specified"
+    },
+    {
+      "id": "TITAN-0371",
+      "title": "GPU capability negotiation",
+      "release": "V2",
+      "group": "Distributed compute",
+      "status": "specified"
+    },
+    {
+      "id": "TITAN-0781",
+      "title": "Dependency vulnerability inventory",
+      "release": "V3",
+      "group": "Security research",
+      "status": "specified"
+    },
+    {
+      "id": "TITAN-0789",
+      "title": "Security incident playbook",
+      "release": "V3",
+      "group": "Security research",
+      "status": "specified"
+    },
+    {
+      "id": "TITAN-0790",
+      "title": "Penetration test evidence",
+      "release": "V3",
+      "group": "Security research",
+      "status": "specified"
+    },
+    {
+      "id": "TITAN-0833",
+      "title": "Database failover rehearsal",
+      "release": "V3",
+      "group": "Systems reliability",
+      "status": "specified"
+    },
+    {
+      "id": "TITAN-0834",
+      "title": "Split brain prevention check",
+      "release": "V3",
+      "group": "Systems reliability",
+      "status": "specified"
+    }
+  ]
+}

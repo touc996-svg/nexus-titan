@@ -35,6 +35,11 @@ export function quarantineRestoredEnterprise(s){
    put(s,t,'batch_job',r.id,{...r.data,state:'paused',reason:'restored_snapshot_requires_review',updated:Date.now()})
    s.audit(t,'offline-operator','batch.restore_paused',r.id)
   }
+  // Restoring an older snapshot must never resurrect a consequential approval or uncertain dispatch.
+  for(const kind of ['mutation_approval','agent_delegation'])for(const r of list(s,t,kind,100))if(['pending','dispatching'].includes(r.data.state)){
+   put(s,t,kind,r.id,{...r.data,state:'restore_quarantined'});paused++
+   s.audit(t,'offline-operator',kind+'.restore_quarantined',r.id)
+  }
   s.run("DELETE FROM enterprise_records WHERE tenant=? AND kind IN ('stepup','worker','passkey_challenge')",t)
  }
  return {paused}

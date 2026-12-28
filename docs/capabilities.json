@@ -2161,12 +2161,20 @@
     "title": "Agent task decomposition",
     "specification": "Implement agent task decomposition as a distinct, discoverable operation in Multi-Agent Intelligence and Execution. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise agent task decomposition with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0085",
+        "source": "tests/priority-final-agents.test.mjs",
+        "implementation": "src/agent-delegation.mjs; src/agents.mjs",
+        "result": "evidence/priority-final/targeted.log",
+        "scope": "Bounded scenario decomposition, local workflow approval and consent memory. No generalized reasoning, distributed execution or retroactive memory deletion."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Bounded scenario decomposition, local workflow approval and consent memory. No generalized reasoning, distributed execution or retroactive memory deletion. Individual independent release gates remain open."
     }
   },
   {
@@ -2223,12 +2231,20 @@
     "title": "Agent delegation approval",
     "specification": "Implement agent delegation approval as a distinct, discoverable operation in Multi-Agent Intelligence and Execution. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise agent delegation approval with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0088",
+        "source": "tests/priority-final-agents.test.mjs",
+        "implementation": "src/agent-delegation.mjs; src/agents.mjs",
+        "result": "evidence/priority-final/targeted.log",
+        "scope": "Bounded scenario decomposition, local workflow approval and consent memory. No generalized reasoning, distributed execution or retroactive memory deletion."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Bounded scenario decomposition, local workflow approval and consent memory. No generalized reasoning, distributed execution or retroactive memory deletion. Individual independent release gates remain open."
     }
   },
   {
@@ -2332,12 +2348,20 @@
     "title": "Agent memory scoping",
     "specification": "Implement agent memory scoping as a distinct, discoverable operation in Multi-Agent Intelligence and Execution. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise agent memory scoping with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0093",
+        "source": "tests/priority-final-agents.test.mjs",
+        "implementation": "src/agent-delegation.mjs; src/agents.mjs",
+        "result": "evidence/priority-final/targeted.log",
+        "scope": "Bounded scenario decomposition, local workflow approval and consent memory. No generalized reasoning, distributed execution or retroactive memory deletion."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Bounded scenario decomposition, local workflow approval and consent memory. No generalized reasoning, distributed execution or retroactive memory deletion. Individual independent release gates remain open."
     }
   },
   {
@@ -3764,12 +3788,20 @@
     "title": "Transcript finalization",
     "specification": "Implement transcript finalization as a distinct, discoverable operation in Live Voice, Vision and Generative AI. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise transcript finalization with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0144",
+        "source": "tests/local-intelligence.test.mjs",
+        "implementation": "src/local-intelligence.mjs",
+        "result": "evidence/priority-final/targeted.log",
+        "scope": "Actual local HTTP contract fixture with measured timing, not physical sensors or independent model evaluation. No provider privacy guarantee."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual local HTTP contract fixture with measured timing, not physical sensors or independent model evaluation. No provider privacy guarantee. Individual independent release gates remain open."
     }
   },
   {
@@ -3923,12 +3955,20 @@
     "title": "Vision frame analysis",
     "specification": "Implement vision frame analysis as a distinct, discoverable operation in Live Voice, Vision and Generative AI. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise vision frame analysis with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0154",
+        "source": "tests/local-intelligence.test.mjs",
+        "implementation": "src/local-intelligence.mjs",
+        "result": "evidence/priority-final/targeted.log",
+        "scope": "Actual local HTTP contract fixture with measured timing, not physical sensors or independent model evaluation. No provider privacy guarantee."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual local HTTP contract fixture with measured timing, not physical sensors or independent model evaluation. No provider privacy guarantee. Individual independent release gates remain open."
     }
   },
   {
@@ -3977,12 +4017,20 @@
     "title": "Multimodal evidence citation",
     "specification": "Implement multimodal evidence citation as a distinct, discoverable operation in Live Voice, Vision and Generative AI. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise multimodal evidence citation with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0157",
+        "source": "tests/local-intelligence.test.mjs",
+        "implementation": "src/local-intelligence.mjs",
+        "result": "evidence/priority-final/targeted.log",
+        "scope": "Actual local HTTP contract fixture with measured timing, not physical sensors or independent model evaluation. No provider privacy guarantee."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual local HTTP contract fixture with measured timing, not physical sensors or independent model evaluation. No provider privacy guarantee. Individual independent release gates remain open."
     }
   },
   {
@@ -4007,12 +4055,20 @@
     "title": "Vision latency measurement",
     "specification": "Implement vision latency measurement as a distinct, discoverable operation in Live Voice, Vision and Generative AI. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise vision latency measurement with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0159",
+        "source": "tests/local-intelligence.test.mjs",
+        "implementation": "src/local-intelligence.mjs",
+        "result": "evidence/priority-final/targeted.log",
+        "scope": "Actual local HTTP contract fixture with measured timing, not physical sensors or independent model evaluation. No provider privacy guarantee."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual local HTTP contract fixture with measured timing, not physical sensors or independent model evaluation. No provider privacy guarantee. Individual independent release gates remain open."
     }
   },
   {
@@ -4022,12 +4078,20 @@
     "title": "Voice latency measurement",
     "specification": "Implement voice latency measurement as a distinct, discoverable operation in Live Voice, Vision and Generative AI. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise voice latency measurement with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0160",
+        "source": "tests/local-intelligence.test.mjs",
+        "implementation": "src/local-intelligence.mjs",
+        "result": "evidence/priority-final/targeted.log",
+        "scope": "Actual local HTTP contract fixture with measured timing, not physical sensors or independent model evaluation. No provider privacy guarantee."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual local HTTP contract fixture with measured timing, not physical sensors or independent model evaluation. No provider privacy guarantee. Individual independent release gates remain open."
     }
   },
   {
@@ -4127,12 +4191,20 @@
     "title": "Generated asset integrity check",
     "specification": "Implement generated asset integrity check as a distinct, discoverable operation in Live Voice, Vision and Generative AI. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise generated asset integrity check with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0167",
+        "source": "tests/priority-final-assets.test.mjs",
+        "implementation": "src/generated-report.mjs",
+        "result": "evidence/priority-final/targeted.log",
+        "scope": "Actual deterministic PNG of recorded metrics, not AI-generated media; live record deletion is not secure erasure or backup deletion."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual deterministic PNG of recorded metrics, not AI-generated media; live record deletion is not secure erasure or backup deletion. Individual independent release gates remain open."
     }
   },
   {
@@ -4172,12 +4244,20 @@
     "title": "Media retention deletion",
     "specification": "Implement media retention deletion as a distinct, discoverable operation in Live Voice, Vision and Generative AI. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise media retention deletion with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0170",
+        "source": "tests/priority-final-assets.test.mjs",
+        "implementation": "src/generated-report.mjs",
+        "result": "evidence/priority-final/targeted.log",
+        "scope": "Actual deterministic PNG of recorded metrics, not AI-generated media; live record deletion is not secure erasure or backup deletion."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual deterministic PNG of recorded metrics, not AI-generated media; live record deletion is not secure erasure or backup deletion. Individual independent release gates remain open."
     }
   },
   {
@@ -4823,12 +4903,20 @@
     "title": "Secret environment injection",
     "specification": "Implement secret environment injection as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise secret environment injection with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0196",
+        "source": "tests/priority-final-tls.test.mjs",
+        "implementation": "src/private-tls.mjs; src/server.mjs; src/store.mjs",
+        "result": "evidence/priority-final/targeted.log",
+        "scope": "Actual private loopback TLS, scoped environment injection; public trust chain and production vault not certified."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual private loopback TLS, scoped environment injection; public trust chain and production vault not certified. Individual independent release gates remain open."
     }
   },
   {
@@ -4838,12 +4926,20 @@
     "title": "TLS deployment validation",
     "specification": "Implement tls deployment validation as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise tls deployment validation with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0197",
+        "source": "tests/priority-final-tls.test.mjs",
+        "implementation": "src/private-tls.mjs; src/server.mjs; src/store.mjs",
+        "result": "evidence/priority-final/targeted.log",
+        "scope": "Actual private loopback TLS, scoped environment injection; public trust chain and production vault not certified."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual private loopback TLS, scoped environment injection; public trust chain and production vault not certified. Individual independent release gates remain open."
     }
   },
   {
@@ -5060,12 +5156,20 @@
     "title": "Failure injection recovery",
     "specification": "Implement failure injection recovery as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise failure injection recovery with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0207",
+        "source": "tests/priority-final-worker.test.mjs",
+        "implementation": "src/worker-service.mjs; src/worker.mjs; scripts/supervise-worker.mjs",
+        "result": "evidence/priority-final/targeted.log",
+        "scope": "Actual disposable local SQLite workers; no distributed PostgreSQL failover or production availability guarantee."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual disposable local SQLite workers; no distributed PostgreSQL failover or production availability guarantee. Individual independent release gates remain open."
     }
   },
   {
@@ -5108,12 +5212,20 @@
     "title": "Controlled chaos experiment",
     "specification": "Implement controlled chaos experiment as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise controlled chaos experiment with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0209",
+        "source": "tests/priority-final-worker.test.mjs",
+        "implementation": "src/worker-service.mjs; src/worker.mjs; scripts/supervise-worker.mjs",
+        "result": "evidence/priority-final/targeted.log",
+        "scope": "Actual disposable local SQLite workers; no distributed PostgreSQL failover or production availability guarantee."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual disposable local SQLite workers; no distributed PostgreSQL failover or production availability guarantee. Individual independent release gates remain open."
     }
   },
   {
@@ -5123,12 +5235,20 @@
     "title": "Privacy guarantee verification",
     "specification": "Implement privacy guarantee verification as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise privacy guarantee verification with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0210",
+        "source": "tests/local-intelligence.test.mjs",
+        "implementation": "src/local-intelligence.mjs",
+        "result": "evidence/priority-final/targeted.log",
+        "scope": "Actual local HTTP contract fixture with measured timing, not physical sensors or independent model evaluation. No provider privacy guarantee."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual local HTTP contract fixture with measured timing, not physical sensors or independent model evaluation. No provider privacy guarantee. Individual independent release gates remain open."
     }
   },
   {
@@ -5753,12 +5873,20 @@
     "title": "Dedicated Git repository",
     "specification": "Implement dedicated git repository as a distinct, discoverable operation in Software Engineering, Cloud and DevOps. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise dedicated git repository with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0246",
+        "source": "tests/priority-final-evidence.test.mjs",
+        "implementation": "scripts/priority-evidence-inventory.mjs; scripts/reproduce-dense.mjs; src/store.mjs",
+        "result": "evidence/priority-final/targeted.log",
+        "scope": "Actual local Git, SQLite and CPU fixtures; unsigned evidence, no remote hosting or production certification."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual local Git, SQLite and CPU fixtures; unsigned evidence, no remote hosting or production certification. Individual independent release gates remain open."
     }
   },
   {
@@ -5768,12 +5896,20 @@
     "title": "Initial schema migration",
     "specification": "Implement initial schema migration as a distinct, discoverable operation in Software Engineering, Cloud and DevOps. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise initial schema migration with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0247",
+        "source": "tests/priority-final-evidence.test.mjs",
+        "implementation": "scripts/priority-evidence-inventory.mjs; scripts/reproduce-dense.mjs; src/store.mjs",
+        "result": "evidence/priority-final/targeted.log",
+        "scope": "Actual local Git, SQLite and CPU fixtures; unsigned evidence, no remote hosting or production certification."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual local Git, SQLite and CPU fixtures; unsigned evidence, no remote hosting or production certification. Individual independent release gates remain open."
     }
   },
   {
@@ -5939,12 +6075,20 @@
     "title": "Automated unit test execution",
     "specification": "Implement automated unit test execution as a distinct, discoverable operation in Software Engineering, Cloud and DevOps. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise automated unit test execution with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0257",
+        "source": "tests/priority-final-runner.test.mjs",
+        "implementation": "scripts/priority-regression.mjs",
+        "result": "evidence/priority-final/targeted.log",
+        "scope": "Actual selected Node test subprocess; full externally validated regression separate."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual selected Node test subprocess; full externally validated regression separate. Individual independent release gates remain open."
     }
   },
   {
@@ -6020,12 +6164,20 @@
     "title": "Worker process startup",
     "specification": "Implement worker process startup as a distinct, discoverable operation in Software Engineering, Cloud and DevOps. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise worker process startup with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0261",
+        "source": "tests/priority-final-worker.test.mjs",
+        "implementation": "src/worker-service.mjs; src/worker.mjs; scripts/supervise-worker.mjs",
+        "result": "evidence/priority-final/targeted.log",
+        "scope": "Actual disposable local SQLite workers; no distributed PostgreSQL failover or production availability guarantee."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual disposable local SQLite workers; no distributed PostgreSQL failover or production availability guarantee. Individual independent release gates remain open."
     }
   },
   {
@@ -6035,12 +6187,20 @@
     "title": "Worker shutdown drain",
     "specification": "Implement worker shutdown drain as a distinct, discoverable operation in Software Engineering, Cloud and DevOps. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise worker shutdown drain with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0262",
+        "source": "tests/priority-final-worker.test.mjs",
+        "implementation": "src/worker-service.mjs; src/worker.mjs; scripts/supervise-worker.mjs",
+        "result": "evidence/priority-final/targeted.log",
+        "scope": "Actual disposable local SQLite workers; no distributed PostgreSQL failover or production availability guarantee."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual disposable local SQLite workers; no distributed PostgreSQL failover or production availability guarantee. Individual independent release gates remain open."
     }
   },
   {
@@ -6072,12 +6232,20 @@
     "title": "Artifact reproducibility script",
     "specification": "Implement artifact reproducibility script as a distinct, discoverable operation in Software Engineering, Cloud and DevOps. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise artifact reproducibility script with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0264",
+        "source": "tests/priority-final-evidence.test.mjs",
+        "implementation": "scripts/priority-evidence-inventory.mjs; scripts/reproduce-dense.mjs; src/store.mjs",
+        "result": "evidence/priority-final/targeted.log",
+        "scope": "Actual local Git, SQLite and CPU fixtures; unsigned evidence, no remote hosting or production certification."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual local Git, SQLite and CPU fixtures; unsigned evidence, no remote hosting or production certification. Individual independent release gates remain open."
     }
   },
   {
@@ -6087,12 +6255,20 @@
     "title": "Test evidence export",
     "specification": "Implement test evidence export as a distinct, discoverable operation in Software Engineering, Cloud and DevOps. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise test evidence export with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0265",
+        "source": "tests/priority-final-evidence.test.mjs",
+        "implementation": "scripts/priority-evidence-inventory.mjs; scripts/reproduce-dense.mjs; src/store.mjs",
+        "result": "evidence/priority-final/targeted.log",
+        "scope": "Actual local Git, SQLite and CPU fixtures; unsigned evidence, no remote hosting or production certification."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual local Git, SQLite and CPU fixtures; unsigned evidence, no remote hosting or production certification. Individual independent release gates remain open."
     }
   },
   {
@@ -6163,12 +6339,20 @@
     "title": "Compute workload estimation",
     "specification": "Implement compute workload estimation as a distinct, discoverable operation in Software Engineering, Cloud and DevOps. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise compute workload estimation with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0269",
+        "source": "tests/priority-final-compute.test.mjs",
+        "implementation": "src/compute-admission.mjs",
+        "result": "evidence/priority-final/targeted.log",
+        "scope": "Bounded dense CPU admission path only; no billable GPU, total operating cost or hardware scheduling guarantee."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Bounded dense CPU admission path only; no billable GPU, total operating cost or hardware scheduling guarantee. Individual independent release gates remain open."
     }
   },
   {
@@ -6178,12 +6362,20 @@
     "title": "Resource scheduling",
     "specification": "Implement resource scheduling as a distinct, discoverable operation in Software Engineering, Cloud and DevOps. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise resource scheduling with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0270",
+        "source": "tests/priority-final-compute.test.mjs",
+        "implementation": "src/compute-admission.mjs",
+        "result": "evidence/priority-final/targeted.log",
+        "scope": "Bounded dense CPU admission path only; no billable GPU, total operating cost or hardware scheduling guarantee."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Bounded dense CPU admission path only; no billable GPU, total operating cost or hardware scheduling guarantee. Individual independent release gates remain open."
     }
   },
   {
@@ -6193,12 +6385,20 @@
     "title": "Memory ceiling enforcement",
     "specification": "Implement memory ceiling enforcement as a distinct, discoverable operation in Software Engineering, Cloud and DevOps. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise memory ceiling enforcement with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0271",
+        "source": "tests/priority-final-memory.test.mjs",
+        "implementation": "src/worker-resource.mjs; src/agents.mjs",
+        "result": "evidence/priority-final/targeted.log",
+        "scope": "Actual V8 heap ceiling only; no native allocation, RSS or container enforcement claim."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual V8 heap ceiling only; no native allocation, RSS or container enforcement claim. Individual independent release gates remain open."
     }
   },
   {
@@ -6261,12 +6461,20 @@
     "title": "Release evidence inventory",
     "specification": "Implement release evidence inventory as a distinct, discoverable operation in Software Engineering, Cloud and DevOps. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise release evidence inventory with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0275",
+        "source": "tests/priority-final-evidence.test.mjs",
+        "implementation": "scripts/priority-evidence-inventory.mjs; scripts/reproduce-dense.mjs; src/store.mjs",
+        "result": "evidence/priority-final/targeted.log",
+        "scope": "Actual local Git, SQLite and CPU fixtures; unsigned evidence, no remote hosting or production certification."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual local Git, SQLite and CPU fixtures; unsigned evidence, no remote hosting or production certification. Individual independent release gates remain open."
     }
   },
   {
@@ -6741,12 +6949,20 @@
     "title": "External mutation human approval",
     "specification": "Implement external mutation human approval as a distinct, discoverable operation in MCP, A2A and External Integrations. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise external mutation human approval with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0299",
+        "source": "tests/priority-final-mutation.test.mjs",
+        "implementation": "src/priority-integrations.mjs; src/protocols.mjs; src/enterprise-records.mjs",
+        "result": "evidence/priority-final/targeted.log",
+        "scope": "Real local peer fixture mutation with separate manager and fresh step-up; not commercial operations or external production interoperability."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Real local peer fixture mutation with separate manager and fresh step-up; not commercial operations or external production interoperability. Individual independent release gates remain open."
     }
   },
   {
@@ -9706,12 +9922,20 @@
     "title": "Compute cost ceiling",
     "specification": "Implement compute cost ceiling as a distinct, discoverable operation in Distributed compute. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise compute cost ceiling with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0378",
+        "source": "tests/priority-final-compute.test.mjs",
+        "implementation": "src/compute-admission.mjs",
+        "result": "evidence/priority-final/targeted.log",
+        "scope": "Bounded dense CPU admission path only; no billable GPU, total operating cost or hardware scheduling guarantee."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Bounded dense CPU admission path only; no billable GPU, total operating cost or hardware scheduling guarantee. Individual independent release gates remain open."
     }
   },
   {
@@ -15389,8 +15613,21 @@
     "title": "Vision language latency trace",
     "specification": "Implement vision language latency trace as a distinct, discoverable operation in Multimodal engineering. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise vision language latency trace with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0778",
+        "source": "tests/local-intelligence.test.mjs",
+        "implementation": "src/local-intelligence.mjs",
+        "result": "evidence/priority-final/targeted.log",
+        "scope": "Actual local HTTP contract fixture with measured timing, not physical sensors or independent model evaluation. No provider privacy guarantee."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Actual local HTTP contract fixture with measured timing, not physical sensors or independent model evaluation. No provider privacy guarantee. Individual independent release gates remain open."
+    }
   },
   {
     "id": "TITAN-0779",
@@ -15971,8 +16208,21 @@
     "title": "Process supervisor recovery",
     "specification": "Implement process supervisor recovery as a distinct, discoverable operation in Systems reliability. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise process supervisor recovery with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0831",
+        "source": "tests/priority-final-worker.test.mjs",
+        "implementation": "src/worker-service.mjs; src/worker.mjs; scripts/supervise-worker.mjs",
+        "result": "evidence/priority-final/targeted.log",
+        "scope": "Actual disposable local SQLite workers; no distributed PostgreSQL failover or production availability guarantee."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Actual disposable local SQLite workers; no distributed PostgreSQL failover or production availability guarantee. Individual independent release gates remain open."
+    }
   },
   {
     "id": "TITAN-0832",

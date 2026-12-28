@@ -125,3 +125,67 @@ test('TITAN-0089 actual in-flight grounded agent deadline prevents late step com
  const r=await req('agent-runs/'+j.id,undefined,token);assert.equal(r.status,'failed');assert.equal(r.error,'agent_timeout');assert.equal(r.steps.length,0)
  console.log(JSON.stringify({capabilityId:'TITAN-0089',output:{timeoutMs:200,error:r.error,lateStepCommitted:false,scope:'Bounded local HTTP fixture, not independent provider latency.'}}))
 })
+
+let finalMediaToken,finalVision,finalSpeech
+async function finalMediaUser(){
+ if(finalMediaToken)return finalMediaToken
+ createUser(s,{tenant:'media-final',username:'engineer',password:'Media final synthetic password',role:'engineer'})
+ finalMediaToken=(await req('login',{tenant:'media-final',username:'engineer',password:'Media final synthetic password'})).token
+ return finalMediaToken
+}
+const cap=(id,output)=>console.log(JSON.stringify({capabilityId:'TITAN-'+id,output}))
+test('TITAN-0154 actual vision request validates normalized frame and rejects unconfirmed frame before local HTTP peer',async()=>{
+ const token=await finalMediaUser(),start=calls.length
+ await req('live/vision',{...frame(),confirm:false},token,403);assert.equal(calls.length,start)
+ finalVision=await req('live/vision',frame(),token)
+ assert.equal(finalVision.text,'fixture vision reply');assert.equal(finalVision.model,names.vision)
+ const p=calls.findLast(c=>c.path==='/api/generate')
+ assert.equal(finalVision.frameDigest,hash(Buffer.from(p.body.images[0],'base64')))
+ cap('0154',{frameDigest:finalVision.frameDigest,resultDigest:finalVision.outputDigest,consentDenied:true,scope:'Real JPEG decode and loopback protocol fixture, not independent vision model accuracy.'})
+})
+test('TITAN-0157 multimodal evidence receipt verifies current frame and output digest, denies other actor and tenant',async()=>{
+ const token=await finalMediaUser(),r=await req('live/trace?id='+finalVision.traceId,undefined,token)
+ assert.equal(r.traceDigest,finalVision.traceDigest);assert.equal(r.trace.frameDigest,finalVision.frameDigest);assert.equal(r.trace.outputDigest,hash(Buffer.from(finalVision.text)))
+ await req('live/trace?id='+finalVision.traceId,undefined,a,404)
+ createUser(s,{tenant:'media-final',username:'another',password:'Other synthetic media password',role:'manager'})
+ const other=(await req('login',{tenant:'media-final',username:'another',password:'Other synthetic media password'})).token
+ await req('live/trace?id='+finalVision.traceId,undefined,other,404)
+ cap('0157',{traceDigest:r.traceDigest,frameDigest:r.trace.frameDigest,crossActorAndTenantDenied:true})
+})
+test('TITAN-0159 measured frame decode and total vision latency are distinct and nonnegative',async()=>{
+ const r=await req('live/trace?id='+finalVision.traceId,undefined,await finalMediaUser())
+ const t=r.trace;assert.ok(t.decodeMs>0&&t.providerMs>=0&&t.totalLatencyMs>=t.decodeMs+t.providerMs)
+ await req('live/trace?id=bad',undefined,finalMediaToken,400)
+ cap('0159',{decodeMs:t.decodeMs,providerMs:t.providerMs,totalMs:t.totalLatencyMs,invalidIdDenied:true})
+})
+test('TITAN-0778 actual local HTTP identity, generation and revalidation timing phases reconcile',async()=>{
+ const r=await req('live/trace?id='+finalVision.traceId,undefined,await finalMediaUser()),p=r.trace.phasesMs
+ assert.ok(Object.values(p).every(x=>Number.isFinite(x)&&x>=0))
+ assert.ok(Math.abs(Object.values(p).reduce((a,b)=>a+b,0)-r.trace.providerMs)<.001)
+ await req('live/trace?id='+finalVision.traceId,undefined,employee,403)
+ cap('0778',{phasesMs:p,providerMs:r.trace.providerMs,employeeDenied:403,scope:'Measured network contract fixture, not actual model compute or distributed tracing.'})
+})
+test('TITAN-0144 single completed speech response finalized only after valid HTTP transcription, malformed audio denied',async()=>{
+ const token=await finalMediaUser(),audio=wav().toString('base64')
+ await req('live/transcribe',{confirm:true,language:'ht',audio:'xxxx'},token,400)
+ finalSpeech=await req('live/transcribe',{confirm:true,language:'ht',audio},token)
+ assert.equal(finalSpeech.final,true);assert.equal(finalSpeech.text,'fixture transcript')
+ assert.equal(finalSpeech.outputDigest,hash(Buffer.from(finalSpeech.text)))
+ cap('0144',{final:true,outputDigest:finalSpeech.outputDigest,invalidAudioDenied:true,scope:'Final turn-based provider text; not streaming ASR.'})
+})
+test('TITAN-0160 speech latency receipt records actual provider roundtrip distinct from audio length',async()=>{
+ const r=await req('live/trace?id='+finalSpeech.traceId,undefined,await finalMediaUser())
+ assert.equal(r.trace.providerMs,finalSpeech.latencyMs);assert.equal(r.trace.durationMs,500);assert.ok(r.trace.providerMs>0)
+ await req('live/trace?id='+finalSpeech.traceId,undefined,a,404)
+ cap('0160',{providerMs:r.trace.providerMs,audioDurationMs:r.trace.durationMs,foreignDenied:true})
+})
+test('TITAN-0210 verify scoped nonretention property: stored media trace excludes raw audio, frame, prompt, and output text',async()=>{
+ const {read}=await import('../src/enterprise-records.mjs')
+ for(const r of [finalVision,finalSpeech]){
+  const row=read(s,'media-final','media_trace',r.traceId),text=JSON.stringify(row.data)
+  assert.equal(row.data.trace.mediaPersisted,false);assert.ok(!text.includes('fixture vision reply')&&!text.includes('fixture transcript')&&!text.includes('Describe shapes'))
+  assert.ok(!text.includes(image.toString('base64'))&&!text.includes(wav().toString('base64')))
+  assert.ok(!Object.hasOwn(row.data.trace,'text')&&!Object.hasOwn(row.data.trace,'image')&&!Object.hasOwn(row.data.trace,'audio'))
+ }
+ cap('0210',{rawContentExcluded:true,scope:'Only TITAN trace record nonretention property; peer, logging, process memory and backup behavior are not certified.'})
+})

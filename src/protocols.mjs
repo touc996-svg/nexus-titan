@@ -105,3 +105,17 @@ export async function a2aTaskStatus(id,options=integrationConfig(),signal){
  requireAccess(a2aTaskId(result)===id&&typeof result.status?.state==='string','a2a_task_mismatch',502)
  return result
 }
+
+// Only the governed approval dispatcher calls this operation; never expose directly as a route.
+export async function mcpApprovedMutation({tool,args},options=integrationConfig(),signal,beforeCall){
+ requireAccess(process.env.TITAN_MCP_MUTATIONS_ENABLE==='YES_LOCAL_APPROVED'&&typeof tool==='string'&&(process.env.TITAN_MCP_MUTATION_TOOLS||'').split(',').includes(tool)&&!options.tools.includes(tool),'mutation_not_enabled',403)
+ requireAccess(args&&typeof args==='object'&&!Array.isArray(args)&&Buffer.byteLength(JSON.stringify(args))<=32000,'tool_denied',403)
+ signal=deadline(signal,10000)
+ const session=await mcpSession(options,signal),item=session.found.find(x=>x?.name===tool)
+ requireAccess(item&&item.annotations?.readOnlyHint===false,'mutation_tool_not_declared',403)
+ validateArgs(item.inputSchema,args)
+ requireAccess(typeof beforeCall==='function','mutation_approval_required',403);beforeCall()
+ const call=await rpc(session.url,'tools/call',{name:tool,arguments:args},session.headers,signal,{sse:true})
+ requireAccess(!call.result.isError,'mcp_tool_error',502)
+ return {tool,result:call.result,transport:call.transport,scope:'Approved local loopback mutation; remote effects not independently inspected beyond peer response.'}
+}

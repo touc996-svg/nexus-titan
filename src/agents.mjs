@@ -1,14 +1,15 @@
 import {Worker} from 'node:worker_threads'
+import {researchWorkerLimits} from './worker-resource.mjs'
 import {generateLocal} from './local-intelligence.mjs'
 import {nomicTarget,groundedAnswer} from './nomic.mjs'
 import {sha,uuid} from './store.mjs'
 import {requireAccess,ApiError} from './errors.mjs'
 import {read,put} from './enterprise-records.mjs'
 import {researchCatalog,researchRun} from './research.mjs'
-import {search} from './knowledge.mjs'
+import {search,memory} from './knowledge.mjs'
 import {semanticSearch} from './semantic.mjs'
 import {measuredPredict} from './engineering.mjs'
-const tools=['research','knowledge','semantic','model','synthesis','grounded']
+const tools=['research','knowledge','semantic','model','synthesis','grounded','memory']
 const researchIds=new Set(researchCatalog().map(r=>r.id))
 const safeKey=k=>typeof k==='string'&&/^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/.test(k)&&!['constructor','prototype','__proto__'].includes(k)
 const bindingKey=k=>typeof k==='string'&&(safeKey(k)||k.startsWith('input.')&&safeKey(k.slice(6)))
@@ -29,7 +30,8 @@ function validate(c){
   if(n.tool==='model')requireAccess(idOk(n.args.modelId),'agent_model_id')
   if(['semantic','grounded'].includes(n.tool))requireAccess(idOk(n.args.indexId),'agent_semantic_index')
   if(n.tool==='grounded')requireAccess(n.args.confirm===true,'agent_local_consent')
-  for(const [key,ref] of Object.entries(n.bindings??{})){requireAccess(bindingKey(key)&&!['capabilityId','modelId','indexId','confirm','maxTokens'].includes(key)&&object(ref)&&typeof ref.from==='string'&&Array.isArray(ref.path)&&ref.path.length<=6&&ref.path.every(p=>safeKey(p)||Number.isInteger(p)&&p>=0&&p<=200),'agent_binding');requireAccess(ref.from==='input'||n.dependsOn.includes(ref.from),'agent_binding_dependency')}
+  if(n.tool==='memory')requireAccess(idOk(n.args.memoryId)&&n.args.confirm===true,'agent_memory_consent')
+  for(const [key,ref] of Object.entries(n.bindings??{})){requireAccess(bindingKey(key)&&!['capabilityId','modelId','indexId','confirm','maxTokens','memoryId'].includes(key)&&object(ref)&&typeof ref.from==='string'&&Array.isArray(ref.path)&&ref.path.length<=6&&ref.path.every(p=>safeKey(p)||Number.isInteger(p)&&p>=0&&p<=200),'agent_binding');requireAccess(ref.from==='input'||n.dependsOn.includes(ref.from),'agent_binding_dependency')}
  }
  for(const n of c.nodes)requireAccess(n.dependsOn.every(d=>ids.has(d)&&d!==n.id),'agent_dependency')
  const ordered=[],done=new Set();while(ordered.length<c.nodes.length){const ready=c.nodes.find(n=>!done.has(n.id)&&n.dependsOn.every(d=>done.has(d)));requireAccess(ready,'agent_dependency_cycle');ordered.push(ready);done.add(ready.id)}
@@ -37,7 +39,7 @@ function validate(c){
 }
 function definition(s,u,id){const r=s.get('SELECT * FROM agent_definitions WHERE tenant=? AND id=?',u.tenant,id);requireAccess(r,'not_found',404);const config=s.open(aad(u.tenant,id,'definition'),r.config_box);requireAccess(sha(config)===r.digest,'agent_definition_integrity',409);return {r,config:validate(config)}}
 function targetScope(s,u,c){for(const n of c.nodes){if(n.tool==='model')requireAccess(s.get("SELECT id FROM models WHERE tenant=? AND id=? AND status='published'",u.tenant,n.args.modelId),'agent_model_not_published',409);if(n.tool==='semantic')requireAccess(s.get('SELECT id FROM semantic_indexes WHERE tenant=? AND id=?',u.tenant,n.args.indexId),'agent_index_not_found',404);if(n.tool==='grounded')nomicTarget(s,u,n.args.indexId)}}
-export function agentCatalog(s,u){return {tools:tools.map(tool=>({tool,scope:tool==='synthesis'?'Combine dependency results, no LLM':tool==='model'?'Approved internal published model':tool==='semantic'?'Tenant semantic index':tool==='knowledge'?'Tenant lexical retrieval':tool==='grounded'?'Approved local embedding and grounded text model; explicit per-run consent':'Bounded deterministic calculation'})),definitions:s.all('SELECT id,name,revision,status,digest,created FROM agent_definitions WHERE tenant=? ORDER BY created DESC',u.tenant),runs:s.all('SELECT id,definition_id,status,attempts,created,updated,error FROM agent_runs WHERE tenant=? ORDER BY created DESC LIMIT 100',u.tenant)}}
+export function agentCatalog(s,u){return {tools:tools.map(tool=>({tool,scope:tool==='synthesis'?'Combine dependency results, no LLM':tool==='model'?'Approved internal published model':tool==='semantic'?'Tenant semantic index':tool==='knowledge'?'Tenant lexical retrieval':tool==='memory'?'Owner-only consent memory; private execution receipt':tool==='grounded'?'Approved local embedding and grounded text model; explicit per-run consent':'Bounded deterministic calculation'})),definitions:s.all('SELECT id,name,revision,status,digest,created FROM agent_definitions WHERE tenant=? ORDER BY created DESC',u.tenant),runs:s.all('SELECT id,definition_id,status,attempts,created,updated,error FROM agent_runs WHERE tenant=? ORDER BY created DESC LIMIT 100',u.tenant)}}
 // A local model proposes ordering only. The server owns tools, task inputs and grants.
 export async function agentPlan(s,u,b,signal){
  requireAccess(b.confirm===true,'agent_plan_consent',403)
@@ -82,7 +84,7 @@ export function agentEnqueue(s,u,id,b,inTransaction=false){
  const enqueue=()=>{const prior=s.get('SELECT * FROM agent_runs WHERE tenant=? AND id=?',u.tenant,b.requestId)
  if(prior){requireAccess(prior.owner===u.id&&prior.definition_id===id&&sha(s.open(aad(u.tenant,prior.id,'input'),prior.input_box))===sha(b.input),'agent_request_conflict',409);return {id:prior.id,status:prior.status}}
  requireAccess(!s.get('SELECT id FROM agent_runs WHERE id=?',b.requestId),'agent_request_conflict',409)
- const {r,config}=definition(s,u,id);requireAccess(r.status==='published','agent_not_published',409);targetScope(s,u,config);requireAccess(!config.nodes.some(n=>n.tool==='grounded')||b.input.localInferenceConsent===true,'agent_local_consent',403);requireAccess(s.get("SELECT count(*) n FROM agent_runs WHERE tenant=? AND status IN ('queued','running')",u.tenant).n<8,'agent_queue_limit',429);const now=Date.now()
+ const {r,config}=definition(s,u,id);requireAccess(r.status==='published','agent_not_published',409);targetScope(s,u,config);requireAccess(!config.nodes.some(n=>n.tool==='grounded')||b.input.localInferenceConsent===true,'agent_local_consent',403);requireAccess(!config.nodes.some(n=>n.tool==='memory')||b.input.memoryConsent===true,'agent_memory_consent',403);requireAccess(s.get("SELECT count(*) n FROM agent_runs WHERE tenant=? AND status IN ('queued','running')",u.tenant).n<8,'agent_queue_limit',429);const now=Date.now()
  s.run("INSERT INTO agent_runs(id,tenant,definition_id,owner,status,config_digest,input_box,created,updated) VALUES(?,?,?,?,'queued',?,?,?,?)",b.requestId,u.tenant,id,u.id,r.digest,s.seal(aad(u.tenant,b.requestId,'input'),b.input),now,now);s.audit(u.tenant,u.id,'agent.run_queued',b.requestId);return {id:b.requestId,status:'queued'}}
  return inTransaction?enqueue():s.tx(enqueue)
 }
@@ -91,6 +93,7 @@ function stepResult(s,j,n){const r=s.get('SELECT result_box,digest FROM agent_ru
 function call(s,u,n,args,parents){
  if(n.tool==='research')return researchRun(s,u,args.capabilityId,args.input)
  if(n.tool==='knowledge')return search(s,u,args)
+ if(n.tool==='memory'){const row=memory(s,u,{op:'list'}).find(r=>r.id===args.memoryId);requireAccess(row,'agent_memory_not_found',404);return {text:row.text,memoryId:row.id,expires:row.expires,scope:'Owner-only consent memory at execution'}}
  if(n.tool==='semantic')return semanticSearch(s,u,args)
  if(n.tool==='model'){const row=s.get('SELECT * FROM models WHERE tenant=? AND id=?',u.tenant,args.modelId);return measuredPredict(s,u,row,args.features,args.quantized===true)}
  return {dependencies:parents.map(([id,result])=>({id,digest:sha(result),output:result})),scope:'Structured synthesis of actual dependency results; no language-model conclusion.'}
@@ -138,18 +141,18 @@ export async function workAgentOnce(s){
  }catch(e){s.tx(()=>{const r=s.get("SELECT id FROM agent_runs WHERE tenant=? AND id=? AND lease=? AND status='running'",j.tenant,j.id,j.lease);if(r){s.run("UPDATE agent_runs SET status='failed',lease=NULL,error=?,updated=? WHERE tenant=? AND id=?",e.status?e.message:'agent_execution_failed',Date.now(),j.tenant,j.id);s.audit(j.tenant,j.owner,'agent.run_failed',j.id)}})}
  return true
 }
-export function agentRunRead(s,u,id){const j=s.get('SELECT * FROM agent_runs WHERE tenant=? AND id=?',u.tenant,id);requireAccess(j,'not_found',404);return {id,status:j.status,definitionId:j.definition_id,attempts:j.attempts,error:j.error,steps:s.all('SELECT node_id,sequence,digest,created FROM agent_run_steps WHERE tenant=? AND run_id=? ORDER BY sequence',u.tenant,id).map(r=>({...r,result:stepResult(s,j,r.node_id)})),report:j.result_box?s.open(aad(u.tenant,id,'report'),j.result_box):null}}
+export function agentRunRead(s,u,id){const j=s.get('SELECT * FROM agent_runs WHERE tenant=? AND id=?',u.tenant,id);requireAccess(j,'not_found',404);const d=definition(s,u,j.definition_id);requireAccess(!d.config.nodes.some(n=>n.tool==='memory')||j.owner===u.id,'not_found',404);return {id,status:j.status,definitionId:j.definition_id,attempts:j.attempts,error:j.error,steps:s.all('SELECT node_id,sequence,digest,created FROM agent_run_steps WHERE tenant=? AND run_id=? ORDER BY sequence',u.tenant,id).map(r=>({...r,result:stepResult(s,j,r.node_id)})),report:j.result_box?s.open(aad(u.tenant,id,'report'),j.result_box):null}}
 export function agentCancel(s,u,id){return s.tx(()=>{const j=s.get('SELECT * FROM agent_runs WHERE tenant=? AND id=?',u.tenant,id);requireAccess(j,'not_found',404);requireAccess(j.owner===u.id||u.role==='manager','agent_owner_required',403);requireAccess(['queued','running'].includes(j.status),'agent_cancel_conflict',409);s.run("UPDATE agent_runs SET status='cancelled',lease=NULL,updated=? WHERE tenant=? AND id=?",Date.now(),u.tenant,id);s.audit(u.tenant,u.id,'agent.run_cancelled',id);return {id,status:'cancelled'}})}
 
 function isolatedResearch(args,timeout,signal){
  return new Promise((resolve,reject)=>{
-  const w=new Worker(new URL('./research-thread.mjs',import.meta.url),{workerData:args,resourceLimits:{maxOldGenerationSizeMb:64,stackSizeMb:4},execArgv:[]})
+  const w=new Worker(new URL('./research-thread.mjs',import.meta.url),{workerData:args,resourceLimits:researchWorkerLimits,execArgv:[]})
   let settled=false
   const done=(err,value)=>{if(settled)return;settled=true;clearTimeout(timer);signal.removeEventListener('abort',abort);w.terminate().catch(()=>{});if(err)reject(err);else resolve(value)}
   const abort=()=>done(new ApiError('agent_parallel_cancelled',409)),timer=setTimeout(()=>done(new ApiError('agent_parallel_timeout',409)),Math.max(1,timeout))
   signal.addEventListener('abort',abort,{once:true});if(signal.aborted)abort()
   w.on('message',m=>m.ok?done(null,m.result):done(new ApiError('agent_parallel_tool_failed',409)))
-  w.on('error',e=>done(e));w.on('exit',()=>done(new Error('agent_parallel_worker_closed')))
+  w.on('error',e=>done(e.code==='ERR_WORKER_OUT_OF_MEMORY'?new ApiError('agent_worker_heap_limit',409):e));w.on('exit',()=>done(new Error('agent_parallel_worker_closed')))
  })
 }
 async function workParallel(s,j,config,input,previous,started){

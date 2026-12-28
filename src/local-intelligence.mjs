@@ -1,5 +1,7 @@
 import {requireAccess,ApiError} from './errors.mjs'
 import {sha} from './store.mjs'
+import {randomUUID} from 'node:crypto'
+import {read,put,count,remove,list} from './enterprise-records.mjs'
 import {createHash} from 'node:crypto'
 import {performance} from 'node:perf_hooks'
 import {spawnSync} from 'node:child_process'
@@ -44,11 +46,13 @@ function validatePrompt(prompt,maxTokens){requireAccess(typeof prompt==='string'
 export async function generateLocal(u,{kind='text',prompt,maxTokens=128,image,signal}){
  requireAccess(kind==='text'||kind==='vision','local_kind');validatePrompt(prompt,maxTokens);const c=configuredLocal(kind)
  return guarded(u,async()=>{
- const started=performance.now(),digest=await identity(c,signal)
+ const started=performance.now(),digest=await identity(c,signal),identified=performance.now()
  const result=await jsonPeer(c,'/api/generate',{model:c.model,prompt,stream:false,options:{num_predict:maxTokens,temperature:0},...(image?{images:[image]}:{})},256000,signal)
  requireAccess(result.done===true&&result.model===c.model&&typeof result.response==='string'&&result.response.trim()&&result.response.length<=32000&&Number.isInteger(result.eval_count)&&result.eval_count>=0&&result.eval_count<=maxTokens,'local_generate_response',502)
+ const generated=performance.now()
  requireAccess(await identity(c,signal)===digest,'local_model_changed',409)
- return {provider:'ollama',model:c.model,modelDigest:digest,text:result.response,generatedTokens:result.eval_count,outputDigest:sha(result.response),latencyMs:performance.now()-started,scope:'Local peer output; configured model identity reported by peer, not independent hardware verification.'}
+ const verified=performance.now()
+ return {provider:'ollama',model:c.model,modelDigest:digest,text:result.response,generatedTokens:result.eval_count,outputDigest:sha(result.response),latencyMs:verified-started,phasesMs:{identity:identified-started,generation:generated-identified,verifyIdentity:verified-generated},scope:'Local peer output; configured model identity reported by peer, not independent hardware verification.'}
  })
 }
 export async function embedLocal(u,inputs,{expectedDigest,signal}={}){
@@ -77,9 +81,11 @@ export async function visionAnalyze(s,u,b,signal){
  requireAccess(typeof b.frameId==='string'&&/^[a-f0-9-]{36}$/.test(b.frameId),'frame_id')
  requireAccess(Number.isSafeInteger(b.capturedAt)&&Math.abs(Date.now()-b.capturedAt)<=30000,'frame_stale',409)
  requireAccess(typeof b.prompt==='string'&&b.prompt.trim().length>0&&b.prompt.length<=1000,'vision_prompt')
- const frame=validateImage(b.image),result=await generateLocal(u,{kind:'vision',prompt:b.prompt,maxTokens:b.maxTokens??128,image:frame.image,signal})
- const receipt={...result,frameId:b.frameId,source:b.source,capturedAt:b.capturedAt,width:frame.width,height:frame.height,inputDigest:frame.inputDigest,frameDigest:frame.frameDigest,receivedAt:Date.now(),mediaPersisted:false}
- s.audit(u.tenant,u.id,'vision.current_frame',sha(receipt));return receipt
+ const started=performance.now(),frame=validateImage(b.image),decoded=performance.now(),result=await generateLocal(u,{kind:'vision',prompt:b.prompt,maxTokens:b.maxTokens??128,image:frame.image,signal})
+ const receipt={...result,frameId:b.frameId,source:b.source,capturedAt:b.capturedAt,width:frame.width,height:frame.height,inputDigest:frame.inputDigest,frameDigest:frame.frameDigest,receivedAt:Date.now(),mediaPersisted:false,decodeMs:decoded-started,totalLatencyMs:performance.now()-started}
+ const traceId=randomUUID(),trace={kind:'vision',frameId:receipt.frameId,source:receipt.source,capturedAt:receipt.capturedAt,receivedAt:receipt.receivedAt,width:receipt.width,height:receipt.height,frameDigest:receipt.frameDigest,inputDigest:receipt.inputDigest,outputDigest:receipt.outputDigest,modelDigest:receipt.modelDigest,mediaPersisted:false,decodeMs:receipt.decodeMs,totalLatencyMs:receipt.totalLatencyMs,providerMs:receipt.latencyMs,phasesMs:receipt.phasesMs}
+ saveMediaTrace(s,u,traceId,trace,'vision.current_frame')
+ return {...receipt,traceId,traceDigest:sha(trace)}
 }
 export function validateWav(value){
  const b=decode64(value,480044);requireAccess(b.length>=6444&&b.length<=480044&&b.toString('ascii',0,4)==='RIFF'&&b.toString('ascii',8,16)==='WAVEfmt '&&b.readUInt32LE(4)===b.length-8&&b.readUInt32LE(16)===16&&b.readUInt16LE(20)===1&&b.readUInt16LE(22)===1&&b.readUInt32LE(24)===16000&&b.readUInt32LE(28)===32000&&b.readUInt16LE(32)===2&&b.readUInt16LE(34)===16&&b.toString('ascii',36,40)==='data'&&b.readUInt32LE(40)===b.length-44&&(b.length-44)%2===0,'audio_wav_format')
@@ -92,6 +98,30 @@ export async function transcribeLocal(s,u,b,signal){
  const form=new FormData();form.append('file',new Blob([wav.bytes],{type:'audio/wav'}),'turn.wav');form.append('model',c.model);form.append('response_format','json');if(b.language!=='auto')form.append('language',b.language)
  const started=performance.now(),r=await jsonPeer(c,'/v1/audio/transcriptions',form,64000,signal)
  requireAccess(typeof r.text==='string'&&r.text.trim().length>0&&r.text.length<=4000,'speech_response_invalid',502)
- const result={text:r.text,model:c.model,durationMs:wav.durationMs,latencyMs:performance.now()-started,audioDigest:wav.audioDigest,outputDigest:sha(r.text),mediaPersisted:false,scope:'Local turn-based transcription; not streaming speech recognition.'};s.audit(u.tenant,u.id,'speech.transcribed',sha(result));return result
+ const result={text:r.text,model:c.model,durationMs:wav.durationMs,latencyMs:performance.now()-started,audioDigest:wav.audioDigest,outputDigest:sha(r.text),mediaPersisted:false,final:true,scope:'Local turn-based transcription; not streaming speech recognition.'}
+ const traceId=randomUUID(),trace={kind:'speech',durationMs:result.durationMs,providerMs:result.latencyMs,audioDigest:result.audioDigest,outputDigest:result.outputDigest,mediaPersisted:false,final:true}
+ saveMediaTrace(s,u,traceId,trace,'speech.transcribed')
+ return {...result,traceId,traceDigest:sha(trace)}
  })
+}
+
+// Only digests and measured timings are persisted. No raw frame/audio or transcript is stored here.
+// A bounded FIFO retention policy deletes old trace metadata; peer retention is outside this guarantee.
+function saveMediaTrace(s,u,id,trace,event){
+ if(!s.enterpriseV5){s.audit(u.tenant,u.id,event,sha(trace));return}
+ s.tx(()=>{
+  const n=count(s,u.tenant,'media_trace')
+  if(n>=1000){const all=list(s,u.tenant,'media_trace',1000);for(const row of all.slice(999))remove(s,u.tenant,'media_trace',row.id)}
+  put(s,u.tenant,'media_trace',id,{owner:u.id,trace})
+  s.audit(u.tenant,u.id,event,sha(trace))
+ })
+}
+export function mediaTrace(s,u,id){
+ requireAccess(typeof id==='string'&&/^[a-f0-9-]{36}$/.test(id),'trace_id')
+ const r=read(s,u.tenant,'media_trace',id);requireAccess(r?.data.owner===u.id,'not_found',404)
+ return {id,trace:r.data.trace,traceDigest:sha(r.data.trace),scope:'Tenant/actor-bound metadata receipt. No raw media or model output stored in this record; provider truth and retention are not certified.'}
+}
+export function deleteMediaTrace(s,u,b){
+ requireAccess(b.confirm===true,'confirmation_required',403)
+ return s.tx(()=>{const r=mediaTrace(s,u,b.id);remove(s,u.tenant,'media_trace',b.id);s.audit(u.tenant,u.id,'media.trace_deleted',r.traceDigest);return {id:b.id,deleted:true,scope:'Deletes live trace metadata only; no stored raw media; historic digest/audit and backups remain.'}})
 }
