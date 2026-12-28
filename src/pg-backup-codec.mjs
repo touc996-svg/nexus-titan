@@ -41,3 +41,12 @@ export function openPgBackup(envelope, backupKey) {
   return { metadata, dump }
 }
 export const backupDigest = digest
+
+// pg_restore --list may exit after reading the TOC, before consuming the archive.
+// Node then reports EPIPE while the child exits successfully. Never allow that
+// exception for a full restoration, or for a nonzero exit, signal or empty TOC.
+export function completedCatalogPipe(command, args, result) {
+  return command === 'pg_restore' && args.length === 1 && args[0] === '--list' &&
+    result.status === 0 && result.signal === null && result.error?.code === 'EPIPE' &&
+    !!result.stdout?.length
+}

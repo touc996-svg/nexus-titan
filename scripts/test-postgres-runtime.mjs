@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import {randomBytes,randomUUID} from 'node:crypto'
 import {mkdtempSync,mkdirSync,rmSync,existsSync,readFileSync} from 'node:fs'
-import {sealPgBackup,openPgBackup} from '../src/pg-backup-codec.mjs'
+import {sealPgBackup,openPgBackup,completedCatalogPipe} from '../src/pg-backup-codec.mjs'
 import {join} from 'node:path'
 import {spawnSync} from 'node:child_process'
 import {once} from 'node:events'
@@ -24,7 +24,7 @@ for(const k of Object.keys(env))if(/^PG[A-Z]/.test(k))delete env[k]
 const bin=process.env.TITAN_PG_BIN||''
 function run(command,args,{input,quiet=false}={}){
  const r=spawnSync(bin?join(bin,command):command,args,{input,encoding:'utf8',timeout:90000,maxBuffer:4_000_000,env})
- if(r.error||r.status!==0)throw Error(command+' failed: '+String(r.stderr||r.error||'unknown').slice(-1800))
+ if((r.error&&!completedCatalogPipe(command,args,r))||r.status!==0)throw Error(command+' failed: '+String(r.stderr||r.error||'unknown').slice(-1800))
  if(!quiet&&r.stdout.trim())console.log(r.stdout.trim())
  return r.stdout
 }

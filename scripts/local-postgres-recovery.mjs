@@ -7,7 +7,7 @@ import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { openPostgresStore } from '../src/postgres-store.mjs'
-import { MAX_DUMP, MAX_ENVELOPE, sealPgBackup, openPgBackup, backupDigest } from '../src/pg-backup-codec.mjs'
+import { MAX_DUMP, MAX_ENVELOPE, sealPgBackup, openPgBackup, backupDigest, completedCatalogPipe } from '../src/pg-backup-codec.mjs'
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const root = join(homedir(), '.nexus-titan-postgres'), backupDir = join(root, 'backups'), keyPath = join(root, 'backup-key')
 const socket = join(root, 's'), data = join(root, 'data'), database = 'titan_dedicated', role = 'titan_runtime_local', admin = userInfo().username
@@ -35,13 +35,13 @@ function run(cmd, args, input, limit = 4_000_000) {
   const env = { ...process.env }
   for (const k of Object.keys(env)) if (/^PG[A-Z]/.test(k)) delete env[k]
   const r = spawnSync(join(bin, cmd), args, { env, input, timeout: 180000, maxBuffer: limit, cwd: repo })
-  if (r.error || r.status !== 0) {
+  if ((r.error && !completedCatalogPipe(cmd, args, r)) || r.status !== 0) {
     // PostgreSQL diagnostics can contain data. Keep them private; do not echo them.
     const failureLog = join(root, 'recovery-errors.log')
     if (!existsSync(failureLog)) fresh(failureLog, '')
     owned(failureLog)
-    appendFileSync(failureLog, Buffer.concat([Buffer.from(new Date().toISOString() + ' ' + cmd + ' exit ' + r.status + '\n'), (r.stderr || Buffer.alloc(0)).subarray(0, 200_000), Buffer.from('\n')]))
-    throw Error(cmd + ' failed (exit ' + (r.status ?? 'unknown') + '); inspect private log ' + failureLog)
+    appendFileSync(failureLog, Buffer.concat([Buffer.from(new Date().toISOString() + ' ' + cmd + ' exit ' + r.status + ' error ' + (r.error?.code || 'none') + '\n'), (r.stderr || Buffer.alloc(0)).subarray(0, 200_000), Buffer.from('\n')]))
+    throw Error(cmd + ' failed (exit ' + (r.status ?? 'unknown') + ', error ' + (r.error?.code || 'none') + '); inspect private log ' + failureLog)
   }
   return r.stdout
 }
