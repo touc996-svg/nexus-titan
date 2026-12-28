@@ -27,7 +27,7 @@ export function measuredPredict(s,u,row,input,quantized=false){
  finally{s.run('INSERT INTO inference_events VALUES(?,?,?,?,?,?,?,?,?)',uuid(),u.tenant,row.id,u.id,'local',performance.now()-start,success,0,Date.now())}
 }
 export function gatewayInfer(s,u,body){
- requireAccess(body&&['mlp','cnn','transformer','dense'].includes(body.kind)&&['quality','latency'].includes(body.preference),'gateway_input')
+ requireAccess(body&&['mlp','cnn','transformer','dense','logistic','random-forest'].includes(body.kind)&&['quality','latency'].includes(body.preference),'gateway_input')
  requireAccess(body.privacy==='local-only'&&body.maxCost===0,'external_compute_not_authorized',403)
  const rows=s.all("SELECT * FROM models WHERE tenant=? AND status='published' ORDER BY created DESC,id LIMIT 100",u.tenant)
  const compatible=[]

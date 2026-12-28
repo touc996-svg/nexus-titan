@@ -788,12 +788,27 @@
     "title": "Holdout promotion threshold",
     "specification": "Implement holdout promotion threshold as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise holdout promotion threshold with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0034",
+        "source": "tests/v45-consolidation.test.mjs",
+        "implementation": "src/advanced-model.mjs; src/runtime.mjs",
+        "result": "evidence/v45/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Published accepted AutoML; intentionally reversed holdout labels and denied promotion.",
+        "observedOutput": {
+          "accepted": 1,
+          "adverse": 0,
+          "baseline": 0.5,
+          "adversePublication": "HTTP 409"
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Caller-supplied binary holdout and fixed demonstration threshold. New browser/PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -803,12 +818,27 @@
     "title": "Artifact version ancestry",
     "specification": "Implement artifact version ancestry as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise artifact version ancestry with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0035",
+        "source": "tests/v45-consolidation.test.mjs",
+        "implementation": "src/runtime.mjs",
+        "result": "evidence/v45/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Trained new revision with recorded parent; foreign parent rejected.",
+        "observedOutput": {
+          "parent": "26262de5-7deb-431d-936e-56b6b12ba8e5",
+          "revision": 2,
+          "child": "e0f05d0a-e86b-4c4a-9697-fa6b4a054b6f",
+          "foreign": "HTTP 409"
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Model ancestry; does not certify source ownership or license. New browser/PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -957,12 +987,26 @@
     "title": "Inference latency measurement",
     "specification": "Implement inference latency measurement as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise inference latency measurement with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0042",
+        "source": "tests/v45-consolidation.test.mjs",
+        "implementation": "src/engineering.mjs; src/automl-lifecycle.mjs",
+        "result": "evidence/v45/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Actual measured model inference latency and persisted tenant event; invalid shape records failure.",
+        "observedOutput": {
+          "latencyMs": 0.034491000000343774,
+          "recordedEvents": 6,
+          "failedEvents": 3
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Local observed CPU calls only. New browser/PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -972,12 +1016,27 @@
     "title": "Offline portable artifact export",
     "specification": "Implement offline portable artifact export as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise offline portable artifact export with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0043",
+        "source": "tests/v45-consolidation.test.mjs",
+        "implementation": "src/operations.mjs; scripts/infer-offline.mjs",
+        "result": "evidence/v45/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Manager-confirmed actual model export and separate offline CLI inference.",
+        "observedOutput": {
+          "digest": "1fb03b7a03bf382b5eb5bb634373e1eddd05074276566ac8bacaf9a05b50636e",
+          "class": 1,
+          "cliExit": 0,
+          "containsTrainingRows": false
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Portable JSON, no edge deployment or authenticity certification. New browser/PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -987,12 +1046,27 @@
     "title": "Portable artifact import verification",
     "specification": "Implement portable artifact import verification as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise portable artifact import verification with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0044",
+        "source": "tests/v45-consolidation.test.mjs",
+        "implementation": "src/automl-lifecycle.mjs; scripts/infer-offline.mjs",
+        "result": "evidence/v45/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Imported portable JSON for offline inference, altered weights rejected when digest mismatched.",
+        "observedOutput": {
+          "validExit": 0,
+          "tamperedExit": 1,
+          "validDigest": "23ea0fd733fd54c93c401cc079571dc5d89a6b8515f889b58b0df33b318f4c37",
+          "scope": "Offline import for inference; digest is not a signature or registry import"
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Digest check is not a signature; no untrusted artifact registry installation. New browser/PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -1017,12 +1091,26 @@
     "title": "Training wall-time measurement",
     "specification": "Implement training wall-time measurement as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise training wall-time measurement with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0046",
+        "source": "tests/v45-consolidation.test.mjs",
+        "implementation": "src/automl-lifecycle.mjs",
+        "result": "evidence/v45/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Actual positive fit wall-time recorded in artifact manifest.",
+        "observedOutput": {
+          "elapsedMs": 1.3842429999999695,
+          "artifact": "23ea0fd733fd54c93c401cc079571dc5d89a6b8515f889b58b0df33b318f4c37",
+          "scope": "CPU fit and manifest construction; excludes queue"
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Fit time excludes queue and worker startup. New browser/PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -1032,12 +1120,25 @@
     "title": "Process CPU measurement",
     "specification": "Implement process cpu measurement as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise process cpu measurement with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0047",
+        "source": "tests/v45-consolidation.test.mjs",
+        "implementation": "src/automl-lifecycle.mjs",
+        "result": "evidence/v45/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Actual process CPU usage delta during fit.",
+        "observedOutput": {
+          "user": 1553,
+          "system": 252
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Process usage may include concurrent work, not isolated hardware billing. New browser/PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -1047,12 +1148,35 @@
     "title": "Hardware inventory",
     "specification": "Implement hardware inventory as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise hardware inventory with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0048",
+        "source": "tests/v45-consolidation.test.mjs",
+        "implementation": "src/operations.mjs",
+        "result": "evidence/v45/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Host architecture, CPU concurrency and memory snapshot; engineering lacks host details; employee and anonymous denied.",
+        "observedOutput": {
+          "platform": "linux",
+          "architecture": "x64",
+          "availableParallelism": 9,
+          "totalMemoryBytes": 10451402752,
+          "freeMemoryBytes": 9159172096,
+          "processRssBytes": 144130048,
+          "processCpuMicroseconds": {
+            "user": 3029808,
+            "system": 371590
+          },
+          "processUptimeSeconds": 2.949153958,
+          "scope": "Shared process/host snapshot, not tenant resource attribution; CPU counters cumulative. No GPU or external peer probe."
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Host snapshot, not tenant resource attribution or GPU inventory. New browser/PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -1099,12 +1223,25 @@
     "title": "Model artifact download",
     "specification": "Implement model artifact download as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise model artifact download with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0051",
+        "source": "tests/v45-consolidation.test.mjs",
+        "implementation": "src/operations.mjs; src/server.mjs",
+        "result": "evidence/v45/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Confirmed artifact export with tenant scope and audit; unauthorized/unconfirmed requests rejected.",
+        "observedOutput": {
+          "artifactSha256": "23ea0fd733fd54c93c401cc079571dc5d89a6b8515f889b58b0df33b318f4c37",
+          "denied": "unconfirmed, engineer, employee, foreign, anonymous"
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Audited export endpoint only; existing authorized model detail API exposes model result. New browser/PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -1190,12 +1327,28 @@
     "title": "Model access policy",
     "specification": "Implement model access policy as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise model access policy with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0056",
+        "source": "tests/v45-consolidation.test.mjs",
+        "implementation": "src/runtime.mjs; src/server.mjs",
+        "result": "evidence/v45/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Draft/revoked inference denied, engineer publication denied, employee/foreign access denied.",
+        "observedOutput": {
+          "draftInference": 409,
+          "foreign": 404,
+          "employee": 403,
+          "engineerReview": 403,
+          "revokedInference": 409
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Local role, tenant and state policy; no external audit. New browser/PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -1508,12 +1661,30 @@
     "title": "Ordered dependency execution",
     "specification": "Implement ordered dependency execution as a distinct, discoverable operation in Multi-Agent Intelligence and Execution. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise ordered dependency execution with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0073",
+        "source": "tests/v45-consolidation.test.mjs",
+        "implementation": "src/runtime.mjs",
+        "result": "evidence/v45/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Actual inference, verification and report steps persisted and checked in order.",
+        "observedOutput": {
+          "jobId": "0062369c-a7bd-441d-9770-1a6e8613a78e",
+          "steps": [
+            "inference-agent",
+            "verification-agent",
+            "report-agent"
+          ],
+          "matched": true
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Existing bounded mission, deterministic replay is not independent evaluation. New browser/PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -1567,12 +1738,26 @@
     "title": "Manager review rejection",
     "specification": "Implement manager review rejection as a distinct, discoverable operation in Multi-Agent Intelligence and Execution. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise manager review rejection with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0076",
+        "source": "tests/v45-consolidation.test.mjs",
+        "implementation": "src/server.mjs",
+        "result": "evidence/v45/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Manager rejection persisted; engineer/foreign and second decision denied.",
+        "observedOutput": {
+          "reviewId": "78bb6388-23e4-4928-a47a-fbcd59a60e61",
+          "status": "rejected",
+          "repeat": 409
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Internal review only. New browser/PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -1604,12 +1789,28 @@
     "title": "Mission audit trail",
     "specification": "Implement mission audit trail as a distinct, discoverable operation in Multi-Agent Intelligence and Execution. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise mission audit trail with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0078",
+        "source": "tests/v45-consolidation.test.mjs",
+        "implementation": "src/runtime.mjs; src/store-crypto.mjs",
+        "result": "evidence/v45/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Tenant mission queue and completion events verified; foreign visibility denied; HMAC checked.",
+        "observedOutput": {
+          "events": [
+            "mission.completed",
+            "mission.queued"
+          ],
+          "auditInvalid": 0
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Recorded mission audit only; no external log anchor. New browser/PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -4113,12 +4314,26 @@
     "title": "Authenticated encryption of model inputs",
     "specification": "Implement authenticated encryption of model inputs as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise authenticated encryption of model inputs with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0186",
+        "source": "tests/v45-consolidation.test.mjs",
+        "implementation": "src/runtime.mjs; src/store-crypto.mjs",
+        "result": "evidence/v45/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Actually stored model input ciphertext opens only under original tenant/model/purpose.",
+        "observedOutput": {
+          "ciphertextDigest": "e86fdd31abaee6f79b1fd3b70e4daf98afd70d6c020f70f375de528e5104bbab",
+          "wrongTenantDenied": true,
+          "wrongModelDenied": true
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Synthetic local fixture, not whole-system cryptographic audit. New browser/PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -4128,12 +4343,26 @@
     "title": "Authenticated encryption of model outputs",
     "specification": "Implement authenticated encryption of model outputs as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise authenticated encryption of model outputs with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0187",
+        "source": "tests/v45-consolidation.test.mjs",
+        "implementation": "src/runtime.mjs; src/store-crypto.mjs",
+        "result": "evidence/v45/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Actual model result ciphertext rejects altered GCM tag and model substitution.",
+        "observedOutput": {
+          "ciphertextDigest": "42c2dc5495bafcb65b072b8d8cf3573824999ba543fbf6d6b047a2a422a139c8",
+          "tamperDenied": true,
+          "wrongModelDenied": true
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Synthetic local fixture. New browser/PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -4143,12 +4372,26 @@
     "title": "Authenticated encryption of job results",
     "specification": "Implement authenticated encryption of job results as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise authenticated encryption of job results with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0188",
+        "source": "tests/v45-consolidation.test.mjs",
+        "implementation": "src/runtime.mjs; src/store-crypto.mjs",
+        "result": "evidence/v45/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Actual encrypted job result rejects wrong tenant and job context.",
+        "observedOutput": {
+          "ciphertextDigest": "55ea357dd12f74d55c36e8a0b0e7683813d8c50c2e3dc9b8fcbeb5f58928936e",
+          "wrongJobDenied": true,
+          "wrongTenantDenied": true
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Synthetic local fixture. New browser/PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -4687,12 +4930,26 @@
     "title": "Operational task completion timing",
     "specification": "Implement operational task completion timing as a distinct, discoverable operation in Enterprise Operations. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise operational task completion timing with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0218",
+        "source": "tests/v45-consolidation.test.mjs",
+        "implementation": "src/operations.mjs",
+        "result": "evidence/v45/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Completed-job mean duration matches recorded creation and completion timestamps; foreign window empty.",
+        "observedOutput": {
+          "completed": 8,
+          "meanCompletionMs": 59.875,
+          "scope": "queue plus execution"
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Includes queue wait, not execution-only labor. New browser/PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -4702,12 +4959,28 @@
     "title": "Human review rate calculation",
     "specification": "Implement human review rate calculation as a distinct, discoverable operation in Enterprise Operations. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise human review rate calculation with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0219",
+        "source": "tests/v45-consolidation.test.mjs",
+        "implementation": "src/operations.mjs",
+        "result": "evidence/v45/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Review-required rate matches completed missions with review records; empty tenant not applicable.",
+        "observedOutput": {
+          "completed": 8,
+          "meanCompletionMs": 59.875,
+          "completedMissions": 3,
+          "reviewTasksCreated": 3,
+          "reviewRequiredRate": 1
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Review-required rate, not reviewer labor or approval fraction. New browser/PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -4717,12 +4990,26 @@
     "title": "Error rate calculation",
     "specification": "Implement error rate calculation as a distinct, discoverable operation in Enterprise Operations. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise error rate calculation with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0220",
+        "source": "tests/v45-consolidation.test.mjs",
+        "implementation": "src/operations.mjs",
+        "result": "evidence/v45/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Recorded success/failure counts and actual error rate; zero traffic has null rate.",
+        "observedOutput": {
+          "calls": 12,
+          "failed": 5,
+          "errorRate": 0.4166666666666667
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Inference events, not all HTTP requests. New browser/PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -8044,12 +8331,27 @@
     "title": "Inference version pinning",
     "specification": "Implement inference version pinning as a distinct, discoverable operation in MLOps. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise inference version pinning with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0334",
+        "source": "tests/v45-consolidation.test.mjs",
+        "implementation": "src/operations.mjs; src/server.mjs",
+        "result": "evidence/v45/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Pinned exact artifact digest and revision; mismatch denied before execution; foreign denied.",
+        "observedOutput": {
+          "modelId": "26262de5-7deb-431d-936e-56b6b12ba8e5",
+          "revision": 1,
+          "digest": "23ea0fd733fd54c93c401cc079571dc5d89a6b8515f889b58b0df33b318f4c37",
+          "mismatch": 409
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Existing version IDs; no automatic traffic shifting. New browser/PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -8074,12 +8376,46 @@
     "title": "Model serving throughput probe",
     "specification": "Implement model serving throughput probe as a distinct, discoverable operation in MLOps. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise model serving throughput probe with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0336",
+        "source": "tests/v45-consolidation.test.mjs",
+        "implementation": "src/operations.mjs",
+        "result": "evidence/v45/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Actual sequential local inference probe with two valid and one invalid call; ceiling and consent enforced.",
+        "observedOutput": {
+          "modelId": "bb225c3c-ba69-4d0e-9399-0380b47711da",
+          "attempted": 3,
+          "succeeded": 2,
+          "failed": 1,
+          "elapsedMs": 0.8041010000001734,
+          "successfulCallsPerSecond": 2487.2497360400853,
+          "results": [
+            {
+              "ok": true,
+              "latencyMs": 0.02139099999976679,
+              "artifactSha256": "1fb03b7a03bf382b5eb5bb634373e1eddd05074276566ac8bacaf9a05b50636e"
+            },
+            {
+              "ok": true,
+              "latencyMs": 0.017304999999851134,
+              "artifactSha256": "1fb03b7a03bf382b5eb5bb634373e1eddd05074276566ac8bacaf9a05b50636e"
+            },
+            {
+              "ok": false,
+              "error": "automl_feature_shape"
+            }
+          ],
+          "scope": "Sequential local calls including audit and metering overhead; not concurrent load or production capacity."
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Bounded sequential throughput; not concurrent load capacity. New browser/PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -9199,12 +9535,43 @@
     "title": "Request latency histogram",
     "specification": "Implement request latency histogram as a distinct, discoverable operation in Cloud observability. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise request latency histogram with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0411",
+        "source": "tests/v45-consolidation.test.mjs",
+        "implementation": "src/operations.mjs",
+        "result": "evidence/v45/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Latency buckets match stored measured inference event rows.",
+        "observedOutput": [
+          {
+            "range": "<10 ms",
+            "count": 16
+          },
+          {
+            "range": "10–<50 ms",
+            "count": 0
+          },
+          {
+            "range": "50–<250 ms",
+            "count": 0
+          },
+          {
+            "range": "250–<1000 ms",
+            "count": 0
+          },
+          {
+            "range": "1000+ ms",
+            "count": 0
+          }
+        ]
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Inference events only, not all HTTP routes. New browser/PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -9244,12 +9611,27 @@
     "title": "Health dependency checks",
     "specification": "Implement health dependency checks as a distinct, discoverable operation in Cloud observability. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise health dependency checks with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0414",
+        "source": "tests/v45-consolidation.test.mjs",
+        "implementation": "src/operations.mjs",
+        "result": "evidence/v45/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Actual database query readiness confirmed and unsupported dependency states explicit.",
+        "observedOutput": {
+          "database": "query passed",
+          "backend": "sqlite",
+          "worker": "not independently monitored",
+          "providers": "not probed"
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "SQLite test only; worker/provider availability not probed. New browser/PostgreSQL acceptance pending where applicable."
     }
   },
   {
@@ -9289,12 +9671,28 @@
     "title": "SLO error budget",
     "specification": "Implement slo error budget as a distinct, discoverable operation in Cloud observability. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise slo error budget with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0417",
+        "source": "tests/v45-consolidation.test.mjs",
+        "implementation": "src/operations.mjs",
+        "result": "evidence/v45/node-tests.log",
+        "scope": "Local execution evidence only; no independent release acceptance.",
+        "observedCriterion": "Selected SLO target and remaining error budget calculated from actual successes and failures; empty window unknown.",
+        "observedOutput": {
+          "targetSuccessPercent": 95,
+          "allowedFailures": 0.8000000000000007,
+          "observedFailures": 6,
+          "remainingFailureBudget": -5.199999999999999,
+          "met": false
+        }
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Local inference SLO metric, not production SLA. New browser/PostgreSQL acceptance pending where applicable."
     }
   },
   {

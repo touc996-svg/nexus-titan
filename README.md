@@ -1,3 +1,7 @@
+# V4.5 consolidation (0.3.0-alpha.6)
+
+Original AutoML models now use the governed model and agent lifecycle. Added authenticated Cloud & DevOps measurement and portable model export. See [V4.5 consolidation](docs/V4.5-CONSOLIDATION.md) for actual test scope and open gates; this is not release acceptance.
+
 # NEXUS TITAN — V3 Alpha 3 (Batch 03)
 
 Current increment: [Native local multimodal integration, Mac validation and PostgreSQL staging](docs/V3-batch03.md), [API supplement](docs/API-v3-batch03.md), [individual capability audit](evidence/v3-batch03/capability-audit.json). Schema 5 retained. Full release acceptance remains pending.

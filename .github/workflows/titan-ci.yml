@@ -60,3 +60,4 @@ jobs:
           npm run test:browser:v3
           npm run test:browser:batch02
           npm run test:browser:live
+          npm run test:browser:v45

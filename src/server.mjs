@@ -1,3 +1,4 @@
+import {portableExport,pinnedPredict,throughputProbe,operations} from './operations.mjs'
 import {localStatus,visionAnalyze,transcribeLocal,generateLocal} from './local-intelligence.mjs'
 import {nomicList,nomicIndex,nomicSearch,groundedAnswer} from './nomic.mjs'
 import {agentCatalog,agentPlan,agentCreate,agentRead,agentTransition,agentEnqueue,agentRunRead,agentCancel,workAgentOnce} from './agents.mjs'
@@ -22,7 +23,7 @@ import {fixture} from './fixture.mjs'
 import {enqueueTraining,transitionModel,enqueueMission,inspectJob,modelResult,workOnce} from './runtime.mjs'
 const registry=JSON.parse(readFileSync(new URL('../docs/capabilities.json',import.meta.url),'utf8'))
 const dummy=passwordHash(randomBytes(20).toString('hex'))
-function modelConfig(s,u,row){const x=s.open(u.tenant+':'+row.id+':model-input',row.input_box);if(x.engine!=='titan.optimization.v1')return x;return {...x.config,architecture:row.result_box?modelResult(s,row).artifact.architecture:x.config.architecture}}
+function modelConfig(s,u,row){const x=s.open(u.tenant+':'+row.id+':model-input',row.input_box);if(x.engine==='titan.automl.v1')return {...x,architecture:row.result_box?modelResult(s,row).artifact.architecture:{kind:'automl-pending'}};if(x.engine!=='titan.optimization.v1')return x;return {...x.config,architecture:row.result_box?modelResult(s,row).artifact.architecture:x.config.architecture}}
 export function titanServer(s){
  const loginAttempts=new Map(),routeProvider=providerRouter()
  const staticPaths={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8'],'/spatial.js':['spatial.js','text/javascript; charset=utf-8'],'/webgl.js':['webgl.js','text/javascript; charset=utf-8'],'/live-context.js':['live-context.js','text/javascript; charset=utf-8']}
@@ -101,6 +102,7 @@ export function titanServer(s){
  if(path==='/api/integrations'&&req.method==='GET'){engineering();return json(200,integrationStatus())}
  if(path==='/api/integrations/mcp'&&req.method==='POST'){manager();const result=await mcpRead(body);s.audit(u.tenant,u.id,'integration.mcp_read',result.tool);return json(200,result)}
  if(path==='/api/integrations/a2a'&&req.method==='POST'){manager();const result=await a2aMessage(body);s.audit(u.tenant,u.id,'integration.a2a_message',result.messageId);return json(200,result)}
+ if(path==='/api/operations'&&req.method==='GET'){engineering();return json(200,operations(s,u,Number(url.searchParams.get('minutes')??60),Number(url.searchParams.get('target')??99)))}
  if(path==='/api/overview'&&req.method==='GET'){engineering();return json(200,overview(s,u,registry))}
  if(path==='/api/timeline'&&req.method==='GET'){engineering();return json(200,s.all('SELECT id,event,target,created FROM audit WHERE tenant=? ORDER BY id DESC LIMIT 300',u.tenant).reverse())}
  if(path==='/api/datasets'&&req.method==='GET'){engineering();return json(200,s.all('SELECT id,name,revision,digest,created FROM dataset_versions WHERE tenant=? ORDER BY created DESC',u.tenant))}
@@ -115,12 +117,15 @@ export function titanServer(s){
  if(path==='/api/reviews'&&req.method==='GET'){manager();return json(200,s.all('SELECT id,job_id,status,created,decided FROM review_tasks WHERE tenant=? ORDER BY created DESC LIMIT 200',u.tenant))}
  if(path==='/api/audit/verify'&&req.method==='GET'){manager();return json(200,s.verifyAudit(u.tenant))}
  if(path==='/api/audit'&&req.method==='GET'){manager();return json(200,s.all('SELECT id,event,target,created FROM audit WHERE tenant=? ORDER BY id DESC LIMIT 200',u.tenant))}
- const m=path.match(/^\/api\/models\/([a-f0-9-]{36})(?:\/(review|publish|revoke|predict|mission|attention|optimize))?$/)
+ const m=path.match(/^\/api\/models\/([a-f0-9-]{36})(?:\/(review|publish|revoke|predict|mission|attention|optimize|export|predict-pinned|probe))?$/)
  if(m){engineering();const [_,id,op]=m,row=s.get('SELECT * FROM models WHERE tenant=? AND id=?',u.tenant,id);requireAccess(row,'not_found',404)
   if(req.method==='GET'&&!op)return json(200,{id,status:row.status,name:row.name,revision:row.revision,result:row.result_box?modelResult(s,row):null,configuration:modelConfig(s,u,row)})
   requireAccess(req.method==='POST','method_not_allowed',405)
   if(['review','publish','revoke'].includes(op)){manager();return json(200,transitionModel(s,u,id,op))}
   if(op==='optimize'){requireAccess(row.status==='published','published_model_required',409);const original=modelConfig(s,u,row),base=modelResult(s,row);requireAccess(original.engine==='titan.numpy.v2'&&!base.optimization,'original_model_required',409);requireAccess(['lora','distill'].includes(body.mode)&&((body.mode==='lora'&&base.artifact.architecture.kind==='transformer'&&Number.isInteger(body.rank)&&body.rank>=1&&body.rank<=4)||(body.mode==='distill'&&base.artifact.architecture.kind==='mlp')),'optimization_mode');validateAny(body.config);requireAccess(body.config.engine==='titan.numpy.v2','advanced_dataset_required');return json(202,enqueueTraining(s,u,{name:body.name,previous:id,input:{engine:'titan.optimization.v1',mode:body.mode,rank:body.rank,base,original,config:body.config}}))}
+  if(op==='export'){manager();return json(200,portableExport(s,u,row,body))}
+  if(op==='predict-pinned')return json(200,pinnedPredict(s,u,row,body.features,body.expectedDigest,body.quantized===true))
+  if(op==='probe')return json(200,throughputProbe(s,u,row,body))
   if(op==='predict'){requireAccess(row.status==='published','published_model_required',409);const r=measuredPredict(s,u,row,body.features,body.quantized===true);return json(200,r)}
   if(op==='attention'){requireAccess(row.status==='published','published_model_required',409);return json(200,inspectAttention(modelResult(s,row),body.prompt))}
   if(op==='mission')return json(202,enqueueMission(s,u,id,body.features,body.requestId))

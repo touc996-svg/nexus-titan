@@ -1,3 +1,5 @@
+import {isAutoMLConfig,isAutoMLArtifact,trainAutoML,predictAutoML} from './automl-lifecycle.mjs'
+import {validateQueuedAutoML} from './automl.mjs'
 import {spawn,spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {performance} from 'node:perf_hooks'
@@ -17,8 +19,9 @@ function invoke(raw){
  requireAccess(p.status===0&&response.type==='result',response.type==='error'?response.error:'advanced_engine_failed',400)
  return response.result
 }
-export function validateAny(input){return advanced(input)?invoke({op:'validate',config:input}):validateInput(input)}
+export function validateAny(input){return isAutoMLConfig(input)?validateQueuedAutoML(input):advanced(input)?invoke({op:'validate',config:input}):validateInput(input)}
 export async function trainAny(input,signal,onCheckpoint,resume){
+ if(isAutoMLConfig(input))return trainAutoML(input,signal)
  const optimization=input?.engine==='titan.optimization.v1'
  if(!advanced(input)&&!optimization)return trainTitanModel(input,signal)
  requireAccess(!signal?.aborted,'cancelled',409)
@@ -50,12 +53,14 @@ export async function trainAny(input,signal,onCheckpoint,resume){
  })
 }
 export function predictAny(result,input,quantized=false){
+ if(isAutoMLArtifact(result))return predictAutoML(result,input,quantized)
  if(!artifactAdvanced(result))return titanPredict(result,input,quantized)
  requireAccess(sha(result.artifact)===result.artifactSha256,'artifact_integrity',409)
  const start=performance.now(),r=invoke({op:'predict',artifact:result.artifact,input,quantized})
  return {...r,artifactSha256:result.artifactSha256,totalLatencyMs:performance.now()-start,execution:'local NumPy CPU'}
 }
 export function promotionAllowed(result){
+ if(isAutoMLArtifact(result)){const r=result.manifest.results;return r.holdout.accuracy>=.8&&r.holdout.accuracy>r.baselineAccuracy}
  if(!artifactAdvanced(result))return titanPromotionAllowed(result)
  const r=result.manifest.results,k=result.artifact.architecture.kind
  return k==='transformer'?r.holdout.loss<r.baselineLoss&&r.holdout.loss<r.initialHoldout.loss:r.holdout.accuracy>=.8&&r.holdout.accuracy>r.baselineAccuracy

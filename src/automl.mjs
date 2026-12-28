@@ -56,3 +56,19 @@ add('0325','Regularized logistic baseline',{...sample,config:lc},'Original full-
 add('0327','Hyperparameter search budget',{...sample,k:3,configs:[{...lc,lambda:0},{...lc,lambda:.05},{...lc,lambda:.2}],maxFits:7},'Hard model-fit ceiling includes final fit. Deterministic candidate prefix; fold losses select winner, then holdout.',p=>{const d=dataset(p),k=int(p.k,2,5),budget=int(p.maxFits,k+1,36),cs=arr(p.configs,1,8).map(c=>({config:config(c),features:features(d.d)})),take=Math.min(cs.length,Math.floor((budget-1)/k)),r=ranked(d,cs.slice(0,take),k);return {...result(d,r[0],r,take*k),budget,skippedCandidates:cs.length-take}})
 add('0328','Successive halving',{...sample,k:2,lambdas:[0,.01,.1,.5],budgets:[10,40,80]},'Successive halving with fresh deterministic training per round at increasing epoch budgets, no holdout ranking.',p=>{const d=dataset(p),k=int(p.k,2,5),budgets=arr(p.budgets,2,4).map(x=>int(x,5,200));ok(budgets.every((x,i)=>!i||x>budgets[i-1]),'increasing_budgets');let candidates=arr(p.lambdas,2,8).map(x=>num(x,0,1));ok(new Set(candidates).size===candidates.length,'duplicate_lambda');const rounds=[];let fits=0,rank;for(const epochs of budgets){rank=ranked(d,candidates.map(lambda=>({config:{kind:'logistic',epochs,lambda},features:features(d.d)})),k);fits+=rank.length*k;rounds.push({epochs,ranking:rank.map(x=>({lambda:x.config.lambda,loss:x.loss,accuracy:x.accuracy}))});candidates=rank.slice(0,Math.ceil(rank.length/2)).map(x=>x.config.lambda)}return {...result(d,rank[0],rank,fits),rounds}})
 export const automlOperations=ops
+
+// Validate queued requests before storing them. The same operation validates again in the worker.
+export const deployableAutoMLIds=Object.freeze(['TITAN-0322','TITAN-0323','TITAN-0324','TITAN-0325','TITAN-0327','TITAN-0328'])
+export function validateQueuedAutoML(input){
+ ok(input?.engine==='titan.automl.v1'&&deployableAutoMLIds.includes(input.operation),'automl_operation')
+ const p=input.dataset;ok(p&&typeof p==='object'&&!Array.isArray(p),'dataset_shape')
+ const d=dataset(p)
+ switch(input.operation){
+ case 'TITAN-0322': {const k=int(p.k,2,5);folds(d.train,k,d.seed);config(p.config);const subsets=arr(p.subsets,2,8).map(f=>features(d.d,f));ok(new Set(subsets.map(x=>JSON.stringify(x))).size===subsets.length,'duplicate_subset');break}
+ case 'TITAN-0323': {folds(d.train,p.k,d.seed);const cs=arr(p.configs,2,4).map(config);ok(new Set(cs.map(x=>x.kind)).size===2,'distinct_algorithms_required');break}
+ case 'TITAN-0324': case 'TITAN-0325': {const c=config(p.config);ok(c.kind===(input.operation==='TITAN-0324'?'forest':'logistic'),'algorithm');features(d.d,p.features);break}
+ case 'TITAN-0327': {const k=int(p.k,2,5);folds(d.train,k,d.seed);int(p.maxFits,k+1,36);arr(p.configs,1,8).map(config);break}
+ case 'TITAN-0328': {folds(d.train,p.k,d.seed);const budgets=arr(p.budgets,2,4).map(x=>int(x,5,200)),ls=arr(p.lambdas,2,8).map(x=>num(x,0,1));ok(budgets.every((x,i)=>!i||x>budgets[i-1]),'increasing_budgets');ok(new Set(ls).size===ls.length,'duplicate_lambda');break}
+ }
+ return {dimensions:d.d,trainCount:d.train.length,holdoutCount:d.holdout.length,datasetFingerprint:d.digest}
+}

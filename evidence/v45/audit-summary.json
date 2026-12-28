@@ -1,0 +1,24 @@
+{
+  "total": 1000,
+  "priorEvidenceLinked": 185,
+  "newEvidenceLinks": 24,
+  "byRelease": {
+    "V1": {
+      "total": 300,
+      "evidenceLinked": 136
+    },
+    "V2": {
+      "total": 200,
+      "evidenceLinked": 28
+    },
+    "V3": {
+      "total": 500,
+      "evidenceLinked": 45
+    }
+  },
+  "evidenceLinked": 209,
+  "releaseAccepted": 0,
+  "nodePassed": 188,
+  "pythonPassed": 12,
+  "scope": "V1/V2 only; local evidence, independent release acceptance remains blocked."
+}
