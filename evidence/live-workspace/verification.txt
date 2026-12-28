@@ -1,0 +1,11 @@
+Local independent validation of supplied V3 Batch 03 baseline and integrated live workspace patch.
+Baseline: 92 Node.js tests + 12 Python tests passed.
+Final: 94 Node.js tests passed, 0 failed, 0 skipped; 12 Python tests passed.
+Registry: 1,000 specifications, 128 evidence-linked, 872 specified, unchanged.
+New automated checks:
+- Controlled whisper CLI fixture executed via real subprocess, real gateway multipart HTTP, WAV validation, foreign browser origin denied.
+- Conversation context bounds and historical visual scope tested.
+Syntax checks passed for public/app.js, scripts/local-speech.mjs and scripts/browser-live-workspace.py.
+Chromium attempt blocked: /usr/bin/chromium was a wrapper and /usr/lib/chromium/chromium did not exist. No browser acceptance or physical media claim.
+Actual whisper.cpp CLI/model and hardware unavailable, so actual speech inference remains unverified.
+PostgreSQL runtime unchanged; no paid resources, external model calls, or production deployment.

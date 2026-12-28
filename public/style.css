@@ -60,3 +60,5 @@
 #live-video,#live-file-preview{width:100%;height:auto;max-height:360px;object-fit:contain;background:var(--canvas);border:1px solid var(--edge);border-radius:8px;display:block;margin:10px 0}
 #chat-results article{border-bottom:1px solid var(--edge);padding:10px 0;overflow-wrap:anywhere}
 #vision-result,#nomic-results{overflow-wrap:anywhere}
+
+.live-turn-options{min-width:0;margin:12px 0;padding:12px;border:1px solid var(--edge);border-radius:10px}.live-turn-options legend{font-weight:650;padding:0 6px}.live-turn-options select{width:100%;min-width:0}#chat-results article small{display:block;margin:6px 0}

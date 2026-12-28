@@ -27,6 +27,8 @@
     "test:postgres": "sh scripts/test-postgres.sh",
     "test:browser:batch03": "python3 scripts/browser-batch03.py",
     "test:native:mac": "node scripts/mac-native-check.mjs",
-    "pg:export": "node scripts/pg-export.mjs"
+    "pg:export": "node scripts/pg-export.mjs",
+    "speech:local": "node scripts/local-speech.mjs",
+    "test:browser:live": "python3 scripts/browser-live-workspace.py"
   }
 }

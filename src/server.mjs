@@ -23,7 +23,7 @@ const dummy=passwordHash(randomBytes(20).toString('hex'))
 function modelConfig(s,u,row){const x=s.open(u.tenant+':'+row.id+':model-input',row.input_box);if(x.engine!=='titan.optimization.v1')return x;return {...x.config,architecture:row.result_box?modelResult(s,row).artifact.architecture:x.config.architecture}}
 export function titanServer(s){
  const loginAttempts=new Map(),routeProvider=providerRouter()
- const staticPaths={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8'],'/spatial.js':['spatial.js','text/javascript; charset=utf-8'],'/webgl.js':['webgl.js','text/javascript; charset=utf-8']}
+ const staticPaths={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8'],'/spatial.js':['spatial.js','text/javascript; charset=utf-8'],'/webgl.js':['webgl.js','text/javascript; charset=utf-8'],'/live-context.js':['live-context.js','text/javascript; charset=utf-8']}
  const headers={'Permissions-Policy':'camera=(self), microphone=(self), display-capture=(self)','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"}
  return createServer(async(req,res)=>{
  const json=(status,value)=>{res.writeHead(status,{...headers,'Content-Type':'application/json'});res.end(JSON.stringify(value))}
