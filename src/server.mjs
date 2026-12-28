@@ -31,7 +31,8 @@ import {integrationStatus} from './protocols.mjs'
 import * as peerOps from './priority-integrations.mjs'
 import {saveDataset,readDataset,measuredPredict,gatewayInfer,overview} from './engineering.mjs'
 import {createServer} from 'node:http'
-import {readFileSync} from 'node:fs'
+import {readFileSync,realpathSync} from 'node:fs'
+import {fileURLToPath} from 'node:url'
 import {randomBytes} from 'node:crypto'
 import {passwordMatches,passwordHash,sha} from './store.mjs'
 import {openConfiguredStore} from './configured-store.mjs'
@@ -238,7 +239,8 @@ export function titanServer(s,tls=null){
  }catch(e){if(!res.headersSent)json(e.status||500,{error:e.status?e.message:'internal_error'});else res.end()}
  })
 }
-if(process.argv[1]&&new URL(import.meta.url).pathname===process.argv[1]){
+function isMain(){try{return !!process.argv[1]&&realpathSync(fileURLToPath(import.meta.url))===realpathSync(process.argv[1])}catch{return false}}
+if(isMain()){
  const tls=privateTLS(),store=openConfiguredStore(),server=titanServer(store,tls),port=Number(process.env.PORT||8080)
  server.requestTimeout=15000;server.headersTimeout=10000;server.listen(port,process.env.TITAN_HOST||'127.0.0.1',()=>console.log('TITAN listening on',server.address().port))
  let busy=false;const lifecycle=workerLoop(store);const worker=process.env.TITAN_INLINE_WORKER==='1'?setInterval(async()=>{if(busy)return;busy=true;try{v5.tickSchedules(store);if(stopping)return;v5.tickMLOps(store);if(stopping)return;const a=await workOnce(store);if(stopping)return;const b=await workAgentOnce(store);if(stopping)return;const c=priorityOps.tickBatch(store);lifecycle.beat(a||b||c?'working':'idle')}catch{console.error('worker iteration failed');try{lifecycle.beat('error',true)}catch{}}finally{busy=false}},400):null

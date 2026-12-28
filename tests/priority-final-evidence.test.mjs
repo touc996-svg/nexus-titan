@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {randomBytes,createHash} from 'node:crypto'
-import {mkdtempSync,rmSync,writeFileSync,mkdirSync,readFileSync} from 'node:fs'
+import {mkdtempSync,rmSync,writeFileSync,mkdirSync,readFileSync,symlinkSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {spawnSync} from 'node:child_process'
@@ -30,7 +30,8 @@ test('TITAN-0264 actual standalone reproducibility script compares original trai
 })
 test('TITAN-0265 actual evidence export hashes tracked bytes, excludes untracked file and rejects fake repository',async()=>temp(d=>{
  git(d,'init','-q');writeFileSync(join(d,'package.json'),JSON.stringify({name:'nexus-titan',version:'fixture'}));mkdirSync(join(d,'evidence'));writeFileSync(join(d,'evidence','result.txt'),'actual measured result');writeFileSync(join(d,'evidence','untracked.txt'),'untracked private fixture');git(d,'add','package.json','evidence/result.txt');git(d,'-c','user.name=Fixture','-c','user.email=fixture@localhost','commit','-qm','fixture')
- const e=evidenceInventory(d);assert.equal(e.entries.length,1);assert.equal(e.entries[0].sha256,createHash('sha256').update('actual measured result').digest('hex'));assert.equal(e.entries[0].bytes,22)
+ const alias=join(d,'alias');symlinkSync(d,alias,'dir')
+ const e=evidenceInventory(alias);assert.deepEqual(e,evidenceInventory(d));assert.equal(e.entries.length,1);assert.throws(()=>sourceIdentity(join(d,'evidence')),/repository_root_required/);assert.equal(e.entries[0].sha256,createHash('sha256').update('actual measured result').digest('hex'));assert.equal(e.entries[0].bytes,22)
  writeFileSync(join(d,'package.json'),'{"name":"another-product"}');assert.throws(()=>evidenceInventory(d),/not_titan_repository/)
  log('0265',{tracked:1,untrackedExcluded:true,hash:e.entries[0].sha256,wrongRepositoryDenied:true})
 }))

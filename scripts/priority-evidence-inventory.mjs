@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto'
 import {spawnSync} from 'node:child_process'
-import {readFileSync,lstatSync} from 'node:fs'
+import {readFileSync,lstatSync,realpathSync} from 'node:fs'
 import {resolve,relative,sep} from 'node:path'
 import {pathToFileURL} from 'node:url'
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex')
@@ -10,7 +10,7 @@ function git(root,args){
 }
 export function sourceIdentity(root){
  const actual=git(root,['rev-parse','--show-toplevel'])
- if(resolve(actual)!==resolve(root))throw Error('repository_root_required')
+ if(realpathSync(actual)!==realpathSync(root))throw Error('repository_root_required')
  const config=JSON.parse(readFileSync(resolve(root,'package.json'),'utf8'))
  if(config.name!=='nexus-titan')throw Error('not_titan_repository')
  const head=git(root,['rev-parse','HEAD'])
