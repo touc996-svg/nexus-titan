@@ -1,3 +1,4 @@
+import {verificationOperations} from './verification.mjs'
 // Bounded deterministic CPU research operations. Inputs are data, never executable code.
 import {requireAccess} from './errors.mjs'
 import {sha} from './store.mjs'
@@ -142,6 +143,7 @@ add('TITAN-0541','Seasonal decomposition',{values:[10,14,10,14,10,14],period:2},
 add('TITAN-0544','Quantile forecast',{values:[1,2,3,4,5],window:5,probabilities:[.25,.5,.75]},'Empirical stationary historical quantiles over an explicit trailing window, not a calibrated conditional forecast.',p=>{
  const x=vec(p.values,2),w=int(p.window,2,x.length),q=vec(p.probabilities,1,10);ensure(q.every(v=>v>0&&v<1)&&q.every((v,i)=>!i||q[i-1]<v),'quantile_order');return {window:w,quantiles:q.map(probability=>({probability,value:quantile(x.slice(-w),probability)}))}
 })
+for(const op of verificationOperations)add(op.id,op.title,op.example,op.limit,op.run)
 export const researchCatalog=()=>Object.values(operations).map(({run,...data})=>data)
 export function researchRun(s,u,id,input){
  ensure(Object.hasOwn(operations,id),'research_operation')

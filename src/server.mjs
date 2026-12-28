@@ -1,6 +1,6 @@
 import {localStatus,visionAnalyze,transcribeLocal,generateLocal} from './local-intelligence.mjs'
 import {nomicList,nomicIndex,nomicSearch,groundedAnswer} from './nomic.mjs'
-import {agentCatalog,agentCreate,agentRead,agentTransition,agentEnqueue,agentRunRead,agentCancel,workAgentOnce} from './agents.mjs'
+import {agentCatalog,agentPlan,agentCreate,agentRead,agentTransition,agentEnqueue,agentRunRead,agentCancel,workAgentOnce} from './agents.mjs'
 import {semanticList,semanticTrain,semanticArtifact,semanticSearch} from './semantic.mjs'
 import {resetPassword} from './recovery.mjs'
 import {providerStatus,providerRouter} from './providers.mjs'
@@ -68,6 +68,7 @@ export function titanServer(s){
  if(path==='/api/nomic/answer'&&req.method==='POST'){engineering();return json(200,await groundedAnswer(s,u,body,signal))}
  if(path==='/api/research'&&req.method==='GET'){engineering();return json(200,researchCatalog())}
  if(path==='/api/research/run'&&req.method==='POST'){engineering();return json(200,researchRun(s,u,body.id,body.input))}
+ if(path==='/api/agents/plan'&&req.method==='POST'){engineering();return json(200,await agentPlan(s,u,body,signal))}
  if(path==='/api/agents'&&req.method==='GET'){engineering();return json(200,agentCatalog(s,u))}
  if(path==='/api/agents'&&req.method==='POST'){engineering();return json(201,agentCreate(s,u,body))}
  const ad=path.match(/^\/api\/agents\/([a-f0-9-]{36})(?:\/(publish|revoke|run))?$/)

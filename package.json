@@ -1,6 +1,6 @@
 {
   "name": "nexus-titan",
-  "version": "0.3.0-alpha.3",
+  "version": "0.3.0-alpha.4",
   "private": true,
   "type": "module",
   "engines": {
@@ -30,7 +30,9 @@
     "pg:export": "node scripts/pg-export.mjs",
     "speech:local": "node scripts/local-speech.mjs",
     "test:browser:live": "python3 scripts/browser-live-workspace.py",
-    "test:postgres:runtime": "node scripts/test-postgres-runtime.mjs"
+    "test:postgres:runtime": "node scripts/test-postgres-runtime.mjs",
+    "test:browser:batch04": "python3 scripts/browser-batch04.py",
+    "audit:batch04": "node scripts/audit-batch04.mjs"
   },
   "optionalDependencies": {
     "pg": "8.16.3"

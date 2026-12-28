@@ -1,0 +1,22 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> nexus-titan@0.3.0-alpha.4 test:ml
+> python3 -m unittest ml.test_engine -v
+
+test_A01_multilayer_mlp (ml.test_engine.ModelAcceptance.test_A01_multilayer_mlp) ... ok
+test_A02_convolution_shape_and_training (ml.test_engine.ModelAcceptance.test_A02_convolution_shape_and_training) ... ok
+test_A03_transformer_causal_language_learning (ml.test_engine.ModelAcceptance.test_A03_transformer_causal_language_learning) ... ok
+test_A04_training_only_tokenizer (ml.test_engine.ModelAcceptance.test_A04_training_only_tokenizer) ... ok
+test_A05_dataset_normalized_contamination (ml.test_engine.ModelAcceptance.test_A05_dataset_normalized_contamination) ... ok
+test_A06_resume_optimizer_rng_exact (ml.test_engine.ModelAcceptance.test_A06_resume_optimizer_rng_exact) ... ok
+test_A07_causal_attention_probabilities (ml.test_engine.ModelAcceptance.test_A07_causal_attention_probabilities) ... ok
+test_A08_quantized_inference_and_shape_denial (ml.test_engine.ModelAcceptance.test_A08_quantized_inference_and_shape_denial) ... ok
+test_A09_gradient_finite_difference (ml.test_engine.ModelAcceptance.test_A09_gradient_finite_difference) ... ok
+test_A10_dataset_rights_and_nonfinite (ml.test_engine.ModelAcceptance.test_A10_dataset_rights_and_nonfinite) ... ok
+test_A11_low_rank_frozen_base_adaptation (ml.test_engine.OptimizationAcceptance.test_A11_low_rank_frozen_base_adaptation) ... ok
+test_A12_distillation_student_compression (ml.test_engine.OptimizationAcceptance.test_A12_distillation_student_compression) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.942s
+
+OK

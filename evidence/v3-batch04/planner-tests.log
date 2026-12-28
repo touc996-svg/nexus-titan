@@ -1,0 +1,10 @@
+{"capabilityId":"TITAN-0085","scope":"Model response contract fixture, actual approved deterministic task execution","order":["conversion","constraint"],"configDigest":"2a8ef8ee5bbf19fc9e90c1c6d7a6c1083982066b94ef0a5de8d8d6e7c4142290","steps":[{"node":"conversion","digest":"74bc84de8949a86dbae7bd8883d8fef7bf6ce37ef7151bf3c27239bcedfae3d9"},{"node":"constraint","digest":"fcfd8762d9f6018bc503aa74af702a5d3a68fc66f2140f6228a9510f3f0b7dfe"},{"node":"report","digest":"9beeabe7c1b1e99fc065faa00618c105a3b515d742f811104c88850aea2958ab"}],"result":"completed"}
+✔ TITAN-0085 local plan proposal: bounded model order, immutable supplied inputs, manager publication, real verification workflow (432.298296ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 751.659002

@@ -11,6 +11,30 @@ before(async()=>{store=openStore(':memory:',randomBytes(32).toString('hex'));for
 after(async()=>{server.close();await once(server,'close');store.close()})
 const close=(v,e,tol=1e-8)=>assert.ok(Math.abs(v-e)<=tol,'expected '+e+' observed '+v)
 const cases=[
+['0116',o=>{close(o.value,2500);close(o.roundTripError,0)}, {to:'kg'}],
+['0117',o=>{assert.equal(o.consistent,true);assert.deepEqual(o.differences,[])}, {left:{unknown:1}}],
+['0118',o=>{assert.equal(o.satisfiable,true);assert.deepEqual(o.witness,{x:2,y:3})}, {domains:{x:[]}}],
+['0119',o=>{assert.equal(o.passed,true);assert.equal(o.comparisons.length,2)}, {relativeTolerance:-1}],
+['0120',o=>{assert.equal(o.holdsWithinDomain,false);assert.deepEqual(o.counterexample,{x:-1})}, {claim:{op:'eval'}}],
+['0121',o=>{assert.equal(o.conflictFound,true);assert.equal(o.conflict.assignment.amount,500);assert.equal(o.conflict.rules.length,2)}, {rules:[]}],
+['0122',o=>{assert.equal(o.valid,true);assert.deepEqual(o.violations,[])}, {trace:['requested',null]}],
+['0123',o=>{assert.equal(o.reachable.length,4);assert.deepEqual(o.reachable.find(x=>x.state==='done').path,['start','ready','done'])}, {maxDepth:33}],
+['0124',o=>{assert.equal(o.passed,100);assert.equal(o.failures,0)}, {property:'eval'}],
+['0125',o=>{close(o.mae,1);close(o.rmse,1);close(o.bias,0)}, {trainingEnd:4}],
+['0126',o=>{close(o.forecast,6);close(o.mae,2)}, {train:[]}],
+['0127',o=>{close(o.baseProfit,300);assert.deepEqual(o.series.map(v=>v.profit),[200,300,400])}, {factor:'arbitrary'}],
+['0128',o=>{assert.equal(o.valid,false);assert.deepEqual(o.findings,[{index:1,column:'id',issue:'type_mismatch'}])}, {columns:[{name:'__proto__',type:'string',required:true}]}],
+['0129',o=>{assert.deepEqual(o.duplicateGroups,[[0,2]]);assert.equal(o.duplicateRecords,1)}, {keys:['missing']}],
+['0130',o=>{const a=o.results.find(x=>x.column==='amount');assert.equal(a.absent,1);assert.equal(a.nulls,1);close(a.missingFraction,2/3)}, {columns:['id','id']}],
+['0134',o=>{close(o.precisionAtK,1/3);close(o.recallAtK,.5);close(o.reciprocalRank,1)}, {retrieved:['A','A']}],
+
+['0552',o=>assert.deepEqual(o.series,[{t:1,y:2},{t:3,y:6},{t:5,y:10}]),{targets:[-1]}],
+['0554',o=>{assert.deepEqual(o.values,[2,4,6,8,10]);assert.deepEqual(o.imputedIndices,[1,2])},{values:[null,2]}],
+['0556',o=>{assert.deepEqual(o.series.map(x=>x.smoothed),[1,3,3,3,1])},{window:4}],
+['0559',o=>assert.deepEqual(o.series,[{start:0,end:5,count:2,sum:6,mean:3},{start:5,end:10,count:1,sum:8,mean:8}]),{window:0}],
+['0562',o=>{assert.deepEqual(o.results.map(x=>[x.inside,x.boundary]),[[true,false],[false,false],[true,true]])},{polygon:[[0,0],[4,4],[0,4],[4,0]]}],
+['0571',o=>close(o.totalKgCO2e,90),{sources:[{id:'x',activity:-1,factor:1}]}],
+['0573',o=>{close(o.finalStorage,0);close(o.totalUnmet,2)}, {initialStorage:-1}],
 ['0501',o=>assert.deepEqual(o.entries,[[0,1,8],[1,0,15]]),{a:{rows:1,cols:2,entries:[[0,0,1],[0,0,2]]}}],
 ['0502',o=>close(o.value,1/3),{a:1,b:0}],
 ['0503',o=>close(o.value,Math.exp(-1),1e-7),{lambda:100,steps:1}],
@@ -68,3 +92,16 @@ test('research adverse numerical cases produce negative findings, not false succ
  const g=await request('research/run',{id:'TITAN-0564',input:{nodes:['A','B'],edges:[],start:'A',end:'B'}},token);assert.equal(g.output.reachable,false)
 })
 test('research catalog and unknown operations fail closed',async()=>{assert.equal(catalog.length,cases.length);await request('research',undefined,employee,403);await request('research/run',{id:'__proto__',input:{}},token,400);assert.equal((await request('research',undefined,other)).length,cases.length)})
+
+test('Formal verification returns honest negative findings and bounded scope',async()=>{
+ const v=name=>({var:name}),lit=value=>({value})
+ const run=async(id,input)=>(await request('research/run',{id:'TITAN-'+id,input},token)).output
+ const unsat=await run('0118',{domains:{x:[1,2]},constraints:[{left:v('x'),op:'gt',right:lit(3)}]});assert.equal(unsat.satisfiable,false);assert.equal(unsat.witness,null);assert.equal(unsat.explored,2)
+ const dimension=await run('0117',{left:{length:1},right:{time:1}});assert.equal(dimension.consistent,false);assert.equal(dimension.differences.length,2)
+ const tol=await run('0119',{actual:[5],expected:[4],absoluteTolerance:0,relativeTolerance:0});assert.equal(tol.passed,false)
+ const universal=await run('0120',{domains:{x:[0,1]},claim:{left:v('x'),op:'ge',right:lit(0)}});assert.equal(universal.holdsWithinDomain,true);assert.equal(universal.counterexample,null)
+ const noConflict=await run('0121',{domains:{x:[1,2]},rules:[{id:'a',when:[{left:v('x'),op:'eq',right:lit(1)}],decision:'yes'},{id:'b',when:[{left:v('x'),op:'eq',right:lit(2)}],decision:'no'}]});assert.equal(noConflict.conflictFound,false)
+ const invalidTrace=await run('0122',{trace:['requested','executed'],transitions:[['requested','approved'],['approved','executed']],requiredBefore:[['approved','executed']]});assert.equal(invalidTrace.valid,false);assert.equal(invalidTrace.violations.length,2)
+ const bounded=await run('0123',{states:['a','b','c'],transitions:[['a','b'],['b','c']],initial:'a',maxDepth:1});assert.deepEqual(bounded.notReached,['c'])
+ const temperature=await run('0116',{value:32,from:'F',to:'C'});close(temperature.value,0,1e-8)
+})

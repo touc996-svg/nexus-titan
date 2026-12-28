@@ -1,0 +1,25 @@
+{
+  "scope": "Local execution evidence; not independent release acceptance.",
+  "total": 1000,
+  "priorEvidenceLinked": 128,
+  "newEvidenceLinks": 23,
+  "evidenceLinked": 151,
+  "releaseAccepted": 0,
+  "byRelease": {
+    "V1": {
+      "total": 300,
+      "evidenceLinked": 99,
+      "releaseAccepted": 0
+    },
+    "V2": {
+      "total": 200,
+      "evidenceLinked": 7,
+      "releaseAccepted": 0
+    },
+    "V3": {
+      "total": 500,
+      "evidenceLinked": 45,
+      "releaseAccepted": 0
+    }
+  }
+}

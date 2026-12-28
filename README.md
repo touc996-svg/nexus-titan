@@ -84,3 +84,7 @@ See [V2.1 release status and limitations](docs/V2.1-RELEASE-STATUS.md), [dataset
 
 ## V3 engineering batch 01 (0.3.0-alpha.1)
 The user-supplied Mac validation patch is applied. See [V3 batch status](docs/V3-BATCH-01-STATUS.md) for the 30 new research operations, localized gateway, password reset, backup, evidence and open release gates. This is not a complete V3 release.
+
+## V3 Batch 04
+
+See [Batch 04 implementation and evidence](docs/V3-batch04.md). Bounded verification and task-order proposals; no complete-release claim.

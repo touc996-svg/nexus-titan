@@ -2189,12 +2189,31 @@
     "title": "Unit conversion verification",
     "specification": "Implement unit conversion verification as a distinct, discoverable operation in Cognitive Reasoning, Data and Knowledge. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise unit conversion verification with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0116 positive numerical reference, invalid input, authorization and reproducibility",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/verification.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch04/node-tests.log",
+        "scope": "Local SQLite and real authenticated HTTP; independent release acceptance not established.",
+        "observedCriterion": "Individual expected output asserted; malformed input rejected; unauthorized/employee requests denied; audit tenant scoped; repeat output digest matches.",
+        "observedOutput": {
+          "value": 2500,
+          "dimension": "length",
+          "baseValue": 2500,
+          "from": "km",
+          "to": "m",
+          "roundTripError": 0
+        },
+        "outputDigest": "8aa5f317decf89aaddafff05d701dbaff32ead7d77f508a391bd49a992a58c6c",
+        "durationMs": 0.16196400000001177
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Supported SI length/time/mass/volume/temperature units only. Floating point and affine temperature conversion. New PostgreSQL and independent application-domain acceptance pending."
     }
   },
   {
@@ -2204,12 +2223,27 @@
     "title": "Dimensional consistency",
     "specification": "Implement dimensional consistency as a distinct, discoverable operation in Cognitive Reasoning, Data and Knowledge. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise dimensional consistency with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0117 positive numerical reference, invalid input, authorization and reproducibility",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/verification.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch04/node-tests.log",
+        "scope": "Local SQLite and real authenticated HTTP; independent release acceptance not established.",
+        "observedCriterion": "Individual expected output asserted; malformed input rejected; unauthorized/employee requests denied; audit tenant scoped; repeat output digest matches.",
+        "observedOutput": {
+          "consistent": true,
+          "differences": []
+        },
+        "outputDigest": "fd86d2237d4647e085f0280c95444b82df9edba915730036ae593db47bd87088",
+        "durationMs": 0.1929010000000062
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Compare integer SI base dimension exponents; not symbolic equation parsing. New PostgreSQL and independent application-domain acceptance pending."
     }
   },
   {
@@ -2219,12 +2253,32 @@
     "title": "Constraint satisfiability",
     "specification": "Implement constraint satisfiability as a distinct, discoverable operation in Cognitive Reasoning, Data and Knowledge. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise constraint satisfiability with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0118 positive numerical reference, invalid input, authorization and reproducibility",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/verification.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch04/node-tests.log",
+        "scope": "Local SQLite and real authenticated HTTP; independent release acceptance not established.",
+        "observedCriterion": "Individual expected output asserted; malformed input rejected; unauthorized/employee requests denied; audit tenant scoped; repeat output digest matches.",
+        "observedOutput": {
+          "satisfiable": true,
+          "witness": {
+            "x": 2,
+            "y": 3
+          },
+          "explored": 4,
+          "totalAssignments": 6
+        },
+        "outputDigest": "a41e6105070dd319046b537c1491a4ea2959355b4ae0ee5336fee972ff57d1e6",
+        "durationMs": 0.510169000000019
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Complete finite enumeration up to 50,000 assignments, conjunction of typed comparisons only. New PostgreSQL and independent application-domain acceptance pending."
     }
   },
   {
@@ -2234,12 +2288,44 @@
     "title": "Numerical tolerance comparison",
     "specification": "Implement numerical tolerance comparison as a distinct, discoverable operation in Cognitive Reasoning, Data and Knowledge. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise numerical tolerance comparison with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0119 positive numerical reference, invalid input, authorization and reproducibility",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/verification.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch04/node-tests.log",
+        "scope": "Local SQLite and real authenticated HTTP; independent release acceptance not established.",
+        "observedCriterion": "Individual expected output asserted; malformed input rejected; unauthorized/employee requests denied; audit tenant scoped; repeat output digest matches.",
+        "observedOutput": {
+          "passed": true,
+          "comparisons": [
+            {
+              "index": 0,
+              "actual": 10.001,
+              "expected": 10,
+              "difference": 0.0009999999999994458,
+              "tolerance": 0.012,
+              "passed": true
+            },
+            {
+              "index": 1,
+              "actual": 100.02,
+              "expected": 100,
+              "difference": 0.01999999999999602,
+              "tolerance": 0.10200000000000001,
+              "passed": true
+            }
+          ]
+        },
+        "outputDigest": "44b5e5f28d34bd2c06115ccf9660f3c39f087cb74ffb0082061ba180f07589d2",
+        "durationMs": 0.33893000000000484
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Absolute plus relative tolerance against each supplied reference; not proof of model correctness. New PostgreSQL and independent application-domain acceptance pending."
     }
   },
   {
@@ -2249,12 +2335,31 @@
     "title": "Counterexample reporting",
     "specification": "Implement counterexample reporting as a distinct, discoverable operation in Cognitive Reasoning, Data and Knowledge. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise counterexample reporting with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0120 positive numerical reference, invalid input, authorization and reproducibility",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/verification.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch04/node-tests.log",
+        "scope": "Local SQLite and real authenticated HTTP; independent release acceptance not established.",
+        "observedCriterion": "Individual expected output asserted; malformed input rejected; unauthorized/employee requests denied; audit tenant scoped; repeat output digest matches.",
+        "observedOutput": {
+          "holdsWithinDomain": false,
+          "counterexample": {
+            "x": -1
+          },
+          "explored": 1,
+          "totalAssignments": 3
+        },
+        "outputDigest": "8fc94992a158e03903f82b2d5a1f74dca68eed4a4d9acb9fddd2dbb15afd198c",
+        "durationMs": 0.18773299999998017
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Search finite domain for counterexample to supplied universal comparison; no claim outside domain. New PostgreSQL and independent application-domain acceptance pending."
     }
   },
   {
@@ -2264,12 +2369,43 @@
     "title": "Rule conflict detection",
     "specification": "Implement rule conflict detection as a distinct, discoverable operation in Cognitive Reasoning, Data and Knowledge. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise rule conflict detection with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0121 positive numerical reference, invalid input, authorization and reproducibility",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/verification.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch04/node-tests.log",
+        "scope": "Local SQLite and real authenticated HTTP; independent release acceptance not established.",
+        "observedCriterion": "Individual expected output asserted; malformed input rejected; unauthorized/employee requests denied; audit tenant scoped; repeat output digest matches.",
+        "observedOutput": {
+          "conflictFound": true,
+          "conflict": {
+            "assignment": {
+              "amount": 500
+            },
+            "rules": [
+              {
+                "id": "approve",
+                "decision": "approve"
+              },
+              {
+                "id": "reject",
+                "decision": "reject"
+              }
+            ]
+          },
+          "explored": 2,
+          "totalAssignments": 3
+        },
+        "outputDigest": "29d9b2ceceb337182fc75be084af8658515b374f7b3527eb0787aba1bd4dd483",
+        "durationMs": 0.3414539999999988
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Find first conflicting decision among up to 12 matching declarative rules over finite domains; no policy enforcement. New PostgreSQL and independent application-domain acceptance pending."
     }
   },
   {
@@ -2279,12 +2415,28 @@
     "title": "Workflow invariant check",
     "specification": "Implement workflow invariant check as a distinct, discoverable operation in Cognitive Reasoning, Data and Knowledge. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise workflow invariant check with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0122 positive numerical reference, invalid input, authorization and reproducibility",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/verification.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch04/node-tests.log",
+        "scope": "Local SQLite and real authenticated HTTP; independent release acceptance not established.",
+        "observedCriterion": "Individual expected output asserted; malformed input rejected; unauthorized/employee requests denied; audit tenant scoped; repeat output digest matches.",
+        "observedOutput": {
+          "valid": true,
+          "events": 3,
+          "violations": []
+        },
+        "outputDigest": "097b35fff45e1f6fb4ac8880afae67913d3a82dbc2905f66019d999b737eabeb",
+        "durationMs": 0.28613099999995484
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Check supplied finite event trace against allowed transitions and precedence constraints; does not execute workflow. New PostgreSQL and independent application-domain acceptance pending."
     }
   },
   {
@@ -2294,12 +2446,62 @@
     "title": "Bounded state enumeration",
     "specification": "Implement bounded state enumeration as a distinct, discoverable operation in Cognitive Reasoning, Data and Knowledge. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise bounded state enumeration with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0123 positive numerical reference, invalid input, authorization and reproducibility",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/verification.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch04/node-tests.log",
+        "scope": "Local SQLite and real authenticated HTTP; independent release acceptance not established.",
+        "observedCriterion": "Individual expected output asserted; malformed input rejected; unauthorized/employee requests denied; audit tenant scoped; repeat output digest matches.",
+        "observedOutput": {
+          "reachable": [
+            {
+              "state": "start",
+              "depth": 0,
+              "path": [
+                "start"
+              ]
+            },
+            {
+              "state": "ready",
+              "depth": 1,
+              "path": [
+                "start",
+                "ready"
+              ]
+            },
+            {
+              "state": "done",
+              "depth": 2,
+              "path": [
+                "start",
+                "ready",
+                "done"
+              ]
+            },
+            {
+              "state": "error",
+              "depth": 2,
+              "path": [
+                "start",
+                "ready",
+                "error"
+              ]
+            }
+          ],
+          "notReached": [],
+          "maxDepth": 2
+        },
+        "outputDigest": "747b068aa2235c3c18336ba827793d9707bbc32c7bc9300224938bc4b785a63d",
+        "durationMs": 0.5008850000000393
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Breadth-first reachable states with shortest paths within bounded finite directed graph. New PostgreSQL and independent application-domain acceptance pending."
     }
   },
   {
@@ -2309,12 +2511,31 @@
     "title": "Property test fixture runner",
     "specification": "Implement property test fixture runner as a distinct, discoverable operation in Cognitive Reasoning, Data and Knowledge. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise property test fixture runner with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0124 positive numerical reference, invalid input, authorization and reproducibility",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/verification.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch04/node-tests.log",
+        "scope": "Local SQLite and real authenticated HTTP; independent release acceptance not established.",
+        "observedCriterion": "Individual expected output asserted; malformed input rejected; unauthorized/employee requests denied; audit tenant scoped; repeat output digest matches.",
+        "observedOutput": {
+          "samples": 100,
+          "passed": 100,
+          "failures": 0,
+          "maxError": 0,
+          "firstFailure": null,
+          "seed": 42
+        },
+        "outputDigest": "10efc6e865b3bdc76a349afa00b07b59acae49e676b019a49302791d73083c8f",
+        "durationMs": 0.3790109999999913
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Seeded bounded built-in unit conversion roundtrip test; no supplied executable code. New PostgreSQL and independent application-domain acceptance pending."
     }
   },
   {
@@ -2324,12 +2545,43 @@
     "title": "Forecast holdout backtest",
     "specification": "Implement forecast holdout backtest as a distinct, discoverable operation in Cognitive Reasoning, Data and Knowledge. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise forecast holdout backtest with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0125 positive numerical reference, invalid input, authorization and reproducibility",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/verification.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch04/node-tests.log",
+        "scope": "Local SQLite and real authenticated HTTP; independent release acceptance not established.",
+        "observedCriterion": "Individual expected output asserted; malformed input rejected; unauthorized/employee requests denied; audit tenant scoped; repeat output digest matches.",
+        "observedOutput": {
+          "samples": 2,
+          "mae": 1,
+          "rmse": 1,
+          "bias": 0,
+          "series": [
+            {
+              "time": 4,
+              "actual": 10,
+              "predicted": 9,
+              "error": -1
+            },
+            {
+              "time": 5,
+              "actual": 12,
+              "predicted": 13,
+              "error": 1
+            }
+          ]
+        },
+        "outputDigest": "de33fda1b45d28aa3ed71b6dfef6a693733abcbf1c467e9833e8be8a1532c8bf",
+        "durationMs": 0.20392699999990782
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Scores ordered externally supplied holdout predictions with strictly later timestamps; cannot prove predictions were trained without leakage. New PostgreSQL and independent application-domain acceptance pending."
     }
   },
   {
@@ -2339,12 +2591,29 @@
     "title": "Forecast naive baseline",
     "specification": "Implement forecast naive baseline as a distinct, discoverable operation in Cognitive Reasoning, Data and Knowledge. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise forecast naive baseline with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0126 positive numerical reference, invalid input, authorization and reproducibility",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/verification.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch04/node-tests.log",
+        "scope": "Local SQLite and real authenticated HTTP; independent release acceptance not established.",
+        "observedCriterion": "Individual expected output asserted; malformed input rejected; unauthorized/employee requests denied; audit tenant scoped; repeat output digest matches.",
+        "observedOutput": {
+          "forecast": 6,
+          "holdoutSize": 3,
+          "mae": 2,
+          "rmse": 2.160246899469287
+        },
+        "outputDigest": "5a6c5440641f8019a7a12f0944f4558597ccc14391fb7d6522f37cb1a4eeb8ec",
+        "durationMs": 0.16996600000004491
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Last observed value baseline fitted only on provided training data, evaluated on separately supplied holdout. New PostgreSQL and independent application-domain acceptance pending."
     }
   },
   {
@@ -2354,12 +2623,45 @@
     "title": "Scenario sensitivity analysis",
     "specification": "Implement scenario sensitivity analysis as a distinct, discoverable operation in Cognitive Reasoning, Data and Knowledge. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise scenario sensitivity analysis with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0127 positive numerical reference, invalid input, authorization and reproducibility",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/verification.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch04/node-tests.log",
+        "scope": "Local SQLite and real authenticated HTTP; independent release acceptance not established.",
+        "observedCriterion": "Individual expected output asserted; malformed input rejected; unauthorized/employee requests denied; audit tenant scoped; repeat output digest matches.",
+        "observedOutput": {
+          "baseProfit": 300,
+          "factor": "price",
+          "series": [
+            {
+              "delta": -0.1,
+              "profit": 200,
+              "change": -100
+            },
+            {
+              "delta": 0,
+              "profit": 300,
+              "change": 0
+            },
+            {
+              "delta": 0.1,
+              "profit": 400,
+              "change": 100
+            }
+          ],
+          "scope": "Projected deterministic scenario"
+        },
+        "outputDigest": "aca276854627acb9302c9291156119878e8e3da895d07585f2f91b82f292e597",
+        "durationMs": 0.20740299999999934
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "One-factor-at-a-time relative perturbation of supplied deterministic contribution model; projections, not observed financial outcomes. New PostgreSQL and independent application-domain acceptance pending."
     }
   },
   {
@@ -2369,12 +2671,34 @@
     "title": "Data table schema validation",
     "specification": "Implement data table schema validation as a distinct, discoverable operation in Cognitive Reasoning, Data and Knowledge. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise data table schema validation with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0128 positive numerical reference, invalid input, authorization and reproducibility",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/verification.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch04/node-tests.log",
+        "scope": "Local SQLite and real authenticated HTTP; independent release acceptance not established.",
+        "observedCriterion": "Individual expected output asserted; malformed input rejected; unauthorized/employee requests denied; audit tenant scoped; repeat output digest matches.",
+        "observedOutput": {
+          "valid": false,
+          "rowCount": 2,
+          "findings": [
+            {
+              "index": 1,
+              "column": "id",
+              "issue": "type_mismatch"
+            }
+          ]
+        },
+        "outputDigest": "ea7994dd903adb0a5bf25fd34898c05846bc0030062820b8d0bb2cd96596b502",
+        "durationMs": 0.24400700000001052
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Validate bounded scalar rows against explicit column type and required flags; unknown columns rejected in findings. New PostgreSQL and independent application-domain acceptance pending."
     }
   },
   {
@@ -2384,12 +2708,32 @@
     "title": "Duplicate record detection",
     "specification": "Implement duplicate record detection as a distinct, discoverable operation in Cognitive Reasoning, Data and Knowledge. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise duplicate record detection with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0129 positive numerical reference, invalid input, authorization and reproducibility",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/verification.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch04/node-tests.log",
+        "scope": "Local SQLite and real authenticated HTTP; independent release acceptance not established.",
+        "observedCriterion": "Individual expected output asserted; malformed input rejected; unauthorized/employee requests denied; audit tenant scoped; repeat output digest matches.",
+        "observedOutput": {
+          "duplicateGroups": [
+            [
+              0,
+              2
+            ]
+          ],
+          "duplicateRecords": 1
+        },
+        "outputDigest": "98f519d7e7bf6b9c2f27a3d8fceb281742260151b7c170cfefd84159d348f841",
+        "durationMs": 0.21380199999998695
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Detect exact duplicate composite keys using typed JSON scalar values; does not fuzzy-match entities or delete records. New PostgreSQL and independent application-domain acceptance pending."
     }
   },
   {
@@ -2399,12 +2743,42 @@
     "title": "Missing data diagnostics",
     "specification": "Implement missing data diagnostics as a distinct, discoverable operation in Cognitive Reasoning, Data and Knowledge. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise missing data diagnostics with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0130 positive numerical reference, invalid input, authorization and reproducibility",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/verification.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch04/node-tests.log",
+        "scope": "Local SQLite and real authenticated HTTP; independent release acceptance not established.",
+        "observedCriterion": "Individual expected output asserted; malformed input rejected; unauthorized/employee requests denied; audit tenant scoped; repeat output digest matches.",
+        "observedOutput": {
+          "rowCount": 3,
+          "results": [
+            {
+              "column": "id",
+              "absent": 0,
+              "nulls": 0,
+              "blank": 0,
+              "missingFraction": 0
+            },
+            {
+              "column": "amount",
+              "absent": 1,
+              "nulls": 1,
+              "blank": 0,
+              "missingFraction": 0.6666666666666666
+            }
+          ]
+        },
+        "outputDigest": "07e5beaac92d87e39846499e4c125737500cc4f7049ec9a3b749cc6b8aeb06d0",
+        "durationMs": 0.19971099999997932
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Report null, absent and blank-string missing values separately; no imputation. New PostgreSQL and independent application-domain acceptance pending."
     }
   },
   {
@@ -2459,12 +2833,31 @@
     "title": "Retrieval precision measurement",
     "specification": "Implement retrieval precision measurement as a distinct, discoverable operation in Cognitive Reasoning, Data and Knowledge. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise retrieval precision measurement with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0134 positive numerical reference, invalid input, authorization and reproducibility",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/verification.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch04/node-tests.log",
+        "scope": "Local SQLite and real authenticated HTTP; independent release acceptance not established.",
+        "observedCriterion": "Individual expected output asserted; malformed input rejected; unauthorized/employee requests denied; audit tenant scoped; repeat output digest matches.",
+        "observedOutput": {
+          "k": 3,
+          "hits": 1,
+          "precisionAtK": 0.3333333333333333,
+          "recallAtK": 0.5,
+          "reciprocalRank": 1,
+          "retrievedCount": 3
+        },
+        "outputDigest": "fab6f108546670636a505b980f1d83d281eed308fd2b48f6c729a54e4417a7c3",
+        "durationMs": 0.23919100000000526
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Exact labeled document IDs, precision@k, recall@k, reciprocal rank; no independent dataset certification. New PostgreSQL and independent application-domain acceptance pending."
     }
   },
   {
@@ -9205,8 +9598,41 @@
     "title": "Irregular sampling alignment",
     "specification": "Implement irregular sampling alignment as a distinct, discoverable operation in Time-series engineering. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise irregular sampling alignment with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0552 positive numerical reference, invalid input, authorization and reproducibility",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/verification.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch04/node-tests.log",
+        "scope": "Local SQLite and real authenticated HTTP; independent release acceptance not established.",
+        "observedCriterion": "Individual expected output asserted; malformed input rejected; unauthorized/employee requests denied; audit tenant scoped; repeat output digest matches.",
+        "observedOutput": {
+          "series": [
+            {
+              "t": 1,
+              "y": 2
+            },
+            {
+              "t": 3,
+              "y": 6
+            },
+            {
+              "t": 5,
+              "y": 10
+            }
+          ],
+          "method": "linear interpolation"
+        },
+        "outputDigest": "86e63058e157481aa091e38e02b41144fd0f492aab07ec0fd975d2ae38bc2fb4",
+        "durationMs": 0.22100299999999606
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Linear interpolation within strictly increasing sampled times; no extrapolation. New PostgreSQL and independent application-domain acceptance pending."
+    }
   },
   {
     "id": "TITAN-0553",
@@ -9225,8 +9651,37 @@
     "title": "Temporal gap imputation",
     "specification": "Implement temporal gap imputation as a distinct, discoverable operation in Time-series engineering. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise temporal gap imputation with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0554 positive numerical reference, invalid input, authorization and reproducibility",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/verification.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch04/node-tests.log",
+        "scope": "Local SQLite and real authenticated HTTP; independent release acceptance not established.",
+        "observedCriterion": "Individual expected output asserted; malformed input rejected; unauthorized/employee requests denied; audit tenant scoped; repeat output digest matches.",
+        "observedOutput": {
+          "values": [
+            2,
+            4,
+            6,
+            8,
+            10
+          ],
+          "imputedIndices": [
+            1,
+            2
+          ]
+        },
+        "outputDigest": "a74f4d2604f13db5a9570f5fd13f8bd247b378e838c00939081296b0fdb8c8f2",
+        "durationMs": 0.12988599999994221
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Uniformly spaced numeric samples; linearly interpolate internal nulls only; no edge extrapolation. New PostgreSQL and independent application-domain acceptance pending."
+    }
   },
   {
     "id": "TITAN-0555",
@@ -9245,8 +9700,54 @@
     "title": "Signal denoising",
     "specification": "Implement signal denoising as a distinct, discoverable operation in Time-series engineering. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise signal denoising with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0556 positive numerical reference, invalid input, authorization and reproducibility",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/verification.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch04/node-tests.log",
+        "scope": "Local SQLite and real authenticated HTTP; independent release acceptance not established.",
+        "observedCriterion": "Individual expected output asserted; malformed input rejected; unauthorized/employee requests denied; audit tenant scoped; repeat output digest matches.",
+        "observedOutput": {
+          "series": [
+            {
+              "index": 0,
+              "original": 1,
+              "smoothed": 1
+            },
+            {
+              "index": 1,
+              "original": 1,
+              "smoothed": 3
+            },
+            {
+              "index": 2,
+              "original": 7,
+              "smoothed": 3
+            },
+            {
+              "index": 3,
+              "original": 1,
+              "smoothed": 3
+            },
+            {
+              "index": 4,
+              "original": 1,
+              "smoothed": 1
+            }
+          ],
+          "window": 3
+        },
+        "outputDigest": "bbc1d5dd75d4cbb47f6e829a82ca684d6bd73bbc7e0c1f2995bd62e38ed9c326",
+        "durationMs": 0.14109299999995528
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Centered odd moving average with truncated edge windows; smooths impulses, does not separate all noise. New PostgreSQL and independent application-domain acceptance pending."
+    }
   },
   {
     "id": "TITAN-0557",
@@ -9303,8 +9804,43 @@
     "title": "Stream window aggregation",
     "specification": "Implement stream window aggregation as a distinct, discoverable operation in Time-series engineering. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise stream window aggregation with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0559 positive numerical reference, invalid input, authorization and reproducibility",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/verification.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch04/node-tests.log",
+        "scope": "Local SQLite and real authenticated HTTP; independent release acceptance not established.",
+        "observedCriterion": "Individual expected output asserted; malformed input rejected; unauthorized/employee requests denied; audit tenant scoped; repeat output digest matches.",
+        "observedOutput": {
+          "series": [
+            {
+              "start": 0,
+              "end": 5,
+              "count": 2,
+              "sum": 6,
+              "mean": 3
+            },
+            {
+              "start": 5,
+              "end": 10,
+              "count": 1,
+              "sum": 8,
+              "mean": 8
+            }
+          ],
+          "window": 5
+        },
+        "outputDigest": "2d12bb22784d7aaccdbb363e3fd40e79584047cf34c977b575969cf654ecb098",
+        "durationMs": 0.19802900000001955
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Bounded batch of event-time samples, fixed non-overlapping half-open windows; not a distributed streaming engine. New PostgreSQL and independent application-domain acceptance pending."
+    }
   },
   {
     "id": "TITAN-0560",
@@ -9333,8 +9869,52 @@
     "title": "Polygon containment",
     "specification": "Implement polygon containment as a distinct, discoverable operation in Geospatial intelligence. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise polygon containment with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0562 positive numerical reference, invalid input, authorization and reproducibility",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/verification.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch04/node-tests.log",
+        "scope": "Local SQLite and real authenticated HTTP; independent release acceptance not established.",
+        "observedCriterion": "Individual expected output asserted; malformed input rejected; unauthorized/employee requests denied; audit tenant scoped; repeat output digest matches.",
+        "observedOutput": {
+          "results": [
+            {
+              "point": [
+                2,
+                2
+              ],
+              "inside": true,
+              "boundary": false
+            },
+            {
+              "point": [
+                5,
+                1
+              ],
+              "inside": false,
+              "boundary": false
+            },
+            {
+              "point": [
+                0,
+                3
+              ],
+              "inside": true,
+              "boundary": true
+            }
+          ]
+        },
+        "outputDigest": "36a88fa49121a147ba01229df2807be4b704aef505b54b75cb3989e57351a6e6",
+        "durationMs": 0.29953199999999924
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Strictly convex ordered planar polygons only; bounded integer coordinates, boundary included, no geographic projection. New PostgreSQL and independent application-domain acceptance pending."
+    }
   },
   {
     "id": "TITAN-0563",
@@ -9451,8 +10031,41 @@
     "title": "Emission inventory calculation",
     "specification": "Implement emission inventory calculation as a distinct, discoverable operation in Environmental simulation. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise emission inventory calculation with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0571 positive numerical reference, invalid input, authorization and reproducibility",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/verification.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch04/node-tests.log",
+        "scope": "Local SQLite and real authenticated HTTP; independent release acceptance not established.",
+        "observedCriterion": "Individual expected output asserted; malformed input rejected; unauthorized/employee requests denied; audit tenant scoped; repeat output digest matches.",
+        "observedOutput": {
+          "sources": [
+            {
+              "id": "electricity",
+              "activity": 100,
+              "factor": 0.4,
+              "kgCO2e": 40
+            },
+            {
+              "id": "fuel",
+              "activity": 20,
+              "factor": 2.5,
+              "kgCO2e": 50
+            }
+          ],
+          "totalKgCO2e": 90
+        },
+        "outputDigest": "4ffc8fe079d57d907d97158844e503bd5c9310b350ffb51b8866796127408678",
+        "durationMs": 0.18709199999989323
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "User-supplied non-negative factors in kg CO2e per activity unit; not certified emission factors or compliance reporting. New PostgreSQL and independent application-domain acceptance pending."
+    }
   },
   {
     "id": "TITAN-0572",
@@ -9471,8 +10084,46 @@
     "title": "Water balance model",
     "specification": "Implement water balance model as a distinct, discoverable operation in Environmental simulation. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise water balance model with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0573 positive numerical reference, invalid input, authorization and reproducibility",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/verification.mjs; src/research.mjs; src/server.mjs",
+        "result": "evidence/v3-batch04/node-tests.log",
+        "scope": "Local SQLite and real authenticated HTTP; independent release acceptance not established.",
+        "observedCriterion": "Individual expected output asserted; malformed input rejected; unauthorized/employee requests denied; audit tenant scoped; repeat output digest matches.",
+        "observedOutput": {
+          "series": [
+            {
+              "index": 0,
+              "start": 10,
+              "inflow": 5,
+              "outflow": 3,
+              "unmet": 0,
+              "storage": 12
+            },
+            {
+              "index": 1,
+              "start": 12,
+              "inflow": 1,
+              "outflow": 15,
+              "unmet": 2,
+              "storage": 0
+            }
+          ],
+          "finalStorage": 0,
+          "totalUnmet": 2
+        },
+        "outputDigest": "b477803c2bdf135497fdf30abcd39ba07b0984866dbff55bbfc01c48a09e557e",
+        "durationMs": 0.1473519999999553
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Deterministic supplied-volume balance; negative storage is reported as unmet demand, not physical negative storage. New PostgreSQL and independent application-domain acceptance pending."
+    }
   },
   {
     "id": "TITAN-0574",
