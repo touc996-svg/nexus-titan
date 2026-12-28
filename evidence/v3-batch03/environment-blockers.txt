@@ -1,0 +1,2 @@
+Chromium executable missing in this environment; Batch 03 browser workflow not run. Mac Batch 02 screenshots imported unchanged.
+No local Ollama, Whisper, PostgreSQL binaries or authorized DSN available. Native Mac scripts supplied but not run. No new hardware or provider inference claims.

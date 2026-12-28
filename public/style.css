@@ -57,3 +57,6 @@
 .research-table th, .research-table td { padding: .45rem .65rem; border-bottom: 1px solid var(--border, #344459); text-align: left; overflow-wrap: anywhere; }
 #research-chart { width: 100%; max-width: 640px; height: auto; border-radius: 8px; }
 #research-output, #provider-output { min-width: 0; overflow-wrap: anywhere; }
+#live-video,#live-file-preview{width:100%;height:auto;max-height:360px;object-fit:contain;background:var(--canvas);border:1px solid var(--edge);border-radius:8px;display:block;margin:10px 0}
+#chat-results article{border-bottom:1px solid var(--edge);padding:10px 0;overflow-wrap:anywhere}
+#vision-result,#nomic-results{overflow-wrap:anywhere}

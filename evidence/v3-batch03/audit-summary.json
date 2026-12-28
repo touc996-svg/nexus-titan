@@ -1,0 +1,25 @@
+{
+  "scope": "Local execution/reference audit only; no independent release acceptance.",
+  "total": 1000,
+  "priorEvidenceLinked": 125,
+  "newEvidenceLinks": 3,
+  "evidenceLinked": 128,
+  "releaseAccepted": 0,
+  "byRelease": {
+    "V1": {
+      "total": 300,
+      "evidenceLinked": 83,
+      "releaseAccepted": 0
+    },
+    "V2": {
+      "total": 200,
+      "evidenceLinked": 7,
+      "releaseAccepted": 0
+    },
+    "V3": {
+      "total": 500,
+      "evidenceLinked": 38,
+      "releaseAccepted": 0
+    }
+  }
+}

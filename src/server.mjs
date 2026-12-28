@@ -1,3 +1,5 @@
+import {localStatus,visionAnalyze,transcribeLocal,generateLocal} from './local-intelligence.mjs'
+import {nomicList,nomicIndex,nomicSearch,groundedAnswer} from './nomic.mjs'
 import {agentCatalog,agentCreate,agentRead,agentTransition,agentEnqueue,agentRunRead,agentCancel,workAgentOnce} from './agents.mjs'
 import {semanticList,semanticTrain,semanticArtifact,semanticSearch} from './semantic.mjs'
 import {resetPassword} from './recovery.mjs'
@@ -22,7 +24,7 @@ function modelConfig(s,u,row){const x=s.open(u.tenant+':'+row.id+':model-input',
 export function titanServer(s){
  const loginAttempts=new Map(),routeProvider=providerRouter()
  const staticPaths={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8'],'/spatial.js':['spatial.js','text/javascript; charset=utf-8'],'/webgl.js':['webgl.js','text/javascript; charset=utf-8']}
- const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"}
+ const headers={'Permissions-Policy':'camera=(self), microphone=(self), display-capture=(self)','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"}
  return createServer(async(req,res)=>{
  const json=(status,value)=>{res.writeHead(status,{...headers,'Content-Type':'application/json'});res.end(JSON.stringify(value))}
  try{
@@ -30,8 +32,9 @@ export function titanServer(s){
  if(req.method==='GET'&&staticPaths[path]){const [name,mime]=staticPaths[path];res.writeHead(200,{...headers,'Content-Type':mime});return res.end(readFileSync(new URL('../public/'+name,import.meta.url)))}
  if(req.method==='GET'&&path==='/health')return json(200,{status:'ok',schema:5})
  requireAccess(path.startsWith('/api/'),'not_found',404)
+ const controller=new AbortController();res.once('close',()=>{if(!res.writableEnded)controller.abort()});const signal=controller.signal
  let body={}
- if(req.method==='POST'){requireAccess(req.headers['content-type']?.split(';')[0]==='application/json','json_required',415);let len=0,chunks=[];for await(const chunk of req){len+=chunk.length;requireAccess(len<=128000,'body_limit',413);chunks.push(chunk)}try{body=JSON.parse(Buffer.concat(chunks).toString())}catch{throw new ApiError('invalid_json')}requireAccess(body&&typeof body==='object'&&!Array.isArray(body),'invalid_body')}
+ if(req.method==='POST'){requireAccess(req.headers['content-type']?.split(';')[0]==='application/json','json_required',415);let len=0,chunks=[];for await(const chunk of req){len+=chunk.length;requireAccess(len<=(['/api/live/vision','/api/live/transcribe'].includes(path)?720000:128000),'body_limit',413);chunks.push(chunk)}try{body=JSON.parse(Buffer.concat(chunks).toString())}catch{throw new ApiError('invalid_json')}requireAccess(body&&typeof body==='object'&&!Array.isArray(body),'invalid_body')}
  else requireAccess(req.method==='GET','method_not_allowed',405)
  if(path==='/api/recovery/reset'&&req.method==='POST'){
   const ip=req.socket.remoteAddress,now=Date.now();for(const [k,v] of loginAttempts)if(v.until<now)loginAttempts.delete(k)
@@ -54,6 +57,14 @@ export function titanServer(s){
  const engineering=()=>requireAccess(['manager','engineer'].includes(u.role),'engineering_role_required',403),manager=()=>requireAccess(u.role==='manager','manager_required',403)
  if(path==='/api/providers'&&req.method==='GET'){engineering();return json(200,providerStatus())}
  if(path==='/api/providers/infer'&&req.method==='POST'){engineering();return json(200,await routeProvider(s,u,body))}
+ if(path==='/api/live/status'&&req.method==='GET'){engineering();return json(200,localStatus())}
+ if(path==='/api/live/vision'&&req.method==='POST'){engineering();return json(200,await visionAnalyze(s,u,body,signal))}
+ if(path==='/api/live/transcribe'&&req.method==='POST'){engineering();return json(200,await transcribeLocal(s,u,body,signal))}
+ if(path==='/api/live/chat'&&req.method==='POST'){engineering();requireAccess(body.confirm===true&&typeof body.prompt==='string'&&body.prompt.length<=4000,'local_chat_consent',403);const r=await generateLocal(u,{prompt:body.prompt,maxTokens:body.maxTokens??128,signal});s.audit(u.tenant,u.id,'live.chat',r.outputDigest);return json(200,r)}
+ if(path==='/api/nomic/indexes'&&req.method==='GET'){engineering();return json(200,nomicList(s,u))}
+ if(path==='/api/nomic/indexes'&&req.method==='POST'){manager();return json(201,await nomicIndex(s,u,body,signal))}
+ if(path==='/api/nomic/search'&&req.method==='POST'){engineering();return json(200,await nomicSearch(s,u,body,signal))}
+ if(path==='/api/nomic/answer'&&req.method==='POST'){engineering();return json(200,await groundedAnswer(s,u,body,signal))}
  if(path==='/api/research'&&req.method==='GET'){engineering();return json(200,researchCatalog())}
  if(path==='/api/research/run'&&req.method==='POST'){engineering();return json(200,researchRun(s,u,body.id,body.input))}
  if(path==='/api/agents'&&req.method==='GET'){engineering();return json(200,agentCatalog(s,u))}

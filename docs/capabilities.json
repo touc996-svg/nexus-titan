@@ -2744,12 +2744,21 @@
     "title": "Camera frame consent",
     "specification": "Implement camera frame consent as a distinct, discoverable operation in Live Voice, Vision and Generative AI. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise camera frame consent with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0153",
+        "source": "tests/local-intelligence.test.mjs",
+        "implementation": "src/local-intelligence.mjs; src/server.mjs; public/app.js",
+        "result": "evidence/v3-batch03/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Explicit per-frame authorization tested through real authenticated HTTP. Denied unconsented, stale, unauthenticated and employee requests before peer dispatch. Valid response bound to frame ID, capture timestamp and tenant audit receipt."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "HTTP fixture and genuine frame processing. Browser camera permission/hardware and genuine vision model inference not independently tested in this environment."
     }
   },
   {
@@ -2774,12 +2783,21 @@
     "title": "Image file validation",
     "specification": "Implement image file validation as a distinct, discoverable operation in Live Voice, Vision and Generative AI. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise image file validation with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0155",
+        "source": "tests/local-intelligence.test.mjs",
+        "implementation": "ml/vision_input.py; src/local-intelligence.mjs",
+        "result": "evidence/v3-batch03/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Real Pillow decoding of synthetic PNG, metadata-stripped JPEG re-encoding, dimensions and SHA-256 verified, invalid bytes rejected before dispatch."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "PNG/JPEG <=1024×1024 only; controlled peer for vision request."
     }
   },
   {
@@ -7448,12 +7466,21 @@
     "title": "Incremental embedding refresh",
     "specification": "Implement incremental embedding refresh as a distinct, discoverable operation in Knowledge platform. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise incremental embedding refresh with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0452",
+        "source": "tests/local-intelligence.test.mjs",
+        "implementation": "src/nomic.mjs; src/local-intelligence.mjs",
+        "result": "evidence/v3-batch03/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Versioned Nomic index refresh reused two unchanged chunk vectors and embedded exactly one changed chunk; old corpus refused, foreign refresh and unchanged refresh denied, previous revision preserved."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Real HTTP contract with deterministic vector fixture, not an independently validated Nomic inference run. 32 chunks per index, fixed 768 dimensions."
     }
   },
   {

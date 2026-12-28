@@ -1,10 +1,11 @@
+import {nomicTarget,groundedAnswer} from './nomic.mjs'
 import {sha,uuid} from './store.mjs'
 import {requireAccess} from './errors.mjs'
 import {researchCatalog,researchRun} from './research.mjs'
 import {search} from './knowledge.mjs'
 import {semanticSearch} from './semantic.mjs'
 import {measuredPredict} from './engineering.mjs'
-const tools=['research','knowledge','semantic','model','synthesis']
+const tools=['research','knowledge','semantic','model','synthesis','grounded']
 const researchIds=new Set(researchCatalog().map(r=>r.id))
 const safeKey=k=>typeof k==='string'&&/^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/.test(k)&&!['constructor','prototype','__proto__'].includes(k)
 const bindingKey=k=>typeof k==='string'&&(safeKey(k)||k.startsWith('input.')&&safeKey(k.slice(6)))
@@ -19,16 +20,17 @@ function validate(c){
  for(const n of c.nodes){requireAccess(object(n)&&safeKey(n.id)&&!ids.has(n.id)&&tools.includes(n.tool)&&c.toolGrants.includes(n.tool)&&object(n.args)&&Array.isArray(n.dependsOn)&&new Set(n.dependsOn).size===n.dependsOn.length&&object(n.bindings??{}),'agent_node_or_grant');ids.add(n.id)
   if(n.tool==='research')requireAccess(researchIds.has(n.args.capabilityId),'agent_research_tool')
   if(n.tool==='model')requireAccess(idOk(n.args.modelId),'agent_model_id')
-  if(n.tool==='semantic')requireAccess(idOk(n.args.indexId),'agent_semantic_index')
-  for(const [key,ref] of Object.entries(n.bindings??{})){requireAccess(bindingKey(key)&&!['capabilityId','modelId','indexId'].includes(key)&&object(ref)&&typeof ref.from==='string'&&Array.isArray(ref.path)&&ref.path.length<=6&&ref.path.every(p=>safeKey(p)||Number.isInteger(p)&&p>=0&&p<=200),'agent_binding');requireAccess(ref.from==='input'||n.dependsOn.includes(ref.from),'agent_binding_dependency')}
+  if(['semantic','grounded'].includes(n.tool))requireAccess(idOk(n.args.indexId),'agent_semantic_index')
+  if(n.tool==='grounded')requireAccess(n.args.confirm===true,'agent_local_consent')
+  for(const [key,ref] of Object.entries(n.bindings??{})){requireAccess(bindingKey(key)&&!['capabilityId','modelId','indexId','confirm'].includes(key)&&object(ref)&&typeof ref.from==='string'&&Array.isArray(ref.path)&&ref.path.length<=6&&ref.path.every(p=>safeKey(p)||Number.isInteger(p)&&p>=0&&p<=200),'agent_binding');requireAccess(ref.from==='input'||n.dependsOn.includes(ref.from),'agent_binding_dependency')}
  }
  for(const n of c.nodes)requireAccess(n.dependsOn.every(d=>ids.has(d)&&d!==n.id),'agent_dependency')
  const ordered=[],done=new Set();while(ordered.length<c.nodes.length){const ready=c.nodes.find(n=>!done.has(n.id)&&n.dependsOn.every(d=>done.has(d)));requireAccess(ready,'agent_dependency_cycle');ordered.push(ready);done.add(ready.id)}
  return {...c,nodes:ordered}
 }
 function definition(s,u,id){const r=s.get('SELECT * FROM agent_definitions WHERE tenant=? AND id=?',u.tenant,id);requireAccess(r,'not_found',404);const config=s.open(aad(u.tenant,id,'definition'),r.config_box);requireAccess(sha(config)===r.digest,'agent_definition_integrity',409);return {r,config:validate(config)}}
-function targetScope(s,u,c){for(const n of c.nodes){if(n.tool==='model')requireAccess(s.get("SELECT id FROM models WHERE tenant=? AND id=? AND status='published'",u.tenant,n.args.modelId),'agent_model_not_published',409);if(n.tool==='semantic')requireAccess(s.get('SELECT id FROM semantic_indexes WHERE tenant=? AND id=?',u.tenant,n.args.indexId),'agent_index_not_found',404)}}
-export function agentCatalog(s,u){return {tools:tools.map(tool=>({tool,scope:tool==='synthesis'?'Combine dependency results, no LLM':tool==='model'?'Approved internal published model':tool==='semantic'?'Tenant semantic index':tool==='knowledge'?'Tenant lexical retrieval':'Bounded deterministic calculation'})),definitions:s.all('SELECT id,name,revision,status,digest,created FROM agent_definitions WHERE tenant=? ORDER BY created DESC',u.tenant),runs:s.all('SELECT id,definition_id,status,attempts,created,updated,error FROM agent_runs WHERE tenant=? ORDER BY created DESC LIMIT 100',u.tenant)}}
+function targetScope(s,u,c){for(const n of c.nodes){if(n.tool==='model')requireAccess(s.get("SELECT id FROM models WHERE tenant=? AND id=? AND status='published'",u.tenant,n.args.modelId),'agent_model_not_published',409);if(n.tool==='semantic')requireAccess(s.get('SELECT id FROM semantic_indexes WHERE tenant=? AND id=?',u.tenant,n.args.indexId),'agent_index_not_found',404);if(n.tool==='grounded')nomicTarget(s,u,n.args.indexId)}}
+export function agentCatalog(s,u){return {tools:tools.map(tool=>({tool,scope:tool==='synthesis'?'Combine dependency results, no LLM':tool==='model'?'Approved internal published model':tool==='semantic'?'Tenant semantic index':tool==='knowledge'?'Tenant lexical retrieval':tool==='grounded'?'Approved local embedding and grounded text model; explicit per-run consent':'Bounded deterministic calculation'})),definitions:s.all('SELECT id,name,revision,status,digest,created FROM agent_definitions WHERE tenant=? ORDER BY created DESC',u.tenant),runs:s.all('SELECT id,definition_id,status,attempts,created,updated,error FROM agent_runs WHERE tenant=? ORDER BY created DESC LIMIT 100',u.tenant)}}
 export function agentCreate(s,u,b){
  requireAccess(typeof b.name==='string'&&b.name.trim().length>0&&b.name.length<=100,'agent_name');const config=validate(b.config);targetScope(s,u,config)
  const id=uuid();return s.tx(()=>{const parent=b.previous?definition(s,u,b.previous).r:null;requireAccess(!parent||parent.owner===u.id||u.role==='manager','agent_owner_required',403);requireAccess(!parent||parent.status!=='revoked','agent_revoked',409);requireAccess(s.get('SELECT count(*) n FROM agent_definitions WHERE tenant=?',u.tenant).n<100,'agent_definition_limit',429)
@@ -48,7 +50,7 @@ export function agentEnqueue(s,u,id,b){
  return s.tx(()=>{const prior=s.get('SELECT * FROM agent_runs WHERE tenant=? AND id=?',u.tenant,b.requestId)
  if(prior){requireAccess(prior.owner===u.id&&prior.definition_id===id&&sha(s.open(aad(u.tenant,prior.id,'input'),prior.input_box))===sha(b.input),'agent_request_conflict',409);return {id:prior.id,status:prior.status}}
  requireAccess(!s.get('SELECT id FROM agent_runs WHERE id=?',b.requestId),'agent_request_conflict',409)
- const {r,config}=definition(s,u,id);requireAccess(r.status==='published','agent_not_published',409);targetScope(s,u,config);requireAccess(s.get("SELECT count(*) n FROM agent_runs WHERE tenant=? AND status IN ('queued','running')",u.tenant).n<8,'agent_queue_limit',429);const now=Date.now()
+ const {r,config}=definition(s,u,id);requireAccess(r.status==='published','agent_not_published',409);targetScope(s,u,config);requireAccess(!config.nodes.some(n=>n.tool==='grounded')||b.input.localInferenceConsent===true,'agent_local_consent',403);requireAccess(s.get("SELECT count(*) n FROM agent_runs WHERE tenant=? AND status IN ('queued','running')",u.tenant).n<8,'agent_queue_limit',429);const now=Date.now()
  s.run("INSERT INTO agent_runs(id,tenant,definition_id,owner,status,config_digest,input_box,created,updated) VALUES(?,?,?,?,'queued',?,?,?,?)",b.requestId,u.tenant,id,u.id,r.digest,s.seal(aad(u.tenant,b.requestId,'input'),b.input),now,now);s.audit(u.tenant,u.id,'agent.run_queued',b.requestId);return {id:b.requestId,status:'queued'}})
 }
 function ownPath(value,path){let v=value;for(const k of path){requireAccess(v!==null&&typeof v==='object'&&Object.hasOwn(v,k),'agent_binding_missing');v=v[k]}return v}
@@ -72,6 +74,15 @@ export async function workAgentOnce(s){
  for(const [sequence,n] of config.nodes.entries()){
   // Yield between operations so cancellation/shutdown can be observed. No arbitrary code or external side effects.
   await new Promise(resolve=>setImmediate(resolve))
+  if(n.tool==='grounded'){
+   const prep=s.tx(()=>{const {u}=fence(s,j);requireAccess(input.localInferenceConsent===true&&Date.now()-started<config.timeoutMs,'agent_local_consent',403);const prior=stepResult(s,j,n.id);if(prior!==null)return {prior};const args={...n.args};for(const [key,ref] of Object.entries(n.bindings??{})){requireAccess(!key.startsWith('input.'),'agent_binding_target');args[key]=ownPath(ref.from==='input'?input:previous.get(ref.from),ref.path)}requireAccess(bytes(args)<=64000,'agent_arguments_limit',413);return {u,args}})
+   if(Object.hasOwn(prep,'prior')){previous.set(n.id,prep.prior);continue}
+   const controller=new AbortController(),deadline=AbortSignal.timeout(Math.max(1,config.timeoutMs-(Date.now()-started)))
+   const monitor=setInterval(()=>{try{fence(s,j)}catch{controller.abort()}},100);monitor.unref()
+   let value;try{value=await groundedAnswer(s,prep.u,prep.args,AbortSignal.any([controller.signal,deadline]))}finally{clearInterval(monitor)}
+   s.tx(()=>{fence(s,j);requireAccess(Date.now()-started<=config.timeoutMs&&bytes(value)<=64000,'agent_result_limit',409);s.run('INSERT INTO agent_run_steps VALUES(?,?,?,?,?,?,?)',j.tenant,j.id,n.id,sequence,s.seal(aad(j.tenant,j.id,'step:'+n.id),value),sha(value),Date.now());s.audit(j.tenant,j.owner,'agent.step_completed',j.id+':'+n.id)})
+   previous.set(n.id,value);continue
+  }
   const result=s.tx(()=>{const {u}=fence(s,j);requireAccess(Date.now()-started<=config.timeoutMs,'agent_timeout',409);const prior=stepResult(s,j,n.id);if(prior!==null)return prior
   requireAccess(sequence<config.maxCalls&&config.toolGrants.includes(n.tool),'agent_tool_budget',429)
   const parents=n.dependsOn.map(id=>{requireAccess(previous.has(id),'agent_dependency_missing',409);return [id,previous.get(id)]}),args={...n.args}

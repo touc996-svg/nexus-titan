@@ -1,0 +1,4 @@
+All original IDs, releases, titles, specs, acceptance criteria and all 125 prior evidence mappings retained.
+All 82 prior Node test names preserved; 92 Node and 12 Python tests passing.
+Schema 5 unchanged, original Mac screenshots identical byte-for-byte to imported patch.
+Static HTML unique IDs and new JS references verified; no new browser validation claim.

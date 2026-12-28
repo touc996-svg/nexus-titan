@@ -1,0 +1,19 @@
+{"capabilityId":"TITAN-0155","scope":"Real image decode, re-encode and HTTP fixture; no actual Moondream output claim","frameDigest":"ec2ab712d0ea37f35579e1cbb2627b9b5a84f3e5ee350b3e0b2f0f5f4352b356","width":128,"height":96}
+✔ TITAN-0155 real PNG decoding, JPEG normalization and invalid image rejected before peer (624.856901ms)
+✔ TITAN-0153 explicit current-frame consent, stale frame refusal and employee/no-session denial (132.462946ms)
+✔ Local voice WAV validation, genuine multipart HTTP contract and no silent cloud fallback (22.819139ms)
+✔ Local Qwen text adapter fixed peer, role, consent and redirect refusal (22.171488ms)
+{"scope":"Controlled vector HTTP fixture, not real learned model inference","dimensions":768,"lexical":0,"similarity":1,"graphDepth":2}
+✔ Nomic 768-dimensional index, learned-vector HTTP contract fixture and tenant isolation (56.576326ms)
+{"capabilityId":"TITAN-0452","reused":2,"embedded":1,"previous":"1140b17d-8a5f-44bb-852e-87152f6ddd27","artifactDigest":"8a3553f8257617bde57ba24035e0f3eb92988cead2508612edeaa7d4d7fb0162"}
+✔ TITAN-0452 incremental embedding refresh only changed chunks, stale index denial and preserved previous revision (14.379828ms)
+✔ Graph-grounded answer verifies exact citation quotes and rejects invented references (28.786982ms)
+✔ Governed agent performs local GraphRAG handoff, requires per-run consent, persists receipt (33.298372ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1340.241777

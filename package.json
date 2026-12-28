@@ -1,6 +1,6 @@
 {
   "name": "nexus-titan",
-  "version": "0.3.0-alpha.2",
+  "version": "0.3.0-alpha.3",
   "private": true,
   "type": "module",
   "engines": {
@@ -24,6 +24,9 @@
     "test:research": "node --test tests/research.test.mjs",
     "test:browser:batch02": "python3 scripts/browser-batch02.py",
     "demo:semantic": "python3 scripts/demo-semantic.py",
-    "test:postgres": "sh scripts/test-postgres.sh"
+    "test:postgres": "sh scripts/test-postgres.sh",
+    "test:browser:batch03": "python3 scripts/browser-batch03.py",
+    "test:native:mac": "node scripts/mac-native-check.mjs",
+    "pg:export": "node scripts/pg-export.mjs"
   }
 }

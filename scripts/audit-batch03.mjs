@@ -1,0 +1,16 @@
+import {readFileSync,writeFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+const registry=JSON.parse(readFileSync('docs/capabilities.json','utf8')),log=readFileSync('evidence/v3-batch03/node-tests.log','utf8')
+const mappings=[
+ {id:'TITAN-0153',criterion:'Explicit per-frame authorization tested through real authenticated HTTP. Denied unconsented, stale, unauthenticated and employee requests before peer dispatch. Valid response bound to frame ID, capture timestamp and tenant audit receipt.',implementation:'src/local-intelligence.mjs; src/server.mjs; public/app.js',limitations:'HTTP fixture and genuine frame processing. Browser camera permission/hardware and genuine vision model inference not independently tested in this environment.'},
+ {id:'TITAN-0155',criterion:'Real Pillow decoding of synthetic PNG, metadata-stripped JPEG re-encoding, dimensions and SHA-256 verified, invalid bytes rejected before dispatch.',implementation:'ml/vision_input.py; src/local-intelligence.mjs',limitations:'PNG/JPEG <=1024×1024 only; controlled peer for vision request.'},
+ {id:'TITAN-0452',criterion:'Versioned Nomic index refresh reused two unchanged chunk vectors and embedded exactly one changed chunk; old corpus refused, foreign refresh and unchanged refresh denied, previous revision preserved.',implementation:'src/nomic.mjs; src/local-intelligence.mjs',limitations:'Real HTTP contract with deterministic vector fixture, not an independently validated Nomic inference run. 32 chunks per index, fixed 768 dimensions.'}
+]
+for(const m of mappings){assert.ok(log.includes('✔ '+m.id+' '));const r=registry.find(x=>x.id===m.id);assert.ok(r);assert.ok(r.status==='specified'||r.evidence.some(x=>x.result==='evidence/v3-batch03/node-tests.log'));r.status='local_evidence';r.evidence=[{test:m.id,source:'tests/local-intelligence.test.mjs',implementation:m.implementation,result:'evidence/v3-batch03/node-tests.log',scope:'Local execution evidence only; not release acceptance.',observedCriterion:m.criterion}];r.releaseEligibility='blocked';r.acceptanceReview={status:'partial_local_evidence',limitations:m.limitations}}
+writeFileSync('docs/capabilities.json',JSON.stringify(registry,null,2)+'\n')
+const items=registry.map(r=>({id:r.id,release:r.release,title:r.title,implementationStatus:r.status,releaseEligible:false,acceptance:r.acceptance,evidence:r.evidence,limitations:r.acceptanceReview?.limitations??'No verified evidence mapping.'}))
+const byRelease=Object.fromEntries(['V1','V2','V3'].map(release=>{const rows=items.filter(x=>x.release===release);return [release,{total:rows.length,evidenceLinked:rows.filter(x=>x.evidence.length).length,releaseAccepted:0}]}))
+const summary={scope:'Local execution/reference audit only; no independent release acceptance.',total:1000,priorEvidenceLinked:125,newEvidenceLinks:mappings.length,evidenceLinked:items.filter(x=>x.evidence.length).length,releaseAccepted:0,byRelease}
+assert.equal(summary.evidenceLinked,128)
+writeFileSync('evidence/v3-batch03/capability-audit.json',JSON.stringify({...summary,items},null,2)+'\n')
+writeFileSync('evidence/v3-batch03/audit-summary.json',JSON.stringify(summary,null,2)+'\n');console.log(JSON.stringify(summary,null,2))

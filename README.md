@@ -1,3 +1,7 @@
+# NEXUS TITAN — V3 Alpha 3 (Batch 03)
+
+Current increment: [Native local multimodal integration, Mac validation and PostgreSQL staging](docs/V3-batch03.md), [API supplement](docs/API-v3-batch03.md), [individual capability audit](evidence/v3-batch03/capability-audit.json). Schema 5 retained. Full release acceptance remains pending.
+
 # NEXUS TITAN — V3 Alpha 2 (Batch 02)
 
 Current increment: [Batch 02 implementation, validation and blockers](docs/V3-batch02.md), [API supplement](docs/API-v3-batch02.md), [individual capability audit](evidence/v3-batch02/capability-audit.json). Schema 5; full release acceptance remains pending. Historical instructions retained below.

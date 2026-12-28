@@ -1,0 +1,29 @@
+{
+  "source": "User-supplied commit fad3907515d208af080718bea46fed166b52c14a. Four images imported without modification. Browser result is user-provided, not rerun here.",
+  "images": [
+    {
+      "path": "evidence/v3-batch02/agents-1440.png",
+      "width": 1440,
+      "height": 1658,
+      "sha256": "1b0c2ef0be9b5203f9a970b79d2452743b64ffe1abaab28cce9d1bfda59cd07a"
+    },
+    {
+      "path": "evidence/v3-batch02/agents-390.png",
+      "width": 390,
+      "height": 2755,
+      "sha256": "3a6941203d6a5fdb34a8eb3384a04fb3be39f7212250bd5ab7869f14bdda6895"
+    },
+    {
+      "path": "evidence/v3-batch02/agents-820.png",
+      "width": 820,
+      "height": 2648,
+      "sha256": "7dcbbf2615c741dda3487a2dbaf156693f84c4afc340ba4e5620d9312dc01c6b"
+    },
+    {
+      "path": "evidence/v3-batch02/semantic-1440.png",
+      "width": 1440,
+      "height": 1508,
+      "sha256": "60147752c44931922dee3f903944574aeed3ae9d28fc98e1df6aea713fdcd401"
+    }
+  ]
+}
