@@ -1,0 +1,89 @@
+import {sha,uuid} from './store.mjs'
+import {requireAccess} from './errors.mjs'
+import {researchCatalog,researchRun} from './research.mjs'
+import {search} from './knowledge.mjs'
+import {semanticSearch} from './semantic.mjs'
+import {measuredPredict} from './engineering.mjs'
+const tools=['research','knowledge','semantic','model','synthesis']
+const researchIds=new Set(researchCatalog().map(r=>r.id))
+const safeKey=k=>typeof k==='string'&&/^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/.test(k)&&!['constructor','prototype','__proto__'].includes(k)
+const bindingKey=k=>typeof k==='string'&&(safeKey(k)||k.startsWith('input.')&&safeKey(k.slice(6)))
+const idOk=x=>typeof x==='string'&&/^[a-f0-9-]{36}$/.test(x)
+const object=x=>x&&typeof x==='object'&&!Array.isArray(x)
+const bytes=x=>Buffer.byteLength(JSON.stringify(x))
+const aad=(tenant,id,kind)=>tenant+':'+id+':agent:'+kind
+function validate(c){
+ requireAccess(object(c)&&Array.isArray(c.nodes)&&c.nodes.length>=1&&c.nodes.length<=12&&Array.isArray(c.toolGrants)&&new Set(c.toolGrants).size===c.toolGrants.length&&c.toolGrants.every(x=>tools.includes(x))&&Number.isInteger(c.maxCalls)&&c.maxCalls>=c.nodes.length&&c.maxCalls<=12,'agent_budget_or_config')
+ requireAccess(Number.isInteger(c.timeoutMs)&&c.timeoutMs>=100&&c.timeoutMs<=20000&&bytes(c)<=64000,'agent_budget_or_config')
+ const ids=new Set()
+ for(const n of c.nodes){requireAccess(object(n)&&safeKey(n.id)&&!ids.has(n.id)&&tools.includes(n.tool)&&c.toolGrants.includes(n.tool)&&object(n.args)&&Array.isArray(n.dependsOn)&&new Set(n.dependsOn).size===n.dependsOn.length&&object(n.bindings??{}),'agent_node_or_grant');ids.add(n.id)
+  if(n.tool==='research')requireAccess(researchIds.has(n.args.capabilityId),'agent_research_tool')
+  if(n.tool==='model')requireAccess(idOk(n.args.modelId),'agent_model_id')
+  if(n.tool==='semantic')requireAccess(idOk(n.args.indexId),'agent_semantic_index')
+  for(const [key,ref] of Object.entries(n.bindings??{})){requireAccess(bindingKey(key)&&!['capabilityId','modelId','indexId'].includes(key)&&object(ref)&&typeof ref.from==='string'&&Array.isArray(ref.path)&&ref.path.length<=6&&ref.path.every(p=>safeKey(p)||Number.isInteger(p)&&p>=0&&p<=200),'agent_binding');requireAccess(ref.from==='input'||n.dependsOn.includes(ref.from),'agent_binding_dependency')}
+ }
+ for(const n of c.nodes)requireAccess(n.dependsOn.every(d=>ids.has(d)&&d!==n.id),'agent_dependency')
+ const ordered=[],done=new Set();while(ordered.length<c.nodes.length){const ready=c.nodes.find(n=>!done.has(n.id)&&n.dependsOn.every(d=>done.has(d)));requireAccess(ready,'agent_dependency_cycle');ordered.push(ready);done.add(ready.id)}
+ return {...c,nodes:ordered}
+}
+function definition(s,u,id){const r=s.get('SELECT * FROM agent_definitions WHERE tenant=? AND id=?',u.tenant,id);requireAccess(r,'not_found',404);const config=s.open(aad(u.tenant,id,'definition'),r.config_box);requireAccess(sha(config)===r.digest,'agent_definition_integrity',409);return {r,config:validate(config)}}
+function targetScope(s,u,c){for(const n of c.nodes){if(n.tool==='model')requireAccess(s.get("SELECT id FROM models WHERE tenant=? AND id=? AND status='published'",u.tenant,n.args.modelId),'agent_model_not_published',409);if(n.tool==='semantic')requireAccess(s.get('SELECT id FROM semantic_indexes WHERE tenant=? AND id=?',u.tenant,n.args.indexId),'agent_index_not_found',404)}}
+export function agentCatalog(s,u){return {tools:tools.map(tool=>({tool,scope:tool==='synthesis'?'Combine dependency results, no LLM':tool==='model'?'Approved internal published model':tool==='semantic'?'Tenant semantic index':tool==='knowledge'?'Tenant lexical retrieval':'Bounded deterministic calculation'})),definitions:s.all('SELECT id,name,revision,status,digest,created FROM agent_definitions WHERE tenant=? ORDER BY created DESC',u.tenant),runs:s.all('SELECT id,definition_id,status,attempts,created,updated,error FROM agent_runs WHERE tenant=? ORDER BY created DESC LIMIT 100',u.tenant)}}
+export function agentCreate(s,u,b){
+ requireAccess(typeof b.name==='string'&&b.name.trim().length>0&&b.name.length<=100,'agent_name');const config=validate(b.config);targetScope(s,u,config)
+ const id=uuid();return s.tx(()=>{const parent=b.previous?definition(s,u,b.previous).r:null;requireAccess(!parent||parent.owner===u.id||u.role==='manager','agent_owner_required',403);requireAccess(!parent||parent.status!=='revoked','agent_revoked',409);requireAccess(s.get('SELECT count(*) n FROM agent_definitions WHERE tenant=?',u.tenant).n<100,'agent_definition_limit',429)
+ s.run('INSERT INTO agent_definitions VALUES(?,?,?,?,?,?,?,?,?,?)',id,u.tenant,u.id,b.name.trim(),parent?.id??null,parent?parent.revision+1:1,'draft',s.seal(aad(u.tenant,id,'definition'),config),sha(config),Date.now());s.audit(u.tenant,u.id,'agent.created',id);return {id,status:'draft',revision:parent?parent.revision+1:1}})
+}
+export function agentRead(s,u,id){const {r,config}=definition(s,u,id);return {id,name:r.name,revision:r.revision,previous:r.previous,status:r.status,digest:r.digest,config}}
+export function agentTransition(s,u,id,op){
+ requireAccess(u.role==='manager','manager_required',403)
+ return s.tx(()=>{const {r,config}=definition(s,u,id);requireAccess((op==='publish'&&r.status==='draft')||(op==='revoke'&&['draft','published'].includes(r.status)),'agent_transition',409)
+ if(op==='publish')targetScope(s,u,config)
+ const status=op==='publish'?'published':'revoked';s.run('UPDATE agent_definitions SET status=? WHERE tenant=? AND id=?',status,u.tenant,id)
+ if(op==='revoke')s.run("UPDATE agent_runs SET status='cancelled',lease=NULL,updated=? WHERE tenant=? AND definition_id=? AND status IN ('queued','running')",Date.now(),u.tenant,id)
+ s.audit(u.tenant,u.id,'agent.'+status,id);return {id,status}})
+}
+export function agentEnqueue(s,u,id,b){
+ requireAccess(idOk(b.requestId)&&object(b.input)&&bytes(b.input)<=64000,'agent_run_input')
+ return s.tx(()=>{const prior=s.get('SELECT * FROM agent_runs WHERE tenant=? AND id=?',u.tenant,b.requestId)
+ if(prior){requireAccess(prior.owner===u.id&&prior.definition_id===id&&sha(s.open(aad(u.tenant,prior.id,'input'),prior.input_box))===sha(b.input),'agent_request_conflict',409);return {id:prior.id,status:prior.status}}
+ requireAccess(!s.get('SELECT id FROM agent_runs WHERE id=?',b.requestId),'agent_request_conflict',409)
+ const {r,config}=definition(s,u,id);requireAccess(r.status==='published','agent_not_published',409);targetScope(s,u,config);requireAccess(s.get("SELECT count(*) n FROM agent_runs WHERE tenant=? AND status IN ('queued','running')",u.tenant).n<8,'agent_queue_limit',429);const now=Date.now()
+ s.run("INSERT INTO agent_runs(id,tenant,definition_id,owner,status,config_digest,input_box,created,updated) VALUES(?,?,?,?,'queued',?,?,?,?)",b.requestId,u.tenant,id,u.id,r.digest,s.seal(aad(u.tenant,b.requestId,'input'),b.input),now,now);s.audit(u.tenant,u.id,'agent.run_queued',b.requestId);return {id:b.requestId,status:'queued'}})
+}
+function ownPath(value,path){let v=value;for(const k of path){requireAccess(v!==null&&typeof v==='object'&&Object.hasOwn(v,k),'agent_binding_missing');v=v[k]}return v}
+function stepResult(s,j,n){const r=s.get('SELECT result_box,digest FROM agent_run_steps WHERE tenant=? AND run_id=? AND node_id=?',j.tenant,j.id,n);if(!r)return null;const value=s.open(aad(j.tenant,j.id,'step:'+n),r.result_box);requireAccess(sha(value)===r.digest,'agent_step_integrity',409);return value}
+function call(s,u,n,args,parents){
+ if(n.tool==='research')return researchRun(s,u,args.capabilityId,args.input)
+ if(n.tool==='knowledge')return search(s,u,args)
+ if(n.tool==='semantic')return semanticSearch(s,u,args)
+ if(n.tool==='model'){const row=s.get('SELECT * FROM models WHERE tenant=? AND id=?',u.tenant,args.modelId);return measuredPredict(s,u,row,args.features,args.quantized===true)}
+ return {dependencies:parents.map(([id,result])=>({id,digest:sha(result),output:result})),scope:'Structured synthesis of actual dependency results; no language-model conclusion.'}
+}
+function claim(s){return s.tx(()=>{const now=Date.now()
+ s.run("UPDATE agent_runs SET status='failed',error='retry_exhausted',lease=NULL,updated=? WHERE status='running' AND lease_until<? AND attempts>=3",now,now)
+ const j=s.get("SELECT * FROM agent_runs r WHERE (r.status='queued' OR (r.status='running' AND r.lease_until<? AND r.attempts<3)) AND NOT EXISTS(SELECT 1 FROM agent_runs q WHERE q.tenant=r.tenant AND q.status='running' AND q.lease_until>=?) ORDER BY r.created,r.id LIMIT 1",now,now);if(!j)return null
+ const lease=uuid();s.run("UPDATE agent_runs SET status='running',lease=?,lease_until=?,attempts=attempts+1,updated=? WHERE id=?",lease,now+30000,now,j.id);return {...j,lease}})}
+function fence(s,j){requireAccess(s.get("SELECT id FROM agent_runs WHERE tenant=? AND id=? AND status='running' AND lease=? AND lease_until>=?",j.tenant,j.id,j.lease,Date.now()),'agent_lease_lost',409);const u=s.get("SELECT * FROM users WHERE tenant=? AND id=? AND active=1 AND role IN ('manager','engineer')",j.tenant,j.owner);requireAccess(u,'agent_owner_revoked',403);const {r,config}=definition(s,u,j.definition_id);requireAccess(r.status==='published'&&r.digest===j.config_digest,'agent_definition_revoked',409);return {u,config}}
+export async function workAgentOnce(s){
+ const j=claim(s);if(!j)return false
+ try{
+ const {config}=s.tx(()=>fence(s,j)),started=Date.now(),input=s.open(aad(j.tenant,j.id,'input'),j.input_box),previous=new Map()
+ for(const [sequence,n] of config.nodes.entries()){
+  // Yield between operations so cancellation/shutdown can be observed. No arbitrary code or external side effects.
+  await new Promise(resolve=>setImmediate(resolve))
+  const result=s.tx(()=>{const {u}=fence(s,j);requireAccess(Date.now()-started<=config.timeoutMs,'agent_timeout',409);const prior=stepResult(s,j,n.id);if(prior!==null)return prior
+  requireAccess(sequence<config.maxCalls&&config.toolGrants.includes(n.tool),'agent_tool_budget',429)
+  const parents=n.dependsOn.map(id=>{requireAccess(previous.has(id),'agent_dependency_missing',409);return [id,previous.get(id)]}),args={...n.args}
+  for(const [key,ref] of Object.entries(n.bindings??{})){const value=ownPath(ref.from==='input'?input:previous.get(ref.from),ref.path);if(key.startsWith('input.')){requireAccess(n.tool==='research'&&object(args.input),'agent_binding_target');args.input={...args.input,[key.slice(6)]:value}}else args[key]=value}
+  requireAccess(bytes(args)<=64000,'agent_arguments_limit',413)
+  const value=call(s,u,n,args,parents);requireAccess(Date.now()-started<=config.timeoutMs,'agent_timeout',409);requireAccess(bytes(value)<=64000,'agent_result_limit',413)
+  s.run('INSERT INTO agent_run_steps VALUES(?,?,?,?,?,?,?)',j.tenant,j.id,n.id,sequence,s.seal(aad(j.tenant,j.id,'step:'+n.id),value),sha(value),Date.now());s.audit(j.tenant,j.owner,'agent.step_completed',j.id+':'+n.id);return value})
+  previous.set(n.id,result)
+ }
+ s.tx(()=>{fence(s,j);const report={steps:[...previous].map(([id,result])=>({id,resultDigest:sha(result)})),final:previous.get(config.nodes.at(-1).id),externalActions:0,mode:'bounded tool DAG, deterministic handoffs, operator-approved definition'};s.run("UPDATE agent_runs SET status='completed',lease=NULL,result_box=?,updated=? WHERE tenant=? AND id=?",s.seal(aad(j.tenant,j.id,'report'),report),Date.now(),j.tenant,j.id);s.audit(j.tenant,j.owner,'agent.run_completed',j.id)})
+ }catch(e){s.tx(()=>{const r=s.get("SELECT id FROM agent_runs WHERE tenant=? AND id=? AND lease=? AND status='running'",j.tenant,j.id,j.lease);if(r){s.run("UPDATE agent_runs SET status='failed',lease=NULL,error=?,updated=? WHERE tenant=? AND id=?",e.status?e.message:'agent_execution_failed',Date.now(),j.tenant,j.id);s.audit(j.tenant,j.owner,'agent.run_failed',j.id)}})}
+ return true
+}
+export function agentRunRead(s,u,id){const j=s.get('SELECT * FROM agent_runs WHERE tenant=? AND id=?',u.tenant,id);requireAccess(j,'not_found',404);return {id,status:j.status,definitionId:j.definition_id,attempts:j.attempts,error:j.error,steps:s.all('SELECT node_id,sequence,digest,created FROM agent_run_steps WHERE tenant=? AND run_id=? ORDER BY sequence',u.tenant,id).map(r=>({...r,result:stepResult(s,j,r.node_id)})),report:j.result_box?s.open(aad(u.tenant,id,'report'),j.result_box):null}}
+export function agentCancel(s,u,id){return s.tx(()=>{const j=s.get('SELECT * FROM agent_runs WHERE tenant=? AND id=?',u.tenant,id);requireAccess(j,'not_found',404);requireAccess(j.owner===u.id||u.role==='manager','agent_owner_required',403);requireAccess(['queued','running'].includes(j.status),'agent_cancel_conflict',409);s.run("UPDATE agent_runs SET status='cancelled',lease=NULL,updated=? WHERE tenant=? AND id=?",Date.now(),u.tenant,id);s.audit(u.tenant,u.id,'agent.run_cancelled',id);return {id,status:'cancelled'}})}

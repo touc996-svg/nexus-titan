@@ -1,3 +1,4 @@
+import {geminiRouter,geminiStatus} from './gemini.mjs'
 import {requireAccess,ApiError} from './errors.mjs'
 import {sha} from './store.mjs'
 import {performance} from 'node:perf_hooks'
@@ -10,10 +11,12 @@ function config(){const raw=process.env.TITAN_OLLAMA_URL,model=process.env.TITAN
  requireAccess(/^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,100}$/.test(model)&&!/(?:cloud|remote)/i.test(model),'ollama_model_invalid',409)
  return {url,model}
 }
-export function providerStatus(){try{const c=config();return {ollama:{configured:!!c,model:c?.model??null,scope:'Operator attests local-only model and network isolation; loopback, no automatic download or direct external call.'},gemini:{configured:false,reason:'External provider cost authorization and credentials required'}}}catch{return {ollama:{configured:false,reason:'Invalid operator configuration'},gemini:{configured:false}}}}
+export function providerStatus(){try{const c=config();return {ollama:{configured:!!c,model:c?.model??null,scope:'Operator attests local-only model and network isolation; loopback, no automatic download or direct external call.'},gemini:geminiStatus()}}catch{return {ollama:{configured:false,reason:'Invalid operator configuration'},gemini:geminiStatus()}}}
 export function providerRouter(){
+ const gemini=geminiRouter()
  const active=new Set(),windows=new Map()
  return async(s,u,b)=>{
+ if(b.provider==='gemini')return gemini(s,u,b)
  const c=config();requireAccess(c,'ollama_not_configured',409)
  requireAccess(b.provider==='ollama'&&b.confirm===true&&b.model===c.model,'provider_approval_required',403)
  requireAccess(typeof b.prompt==='string'&&b.prompt.trim().length>0&&b.prompt.length<=4000,'prompt_limit')

@@ -1,0 +1,60 @@
+{
+  "dataset": "datasets/semantic-demo/corpus.json",
+  "datasetSha256": "c9e9b244e62516072f9bf384b44966f4088f3f42dc569b55a679f37a07fbc0fd",
+  "license": "CC0-1.0 synthetic",
+  "architecture": "skip-gram full softmax, paired trainable embedding and output matrices",
+  "parameters": 336,
+  "seed": 123,
+  "hyperparameters": {
+    "epochs": 18,
+    "dimensions": 12,
+    "batchSize": 128,
+    "learningRate": 0.8,
+    "contextWindow": 2
+  },
+  "dependencies": {
+    "python": "3.12.16",
+    "numpy": "2.3.5"
+  },
+  "hardware": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "cpuCount": 9,
+    "device": "CPU"
+  },
+  "artifact": "evidence/v3-batch02/semantic-weights.json",
+  "artifactSha256": "3e1050519588043d6364af83cfd1ba8dff010f6716f229e542921c86c99912b8",
+  "observed": {
+    "seed": 123,
+    "dimensions": 12,
+    "epochs": 18,
+    "tokens": 844,
+    "pairs": 3352,
+    "initialLoss": 2.6605078689228465,
+    "loss": 1.6019173425267592,
+    "history": [
+      2.293594734053325,
+      1.8534587417469877,
+      1.7271081869005471,
+      1.6729543263528956,
+      1.6482594837677575,
+      1.6297908808045753,
+      1.6171563054803322,
+      1.615092015359735,
+      1.605098430019873,
+      1.6203602349181874,
+      1.6177287439303014,
+      1.6041116019548607,
+      1.6111213321181581,
+      1.6157739565679432,
+      1.6116739969019682,
+      1.5997539949794417,
+      1.595920350298822,
+      1.6019173425267592
+    ],
+    "durationMs": 80.95461499999601,
+    "scope": "original random initialization and supervised context prediction; training loss only, no independent semantic generalization claim"
+  },
+  "evaluation": "training context prediction cross entropy; separate HTTP semantic fixture tests, not independent holdout",
+  "limitations": "No independent semantic generalization benchmark, no GPU, no pretrained model, no production privacy certification. Runtime measurement varies."
+}

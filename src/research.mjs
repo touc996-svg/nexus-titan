@@ -113,6 +113,35 @@ add('TITAN-0551','Event time ordering',{events:[{id:'late',time:20},{id:'early',
 add('TITAN-0567','Distance matrix estimation',{coordinates:[[0,0],[0,1],[1,0]]},'Great-circle haversine distance in kilometres using mean spherical Earth radius 6371.0088 km; not road routing.',p=>{
  const a=arr(p.coordinates,1,64).map(v=>{ensure(Array.isArray(v)&&v.length===2,'coordinate_shape');return [num(v[0],-90,90),num(v[1],-180,180)].map(x=>x*Math.PI/180)}),r=6371.0088;return {unit:'km',matrix:a.map(([lat,lon])=>a.map(([la,lo])=>{const h=Math.sin((la-lat)/2)**2+Math.cos(lat)*Math.cos(la)*Math.sin((lo-lon)/2)**2;return 2*r*Math.asin(Math.sqrt(Math.max(0,Math.min(1,h))))}))}
 })
+add('TITAN-0521','Linear program solver',{objective:[3,2],bounds:[[0,4],[0,4]],a:[[1,1],[1,0]],b:[4,2]},'Bounded two-variable linear program, finite rectangular bounds; vertex enumeration with numerical tolerance.',p=>{
+ const c=vec(p.objective,2,2),bounds=arr(p.bounds,2,2).map(x=>vec(x,2,2)),a=arr(p.a,0,32).map(x=>vec(x,2,2)),b=vec(p.b,0,32);ensure(a.length===b.length&&bounds.every(x=>x[0]<x[1]),'constraint_shape')
+ const rows=[...a,[1,0],[-1,0],[0,1],[0,-1]],rhs=[...b,bounds[0][1],-bounds[0][0],bounds[1][1],-bounds[1][0]];let best=null,count=0
+ for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++){const [x,y]=rows[i],[z,w]=rows[j],d=x*w-y*z;if(Math.abs(d)<1e-12)continue;const point=[(rhs[i]*w-y*rhs[j])/d,(x*rhs[j]-rhs[i]*z)/d];if(!rows.every((r,k)=>dot(r,point)<=rhs[k]+1e-8))continue;count++;const value=dot(c,point);if(!best||value>best.value)best={point,value}}
+ return {status:best?'optimal_within_tolerance':'no_feasible_vertex_found',point:best?.point??null,value:best?.value??null,feasibleVertices:count}
+})
+add('TITAN-0522','Integer program solver',{objective:[3,2],upper:[4,4],a:[[1,1],[1,0]],b:[4,2]},'Exact enumeration of nonnegative bounded integer variables, at most 100,000 candidates.',p=>{
+ const c=vec(p.objective,1,6),u=arr(p.upper,c.length,c.length).map(v=>int(v,0,100)),a=arr(p.a,0,32).map(x=>vec(x,c.length,c.length)),b=vec(p.b,0,32);ensure(a.length===b.length&&u.reduce((v,x)=>v*(x+1),1)<=100000,'enumeration_budget');ensure([...c,...a.flat(),...b].every(Number.isSafeInteger),'integer_coefficients_required');let best=null,examined=0
+ function rec(x){if(x.length<c.length){for(let i=0;i<=u[x.length];i++)rec([...x,i]);return}examined++;if(a.some((r,i)=>dot(r,x)>b[i]))return;const value=dot(c,x);if(!best||value>best.value)best={point:x,value}}
+ rec([]);return {status:best?'optimal':'infeasible',point:best?.point??null,value:best?.value??null,examined}
+})
+add('TITAN-0529','Dual bound calculation',{a:[[1,1],[1,0]],b:[4,2],objective:[3,2],dual:[2,1]},'Verifies weak-duality upper bound for max c·x, Ax≤b, x≥0; only verified dual feasible vectors produce bounds.',p=>{
+ const a=matrix(p.a),b=vec(p.b,a.length,a.length),c=vec(p.objective,a[0].length,a[0].length),y=vec(p.dual,a.length,a.length);ensure(y.every(v=>v>=0),'negative_dual');const slack=c.map((v,j)=>a.reduce((t,r,i)=>t+r[j]*y[i],0)-v),valid=slack.every(v=>v>=0);return {dualFeasible:valid,slack,upperBound:valid?dot(b,y):null}
+})
+add('TITAN-0531','Discrete event simulator',{arrivals:[0,1,5],services:[3,2,1]},'Deterministic nonpreemptive single-server FCFS; supplied ordered arrivals and service durations.',p=>{
+ const a=vec(p.arrivals),s=vec(p.services,a.length,a.length);ensure(a.every((v,i)=>v>=0&&(!i||v>=a[i-1]))&&s.every(v=>v>0),'invalid_event_schedule');let end=0;const events=a.map((arrival,i)=>{const start=Math.max(arrival,end);end=start+s[i];return {arrival,start,departure:end,wait:start-arrival}});return {events,meanWait:mean(events.map(v=>v.wait)),makespan:end}
+})
+add('TITAN-0534','Queue equilibrium comparison',{arrival:2,service:4,observedMeanWait:.3},'M/M/1 stationary queue formulas; exponential IID arrivals/services assumed; compares supplied observed wait.',p=>{
+ const l=num(p.arrival,0,1e6),m=num(p.service,1e-6,1e6),observed=num(p.observedMeanWait,0,1e6);ensure(l<m,'unstable_queue');const utilization=l/m,meanWait=l/(m*(m-l));return {utilization,meanWait,meanSystemTime:1/(m-l),meanQueueLength:l*meanWait,observedMeanWait:observed,absoluteDifference:Math.abs(observed-meanWait)}
+})
+add('TITAN-0535','System dynamics stocks',{initial:10,inflows:[3,2,0],outflows:[1,4,2]},'Discrete single-stock mass balance; rejects negative stock and negative flows.',p=>{
+ let stock=num(p.initial,0,1e6);const i=vec(p.inflows),o=vec(p.outflows,i.length,i.length);ensure([...i,...o].every(v=>v>=0),'negative_flow');const series=[stock];for(let j=0;j<i.length;j++){stock+=i[j]-o[j];ensure(stock>=0,'stock_underflow');series.push(stock)}return {series,final:stock,totalIn:i.reduce((a,b)=>a+b,0),totalOut:o.reduce((a,b)=>a+b,0),balanceError:stock-p.initial-i.reduce((a,b)=>a+b,0)+o.reduce((a,b)=>a+b,0)}
+})
+add('TITAN-0541','Seasonal decomposition',{values:[10,14,10,14,10,14],period:2},'Additive seasonal decomposition with linear least-squares trend on complete cycles; no missing data.',p=>{
+ const x=vec(p.values,4),k=int(p.period,2,32);ensure(x.length%k===0&&x.length>=2*k,'complete_cycles_required');const cycles=Array.from({length:x.length/k},(_,i)=>mean(x.slice(i*k,(i+1)*k))),t=cycles.map((_,i)=>i*k+(k-1)/2),tm=mean(t),ym=mean(cycles),d=t.map(v=>v-tm),slope=dot(d,cycles.map(v=>v-ym))/dot(d,d),trend=x.map((_,i)=>ym+slope*(i-tm)),seasonality=Array.from({length:k},(_,j)=>mean(x.flatMap((v,i)=>i%k===j?[v-trend[i]]:[]))),residual=x.map((v,i)=>v-trend[i]-seasonality[i%k]);return {trend,seasonality,residual}
+})
+add('TITAN-0544','Quantile forecast',{values:[1,2,3,4,5],window:5,probabilities:[.25,.5,.75]},'Empirical stationary historical quantiles over an explicit trailing window, not a calibrated conditional forecast.',p=>{
+ const x=vec(p.values,2),w=int(p.window,2,x.length),q=vec(p.probabilities,1,10);ensure(q.every(v=>v>0&&v<1)&&q.every((v,i)=>!i||q[i-1]<v),'quantile_order');return {window:w,quantiles:q.map(probability=>({probability,value:quantile(x.slice(-w),probability)}))}
+})
 export const researchCatalog=()=>Object.values(operations).map(({run,...data})=>data)
 export function researchRun(s,u,id,input){
  ensure(Object.hasOwn(operations,id),'research_operation')

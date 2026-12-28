@@ -1,0 +1,10 @@
+{"scope":"synthetic corpus, no generalization claim","initialLoss":2.6605078689228474,"finalLoss":1.5992474168806343,"semanticNonLexical":0.6776744802746423,"unrelated":-0.711393756845117,"graphHops":3,"artifactDigest":"64ac9686458eaa07e0c0790229c71ab9509a164d2f34529fef5cec7563740350"}
+✔ original skip-gram embedding training and semantic retrieval, graph path provenance, consent and tenant isolation (571.210729ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 994.590836

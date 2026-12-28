@@ -1,0 +1,23 @@
+✔ TITAN-0079 agent definition create: positive persistence, tenant denial and invalid definition (257.292623ms)
+✔ TITAN-0080 agent version publication: manager approval, immutable revisions and revocation (25.026873ms)
+✔ TITAN-0081 permission manifest explicit allowed tools and unknown grant denied (7.43187ms)
+✔ TITAN-0082 bounded budget allocation rejects impossible timeout and input budgets (5.856186ms)
+✔ TITAN-0084 agent tool grant validation denies ungranted tool and nonexistent target (6.383967ms)
+✔ TITAN-0086 dependency cycle detection and stable topological order (6.642075ms)
+✔ TITAN-0091 call quota rejects over-budget graph; actual invocation count bounded (18.943275ms)
+{"capabilityId":"TITAN-0092","status":"completed","trace":[{"id":"estimate","digest":"191c5fec36922b84c1a9a4501a4fd4e41fdb0983f7a61b374d6e51c21ec31a9c"},{"id":"verify","digest":"ec24051d293c535e8bc9467829cc265ef0375e975fd954e587c912394dac2512"},{"id":"report","digest":"1b830411ff0990cdd3b2aae68adfee59f36701896564af9b20ec7cfd3fe1290e"}]}
+✔ TITAN-0092 execution trace: persisted ordered steps, content digests, network tenant denial (14.673062ms)
+✔ TITAN-0095 dependency handoff passes prior forecast into numerical sum and rejects unauthorized references (14.687209ms)
+✔ TITAN-0097 structured result synthesis combines actual dependency outputs and stops on invalid input (9.927805ms)
+✔ TITAN-0098 run replay recovers persisted steps without duplicate execution; idempotency conflict (15.68747ms)
+✔ TITAN-0099 one active workflow per tenant across worker claims and cancellation (22.479958ms)
+{"scope":"Original local classifier trained, reviewed, published and used through governed workflow; revoked model refused","modelId":"955befaa-b489-47a7-a52a-6b2e42208e7a","result":{"artifactSha256":"08e8f90328e2a86544378ef45676c1632e7fbe39d9ed079a6276a6949657bcbc","probability":0.9999772345905762,"class":1,"quantized":true,"latencyMs":0.029033000000026732,"execution":"local CPU; no external model"},"receipt":"45188f2882a899d011ba0b858e64a956b3e041d383dd9b320b476e40f7730c79"}
+✔ Actual original model training, published model agent inference, foreign model denial and revocation at execution (74.244356ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1016.85002

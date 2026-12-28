@@ -1,0 +1,1 @@
+PostgreSQL native binaries unavailable. Candidate schema and integration harness were authored but NOT applied or run. Production PostgreSQL runtime/driver migration remains outstanding.

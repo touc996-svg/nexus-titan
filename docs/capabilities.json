@@ -1453,12 +1453,21 @@
     "title": "Agent definition create",
     "specification": "Implement agent definition create as a distinct, discoverable operation in Multi-Agent Intelligence and Execution. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise agent definition create with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0079",
+        "source": "tests/agents.test.mjs",
+        "implementation": "src/agents.mjs",
+        "result": "evidence/v3-batch02/node-tests.log",
+        "scope": "Local execution only; not release acceptance.",
+        "observedCriterion": "Draft created, configuration persisted with verified digest; cross-tenant read 404, empty name 400, employee 403."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Bounded approved local DAG, not an open-ended LLM agent. Local SQLite/HTTP execution; no independent production or browser certification. Timeout is cooperative between tool steps."
     }
   },
   {
@@ -1468,12 +1477,21 @@
     "title": "Agent version publish",
     "specification": "Implement agent version publish as a distinct, discoverable operation in Multi-Agent Intelligence and Execution. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise agent version publish with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0080",
+        "source": "tests/agents.test.mjs",
+        "implementation": "src/agents.mjs",
+        "result": "evidence/v3-batch02/node-tests.log",
+        "scope": "Local execution only; not release acceptance.",
+        "observedCriterion": "Manager publishes version; next version linked without overwriting prior; engineer publication 403, unpublished execution 409, re-publication 409 and revocation."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Bounded approved local DAG, not an open-ended LLM agent. Local SQLite/HTTP execution; no independent production or browser certification. Timeout is cooperative between tool steps."
     }
   },
   {
@@ -1483,12 +1501,21 @@
     "title": "Agent permission manifest",
     "specification": "Implement agent permission manifest as a distinct, discoverable operation in Multi-Agent Intelligence and Execution. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise agent permission manifest with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0081",
+        "source": "tests/agents.test.mjs",
+        "implementation": "src/agents.mjs",
+        "result": "evidence/v3-batch02/node-tests.log",
+        "scope": "Local execution only; not release acceptance.",
+        "observedCriterion": "Exact tool manifest survives storage; shell grant denied."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Bounded approved local DAG, not an open-ended LLM agent. Local SQLite/HTTP execution; no independent production or browser certification. Timeout is cooperative between tool steps."
     }
   },
   {
@@ -1498,12 +1525,21 @@
     "title": "Agent budget allocation",
     "specification": "Implement agent budget allocation as a distinct, discoverable operation in Multi-Agent Intelligence and Execution. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise agent budget allocation with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0082",
+        "source": "tests/agents.test.mjs",
+        "implementation": "src/agents.mjs",
+        "result": "evidence/v3-batch02/node-tests.log",
+        "scope": "Local execution only; not release acceptance.",
+        "observedCriterion": "Valid timeout budget persisted; invalid zero and above-limit timeouts rejected."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Bounded approved local DAG, not an open-ended LLM agent. Local SQLite/HTTP execution; no independent production or browser certification. Timeout is cooperative between tool steps."
     }
   },
   {
@@ -1528,12 +1564,21 @@
     "title": "Agent tool grant validation",
     "specification": "Implement agent tool grant validation as a distinct, discoverable operation in Multi-Agent Intelligence and Execution. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise agent tool grant validation with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0084",
+        "source": "tests/agents.test.mjs",
+        "implementation": "src/agents.mjs",
+        "result": "evidence/v3-batch02/node-tests.log",
+        "scope": "Local execution only; not release acceptance.",
+        "observedCriterion": "Valid synthesis grant accepted, ungranted tool and nonexistent target rejected; separate original-model integration proves foreign published target denied."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Bounded approved local DAG, not an open-ended LLM agent. Local SQLite/HTTP execution; no independent production or browser certification. Timeout is cooperative between tool steps."
     }
   },
   {
@@ -1558,12 +1603,21 @@
     "title": "Agent dependency cycle detection",
     "specification": "Implement agent dependency cycle detection as a distinct, discoverable operation in Multi-Agent Intelligence and Execution. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise agent dependency cycle detection with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0086",
+        "source": "tests/agents.test.mjs",
+        "implementation": "src/agents.mjs",
+        "result": "evidence/v3-batch02/node-tests.log",
+        "scope": "Local execution only; not release acceptance.",
+        "observedCriterion": "Topological dependency order verified; cyclic and nonexistent dependencies rejected."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Bounded approved local DAG, not an open-ended LLM agent. Local SQLite/HTTP execution; no independent production or browser certification. Timeout is cooperative between tool steps."
     }
   },
   {
@@ -1633,12 +1687,21 @@
     "title": "Agent tool call quota",
     "specification": "Implement agent tool call quota as a distinct, discoverable operation in Multi-Agent Intelligence and Execution. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise agent tool call quota with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0091",
+        "source": "tests/agents.test.mjs",
+        "implementation": "src/agents.mjs",
+        "result": "evidence/v3-batch02/node-tests.log",
+        "scope": "Local execution only; not release acceptance.",
+        "observedCriterion": "Three-step execution produces exactly three invocation receipts, insufficient maxCalls denied."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Bounded approved local DAG, not an open-ended LLM agent. Local SQLite/HTTP execution; no independent production or browser certification. Timeout is cooperative between tool steps."
     }
   },
   {
@@ -1648,12 +1711,21 @@
     "title": "Agent execution trace",
     "specification": "Implement agent execution trace as a distinct, discoverable operation in Multi-Agent Intelligence and Execution. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise agent execution trace with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0092",
+        "source": "tests/agents.test.mjs",
+        "implementation": "src/agents.mjs",
+        "result": "evidence/v3-batch02/node-tests.log",
+        "scope": "Local execution only; not release acceptance.",
+        "observedCriterion": "Ordered persisted result digests verified, no external actions, foreign run read 404."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Bounded approved local DAG, not an open-ended LLM agent. Local SQLite/HTTP execution; no independent production or browser certification. Timeout is cooperative between tool steps."
     }
   },
   {
@@ -1693,12 +1765,21 @@
     "title": "Agent handoff execution",
     "specification": "Implement agent handoff execution as a distinct, discoverable operation in Multi-Agent Intelligence and Execution. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise agent handoff execution with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0095",
+        "source": "tests/agents.test.mjs",
+        "implementation": "src/agents.mjs",
+        "result": "evidence/v3-batch02/node-tests.log",
+        "scope": "Local execution only; not release acceptance.",
+        "observedCriterion": "Actual forecast passed into dependent sum; sum 42.75; unauthorized path references rejected."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Bounded approved local DAG, not an open-ended LLM agent. Local SQLite/HTTP execution; no independent production or browser certification. Timeout is cooperative between tool steps."
     }
   },
   {
@@ -1723,12 +1804,21 @@
     "title": "Agent result synthesis",
     "specification": "Implement agent result synthesis as a distinct, discoverable operation in Multi-Agent Intelligence and Execution. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise agent result synthesis with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0097",
+        "source": "tests/agents.test.mjs",
+        "implementation": "src/agents.mjs",
+        "result": "evidence/v3-batch02/node-tests.log",
+        "scope": "Local execution only; not release acceptance.",
+        "observedCriterion": "Two verified dependency outputs included in final synthesis; invalid input halts workflow."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Bounded approved local DAG, not an open-ended LLM agent. Local SQLite/HTTP execution; no independent production or browser certification. Timeout is cooperative between tool steps."
     }
   },
   {
@@ -1738,12 +1828,21 @@
     "title": "Agent run replay",
     "specification": "Implement agent run replay as a distinct, discoverable operation in Multi-Agent Intelligence and Execution. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise agent run replay with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0098",
+        "source": "tests/agents.test.mjs",
+        "implementation": "src/agents.mjs",
+        "result": "evidence/v3-batch02/node-tests.log",
+        "scope": "Local execution only; not release acceptance.",
+        "observedCriterion": "Idempotent request replays, conflicting payload denied, expired lease recovered without duplicate persisted steps."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Bounded approved local DAG, not an open-ended LLM agent. Local SQLite/HTTP execution; no independent production or browser certification. Timeout is cooperative between tool steps."
     }
   },
   {
@@ -1753,12 +1852,21 @@
     "title": "Agent pool concurrency limit",
     "specification": "Implement agent pool concurrency limit as a distinct, discoverable operation in Multi-Agent Intelligence and Execution. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise agent pool concurrency limit with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0099",
+        "source": "tests/agents.test.mjs",
+        "implementation": "src/agents.mjs",
+        "result": "evidence/v3-batch02/node-tests.log",
+        "scope": "Local execution only; not release acceptance.",
+        "observedCriterion": "Second same-tenant claim blocked, other tenant can progress, foreign cancellation rejected, owner/manager cancellation allows next run."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Bounded approved local DAG, not an open-ended LLM agent. Local SQLite/HTTP execution; no independent production or browser certification. Timeout is cooperative between tool steps."
     }
   },
   {
@@ -1867,12 +1975,21 @@
     "title": "Semantic retrieval",
     "specification": "Implement semantic retrieval as a distinct, discoverable operation in Cognitive Reasoning, Data and Knowledge. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise semantic retrieval with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "original skip-gram embedding training and semantic retrieval, graph path provenance, consent and tenant isolation",
+        "source": "tests/semantic.test.mjs",
+        "implementation": "src/semantic.mjs; ml/semantic.py",
+        "result": "evidence/v3-batch02/node-tests.log",
+        "scope": "Local execution only; not release acceptance.",
+        "observedCriterion": "Query automobile retrieves non-overlapping car document with lexical score 0 and learned similarity exceeding unrelated garden; unknown query, stale index, foreign tenant and invalid depth denied."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Synthetic authorized corpus; no independent retrieval benchmark, automatic entity extraction or generated GraphRAG answer. CPU only; no browser or production certification."
     }
   },
   {
@@ -5274,12 +5391,21 @@
     "title": "Embedding lookup training",
     "specification": "Implement embedding lookup training as a distinct, discoverable operation in Neural architectures. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise embedding lookup training with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "original skip-gram embedding training and semantic retrieval, graph path provenance, consent and tenant isolation",
+        "source": "tests/semantic.test.mjs",
+        "implementation": "src/semantic.mjs; ml/semantic.py",
+        "result": "evidence/v3-batch02/node-tests.log",
+        "scope": "Local execution only; not release acceptance.",
+        "observedCriterion": "Actual randomly initialized context-prediction embedding training lowers loss; shape, digest and 18 epochs verified; missing consent, invalid dimensions and non-manager/foreign access denied."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Synthetic authorized corpus; no independent retrieval benchmark, automatic entity extraction or generated GraphRAG answer. CPU only; no browser or production certification."
     }
   },
   {
@@ -7337,12 +7463,21 @@
     "title": "Citation lineage graph",
     "specification": "Implement citation lineage graph as a distinct, discoverable operation in Knowledge platform. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise citation lineage graph with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "original skip-gram embedding training and semantic retrieval, graph path provenance, consent and tenant isolation",
+        "source": "tests/semantic.test.mjs",
+        "implementation": "src/semantic.mjs; ml/semantic.py",
+        "result": "evidence/v3-batch02/node-tests.log",
+        "scope": "Local execution only; not release acceptance.",
+        "observedCriterion": "Explicit three-hop provenance path starts at ranked root, end document digest verified, depth limit and foreign index rejected; latest-version corpus checked."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Synthetic authorized corpus; no independent retrieval benchmark, automatic entity extraction or generated GraphRAG answer. CPU only; no browser or production certification."
     }
   },
   {
@@ -8495,8 +8630,22 @@
     "title": "Linear program solver",
     "specification": "Implement linear program solver as a distinct, discoverable operation in Optimization laboratory. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise linear program solver with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0521",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3-batch02/node-tests.log",
+        "scope": "Local execution only; not release acceptance.",
+        "observedCriterion": "Individually checked numerical fixture, invalid input 400, unauthenticated 401, employee 403, repeated output digest, tenant audit receipt. Actual numeric outputs captured in log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Bounded two-variable linear program, finite rectangular bounds; vertex enumeration with numerical tolerance. Local HTTP/SQLite execution only."
+    }
   },
   {
     "id": "TITAN-0522",
@@ -8505,8 +8654,22 @@
     "title": "Integer program solver",
     "specification": "Implement integer program solver as a distinct, discoverable operation in Optimization laboratory. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise integer program solver with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0522",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3-batch02/node-tests.log",
+        "scope": "Local execution only; not release acceptance.",
+        "observedCriterion": "Individually checked numerical fixture, invalid input 400, unauthenticated 401, employee 403, repeated output digest, tenant audit receipt. Actual numeric outputs captured in log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Exact enumeration of nonnegative bounded integer variables, at most 100,000 candidates. Local HTTP/SQLite execution only."
+    }
   },
   {
     "id": "TITAN-0523",
@@ -8617,8 +8780,22 @@
     "title": "Dual bound calculation",
     "specification": "Implement dual bound calculation as a distinct, discoverable operation in Optimization laboratory. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise dual bound calculation with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0529",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3-batch02/node-tests.log",
+        "scope": "Local execution only; not release acceptance.",
+        "observedCriterion": "Individually checked numerical fixture, invalid input 400, unauthenticated 401, employee 403, repeated output digest, tenant audit receipt. Actual numeric outputs captured in log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Verifies weak-duality upper bound for max c·x, Ax≤b, x≥0; only verified dual feasible vectors produce bounds. Local HTTP/SQLite execution only."
+    }
   },
   {
     "id": "TITAN-0530",
@@ -8637,8 +8814,22 @@
     "title": "Discrete event simulator",
     "specification": "Implement discrete event simulator as a distinct, discoverable operation in Simulation laboratory. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise discrete event simulator with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0531",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3-batch02/node-tests.log",
+        "scope": "Local execution only; not release acceptance.",
+        "observedCriterion": "Individually checked numerical fixture, invalid input 400, unauthenticated 401, employee 403, repeated output digest, tenant audit receipt. Actual numeric outputs captured in log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Deterministic nonpreemptive single-server FCFS; supplied ordered arrivals and service durations. Local HTTP/SQLite execution only."
+    }
   },
   {
     "id": "TITAN-0532",
@@ -8681,8 +8872,22 @@
     "title": "Queue equilibrium comparison",
     "specification": "Implement queue equilibrium comparison as a distinct, discoverable operation in Simulation laboratory. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise queue equilibrium comparison with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0534",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3-batch02/node-tests.log",
+        "scope": "Local execution only; not release acceptance.",
+        "observedCriterion": "Individually checked numerical fixture, invalid input 400, unauthenticated 401, employee 403, repeated output digest, tenant audit receipt. Actual numeric outputs captured in log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "M/M/1 stationary queue formulas; exponential IID arrivals/services assumed; compares supplied observed wait. Local HTTP/SQLite execution only."
+    }
   },
   {
     "id": "TITAN-0535",
@@ -8691,8 +8896,22 @@
     "title": "System dynamics stocks",
     "specification": "Implement system dynamics stocks as a distinct, discoverable operation in Simulation laboratory. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise system dynamics stocks with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0535",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3-batch02/node-tests.log",
+        "scope": "Local execution only; not release acceptance.",
+        "observedCriterion": "Individually checked numerical fixture, invalid input 400, unauthenticated 401, employee 403, repeated output digest, tenant audit receipt. Actual numeric outputs captured in log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Discrete single-stock mass balance; rejects negative stock and negative flows. Local HTTP/SQLite execution only."
+    }
   },
   {
     "id": "TITAN-0536",
@@ -8751,8 +8970,22 @@
     "title": "Seasonal decomposition",
     "specification": "Implement seasonal decomposition as a distinct, discoverable operation in Forecasting laboratory. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise seasonal decomposition with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0541",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3-batch02/node-tests.log",
+        "scope": "Local execution only; not release acceptance.",
+        "observedCriterion": "Individually checked numerical fixture, invalid input 400, unauthenticated 401, employee 403, repeated output digest, tenant audit receipt. Actual numeric outputs captured in log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Additive seasonal decomposition with linear least-squares trend on complete cycles; no missing data. Local HTTP/SQLite execution only."
+    }
   },
   {
     "id": "TITAN-0542",
@@ -8809,8 +9042,22 @@
     "title": "Quantile forecast",
     "specification": "Implement quantile forecast as a distinct, discoverable operation in Forecasting laboratory. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise quantile forecast with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0544",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3-batch02/node-tests.log",
+        "scope": "Local execution only; not release acceptance.",
+        "observedCriterion": "Individually checked numerical fixture, invalid input 400, unauthenticated 401, employee 403, repeated output digest, tenant audit receipt. Actual numeric outputs captured in log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Empirical stationary historical quantiles over an explicit trailing window, not a calibrated conditional forecast. Local HTTP/SQLite execution only."
+    }
   },
   {
     "id": "TITAN-0545",

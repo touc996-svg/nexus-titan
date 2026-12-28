@@ -40,6 +40,14 @@ const cases=[
 ['0543',o=>{close(o.slope,1);close(o.intercept,1);assert.deepEqual(o.forecast,[7,8,9])}, {values:[1,1,1,1]}],
 ['0551',o=>assert.deepEqual(o.events.map(x=>x.id),['early','tie','late']), {events:[{id:'a',time:1},{id:'a',time:2}]}],
 ['0567',o=>{close(o.matrix[0][1],111.19508,1e-4);close(o.matrix[1][0],o.matrix[0][1]);close(o.matrix[2][2],0)}, {coordinates:[[91,0]]}],
+['0521',o=>{assert.deepEqual(o.point,[2,2]);close(o.value,10)}, {bounds:[[4,0],[0,4]]}],
+['0522',o=>{assert.deepEqual(o.point,[2,2]);close(o.value,10);assert.equal(o.examined,25)}, {upper:[101,4]}],
+['0529',o=>{assert.equal(o.dualFeasible,true);close(o.upperBound,10)}, {dual:[-1,1]}],
+['0531',o=>{close(o.meanWait,2/3);assert.equal(o.makespan,6);assert.deepEqual(o.events.map(e=>e.departure),[3,5,6])}, {arrivals:[2,1,5]}],
+['0534',o=>{close(o.utilization,.5);close(o.meanWait,.25);close(o.absoluteDifference,.05)}, {arrival:4}],
+['0535',o=>{assert.deepEqual(o.series,[10,12,10,8]);close(o.balanceError,0)}, {outflows:[100,4,2]}],
+['0541',o=>{assert.deepEqual(o.seasonality,[-2,2]);assert.ok(o.residual.every(x=>x===0))}, {period:4}],
+['0544',o=>assert.deepEqual(o.quantiles.map(x=>x.value),[2,3,4]), {probabilities:[.5,.25]}],
 ['0564',o=>{assert.deepEqual(o.path,['A','B','C']);close(o.distance,3)}, {edges:[['A','B',-1]]}]
 ]
 for(const [suffix,verify,invalid] of cases){const id='TITAN-'+suffix;test(id+' positive numerical reference, invalid input, authorization and reproducibility',async()=>{

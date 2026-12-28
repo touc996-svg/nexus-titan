@@ -1,0 +1,10 @@
+{"scope":"Injected response fixture, no Google HTTP request or provider inference.","requestContract":true,"result":{"provider":"gemini","model":"gemini-fixture","text":"fixture text","outputDigest":"5cb72f90e968922d30557d0af8f719d21f61792becaa87eb32477767d739dc0b","reservation":"d770d8d4b812ad26cbcf32341c27edafad8430accc7c78892ffde18ae15c3ffc","generatedTokens":3,"promptTokens":2,"latencyMs":3.9957979999999793,"scope":"External model output; not original TITAN training. Provider billing and model behavior not independently verified.","cost":null},"blocked":"manager/consent/unconfigured/output/daily quota"}
+✔ Gemini fixed HTTPS request contract, approval, durable reservation and failed-response quota (fixture, no external call) (138.885708ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 257.38059

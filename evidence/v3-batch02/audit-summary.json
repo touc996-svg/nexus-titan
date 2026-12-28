@@ -1,0 +1,25 @@
+{
+  "scope": "Local evidence audit, not production or independent acceptance.",
+  "total": 1000,
+  "priorEvidenceLinked": 102,
+  "newEvidenceLinks": 23,
+  "evidenceLinked": 125,
+  "releaseAccepted": 0,
+  "byRelease": {
+    "V1": {
+      "total": 300,
+      "evidenceLinked": 81,
+      "releaseAccepted": 0
+    },
+    "V2": {
+      "total": 200,
+      "evidenceLinked": 6,
+      "releaseAccepted": 0
+    },
+    "V3": {
+      "total": 500,
+      "evidenceLinked": 38,
+      "releaseAccepted": 0
+    }
+  }
+}

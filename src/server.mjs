@@ -1,3 +1,5 @@
+import {agentCatalog,agentCreate,agentRead,agentTransition,agentEnqueue,agentRunRead,agentCancel,workAgentOnce} from './agents.mjs'
+import {semanticList,semanticTrain,semanticArtifact,semanticSearch} from './semantic.mjs'
 import {resetPassword} from './recovery.mjs'
 import {providerStatus,providerRouter} from './providers.mjs'
 import {researchCatalog,researchRun} from './research.mjs'
@@ -26,7 +28,7 @@ export function titanServer(s){
  try{
  const url=new URL(req.url,'http://localhost'),path=url.pathname
  if(req.method==='GET'&&staticPaths[path]){const [name,mime]=staticPaths[path];res.writeHead(200,{...headers,'Content-Type':mime});return res.end(readFileSync(new URL('../public/'+name,import.meta.url)))}
- if(req.method==='GET'&&path==='/health')return json(200,{status:'ok',schema:4})
+ if(req.method==='GET'&&path==='/health')return json(200,{status:'ok',schema:5})
  requireAccess(path.startsWith('/api/'),'not_found',404)
  let body={}
  if(req.method==='POST'){requireAccess(req.headers['content-type']?.split(';')[0]==='application/json','json_required',415);let len=0,chunks=[];for await(const chunk of req){len+=chunk.length;requireAccess(len<=128000,'body_limit',413);chunks.push(chunk)}try{body=JSON.parse(Buffer.concat(chunks).toString())}catch{throw new ApiError('invalid_json')}requireAccess(body&&typeof body==='object'&&!Array.isArray(body),'invalid_body')}
@@ -54,6 +56,17 @@ export function titanServer(s){
  if(path==='/api/providers/infer'&&req.method==='POST'){engineering();return json(200,await routeProvider(s,u,body))}
  if(path==='/api/research'&&req.method==='GET'){engineering();return json(200,researchCatalog())}
  if(path==='/api/research/run'&&req.method==='POST'){engineering();return json(200,researchRun(s,u,body.id,body.input))}
+ if(path==='/api/agents'&&req.method==='GET'){engineering();return json(200,agentCatalog(s,u))}
+ if(path==='/api/agents'&&req.method==='POST'){engineering();return json(201,agentCreate(s,u,body))}
+ const ad=path.match(/^\/api\/agents\/([a-f0-9-]{36})(?:\/(publish|revoke|run))?$/)
+ if(ad){engineering();if(req.method==='GET'&&!ad[2])return json(200,agentRead(s,u,ad[1]));if(req.method==='POST'&&ad[2]){if(ad[2]==='run')return json(202,agentEnqueue(s,u,ad[1],body));manager();return json(200,agentTransition(s,u,ad[1],ad[2]))}}
+ const ar=path.match(/^\/api\/agent-runs\/([a-f0-9-]{36})(?:\/(cancel))?$/)
+ if(ar){engineering();if(req.method==='GET'&&!ar[2])return json(200,agentRunRead(s,u,ar[1]));if(req.method==='POST'&&ar[2])return json(200,agentCancel(s,u,ar[1]))}
+ if(path==='/api/semantic/indexes'&&req.method==='GET'){engineering();return json(200,semanticList(s,u))}
+ if(path==='/api/semantic/indexes'&&req.method==='POST'){manager();return json(201,semanticTrain(s,u,body))}
+ const si=path.match(/^\/api\/semantic\/indexes\/([a-f0-9-]{36})$/)
+ if(si&&req.method==='GET'){engineering();return json(200,semanticArtifact(s,u,si[1]))}
+ if(path==='/api/semantic/search'&&req.method==='POST'){engineering();return json(200,semanticSearch(s,u,body))}
  if(path==='/api/knowledge/documents'&&req.method==='GET'){engineering();return json(200,s.all('SELECT id,title,revision,parent,digest,created FROM knowledge_documents WHERE tenant=? ORDER BY created DESC',u.tenant))}
  if(path==='/api/knowledge/documents'&&req.method==='POST'){engineering();return json(201,ingest(s,u,body))}
  const kd=path.match(/^\/api\/knowledge\/documents\/([a-f0-9-]{36})$/)
@@ -108,6 +121,6 @@ export function titanServer(s){
 if(process.argv[1]&&new URL(import.meta.url).pathname===process.argv[1]){
  const store=openStore(),server=titanServer(store),port=Number(process.env.PORT||8080)
  server.requestTimeout=15000;server.headersTimeout=10000;server.listen(port,process.env.TITAN_HOST||'127.0.0.1',()=>console.log('TITAN listening on',server.address().port))
- let busy=false;const worker=process.env.TITAN_INLINE_WORKER==='1'?setInterval(async()=>{if(busy)return;busy=true;try{await workOnce(store)}catch{console.error('worker iteration failed')}finally{busy=false}},400):null
+ let busy=false;const worker=process.env.TITAN_INLINE_WORKER==='1'?setInterval(async()=>{if(busy)return;busy=true;try{await workOnce(store);await workAgentOnce(store)}catch{console.error('worker iteration failed')}finally{busy=false}},400):null
  let stopping=false;const stop=()=>{if(stopping)return;stopping=true;if(worker)clearInterval(worker);server.close(()=>{const timer=setInterval(()=>{if(busy)return;clearInterval(timer);store.close()},50)})};process.on('SIGTERM',stop);process.on('SIGINT',stop)
 }

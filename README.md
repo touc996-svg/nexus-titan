@@ -1,3 +1,7 @@
+# NEXUS TITAN — V3 Alpha 2 (Batch 02)
+
+Current increment: [Batch 02 implementation, validation and blockers](docs/V3-batch02.md), [API supplement](docs/API-v3-batch02.md), [individual capability audit](evidence/v3-batch02/capability-audit.json). Schema 5; full release acceptance remains pending. Historical instructions retained below.
+
 # NEXUS TITAN — V2 enterprise engineering increment (0.2.0)
 
 Built directly from the original V1 archive/Git bundle, preserving its full history, artifacts and six tests. **Neither V1 nor V2 cumulative release acceptance has been achieved.** This package contains functional local model engineering, CPU inference, local protocol adapters, scoped operational metrics, persistent agents and a new spatial/temporal interface. See docs/V2-implementation.md for scope and blockers; docs/API-v2.md for routes and docs/acceptance-v2.md for test evidence.

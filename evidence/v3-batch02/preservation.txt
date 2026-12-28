@@ -1,0 +1,3 @@
+Original Mac screenshot file bytes identical to imported patch.
+All 1000 IDs, release assignments, titles, specifications, acceptance statements and prior evidence mappings preserved.
+All original Node test names retained. Schema assertions advanced from 4 to 5, research catalog expanded.

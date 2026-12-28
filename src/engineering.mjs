@@ -1,3 +1,4 @@
+import {providerStatus} from './providers.mjs'
 import {performance} from 'node:perf_hooks'
 import {sha,uuid} from './store.mjs'
 import {requireAccess} from './errors.mjs'
@@ -49,6 +50,7 @@ export function overview(s,u,registry){
  const counts=(table,field)=>s.all('SELECT '+field+' state,count(*) n FROM '+table+' WHERE tenant=? GROUP BY '+field,u.tenant)
  const models=counts('models','status'),jobs=counts('jobs','status'),reviews=counts('review_tasks','status')
  const inference=s.get('SELECT count(*) calls,sum(success) succeeded,avg(CASE WHEN success=1 THEN latency_ms END) avgLatencyMs,coalesce(sum(external_cost),0) externalCost FROM inference_events WHERE tenant=?',u.tenant)
+ const providers=providerStatus(),agentRuns=counts('agent_runs','status'),semanticIndexes=s.get('SELECT count(*) n FROM semantic_indexes WHERE tenant=?',u.tenant).n
  const recent=s.get('SELECT count(*) n FROM inference_events WHERE tenant=? AND created>=?',u.tenant,Date.now()-60000).n
- return {recordedAt:Date.now(),models,jobs,reviews,inference:{...inference,succeeded:inference.succeeded||0,lastMinuteCalls:recent},health:{database:'responding',schema:4,worker:'not independently monitored',externalProviders:'not configured'},capabilities:{total:registry.length,localEvidence:registry.filter(x=>x.status==='local_evidence').length,individualLocalAcceptance:registry.filter(x=>x.status==='local_acceptance').length,releaseValidated:0},limitations:'Tenant-scoped persisted counts and observed inference calls. Worker heartbeat and actual infrastructure resource telemetry are not implemented.'}
+ return {recordedAt:Date.now(),models,jobs,reviews,agentRuns,semanticIndexes,inference:{...inference,succeeded:inference.succeeded||0,lastMinuteCalls:recent},health:{database:'responding',schema:5,worker:'not independently monitored',externalProviders:providers.gemini.configured?'Gemini configured; live health not tested':'Gemini disabled',ollama:providers.ollama.configured?'Configured; live health not tested':'Disabled'},capabilities:{total:registry.length,localEvidence:registry.filter(x=>x.status==='local_evidence').length,individualLocalAcceptance:registry.filter(x=>x.status==='local_acceptance').length,releaseValidated:0},limitations:'Tenant-scoped persisted counts and observed inference calls. Worker heartbeat and actual infrastructure resource telemetry are not implemented.'}
 }

@@ -65,7 +65,7 @@ test('T03 HTTP + durable worker: actual train, approve, deploy, agent steps, int
   const audit=await req('audit',undefined,manager);assert.ok(audit.some(x=>x.event==='review.approved'));await req('logout',{},engineer);await req('models',undefined,engineer,401)
   await new Promise(resolve=>server.close(resolve));worker.close();s.close();s=openStore(file,key);worker=openStore(file,key)
   assert.equal(s.get('SELECT status FROM models WHERE id=?',queued.modelId).status,'revoked');assert.equal(s.get('SELECT status FROM review_tasks WHERE id=?',job.review.id).status,'approved')
-  assert.equal(s.get('PRAGMA user_version').user_version,4);assert.throws(()=>openStore(file,randomBytes(32).toString('hex')),/wrong_key/)
+  assert.equal(s.get('PRAGMA user_version').user_version,5);assert.throws(()=>openStore(file,randomBytes(32).toString('hex')),/wrong_key/)
   assert.ok(!s.get('SELECT result_box FROM models WHERE id=?',queued.modelId).result_box.includes('checkpoint'))
  }finally{if(server.listening)await new Promise(resolve=>server.close(resolve));worker.close();s.close();rmSync(dir,{recursive:true,force:true})}
 })
