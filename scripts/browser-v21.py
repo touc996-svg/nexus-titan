@@ -3,7 +3,8 @@ No fallback is treated as a successful browser test.
 """
 import os,subprocess,tempfile,secrets,time,json
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+import re
+from playwright.sync_api import sync_playwright, expect
 root=Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as tmp:
  env={**os.environ,'TITAN_DB':str(Path(tmp)/'titan.sqlite'),'TITAN_KEY':secrets.token_hex(32),'TITAN_TENANT':'browser-fixture','TITAN_USERNAME':'manager','TITAN_PASSWORD':secrets.token_hex(16),'TITAN_HOST':'127.0.0.1','TITAN_INLINE_WORKER':'1','PORT':'0'}
@@ -17,10 +18,10 @@ with tempfile.TemporaryDirectory() as tmp:
       page.goto(url);page.locator('[name=tenant]').fill('browser-fixture');page.locator('[name=username]').fill('manager');page.locator('[name=password]').fill(env['TITAN_PASSWORD']);page.get_by_role('button',name='Sign in',exact=True).click()
       page.get_by_role('heading',name='Global Command Center').wait_for()
       page.keyboard.press('Control+k');page.locator('#palette-search').fill('Neural Architect');page.locator('#palette-results').get_by_role('button',name='Open').first.click()
-      page.locator('#architecture').select_option('transformer');page.wait_for_function("document.querySelector('#config').value.includes('transformer') && document.querySelector('#status').textContent === 'Ready'");page.get_by_role('button',name='Queue actual training').click();page.get_by_role('heading',name='Model Training Laboratory').wait_for()
-      page.wait_for_function("document.querySelector('#training-detail').textContent.includes('completed')",timeout=20000)
+      page.locator('#architecture').select_option('transformer');expect(page.locator('#config')).to_have_value(re.compile('transformer'));expect(page.locator('#status')).to_have_text('Ready');page.get_by_role('button',name='Queue actual training').click();page.get_by_role('heading',name='Model Training Laboratory').wait_for()
+      expect(page.locator('#training-detail')).to_contain_text('completed',timeout=20000)
       page.locator('#navigation').get_by_role('button',name='Neural Architect').click();page.locator('#models').get_by_role('button',name='Open').first.click()
-      page.get_by_role('button',name='Review',exact=True).click();page.get_by_role('button',name='Publish',exact=True).click();page.get_by_role('button',name='Run inference',exact=True).click();page.get_by_role('button',name='Inspect learned attention').click()
+      page.get_by_role('button',name='Review',exact=True).click();expect(page.locator('#status')).to_have_text('Ready');page.get_by_role('button',name='Publish',exact=True).click();expect(page.locator('#status')).to_have_text('Ready');page.get_by_role('button',name='Run inference',exact=True).click();expect(page.locator('#status')).to_have_text('Ready');page.get_by_role('button',name='Inspect learned attention').click()
       page.locator('#attention-view').get_by_text('Actual causal attention').wait_for()
       page.locator('#navigation').get_by_role('button',name='Global Command Center').click();page.get_by_role('button',name='2D',exact=True).click();page.locator('#graph-list').wait_for();page.get_by_role('button',name='3D',exact=True).click();page.locator('#spatial').focus();page.keyboard.press('ArrowRight');page.get_by_role('button',name='Replay',exact=True).click()
       for width,height in [(1440,900),(820,1000),(390,844)]:

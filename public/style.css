@@ -8,3 +8,45 @@
 @media(max-width:700px){.login-shell{display:block;padding:25px}.login-copy h1{margin:30px 0;font-size:47px}.login-copy p{font-size:15px}.login-art{display:none}.login-card{margin-top:30px;padding:21px}.app,.app.collapsed{grid-template-columns:1fr}.sidebar{position:fixed;z-index:4;width:min(260px,85vw);height:100dvh;box-shadow:15px 0 45px var(--shadow);display:none}.app.mobile-open .sidebar{display:flex}.topbar{padding:10px;gap:6px;position:relative}.topbar .breadcrumb{flex-basis:65%;order:0}.search-button{min-width:0;flex:1}.search-button kbd{display:none}main{padding:14px}.metric-grid{gap:9px}.metric strong{font-size:25px}.split.bottom{grid-template-columns:1fr}.panel{padding:13px}.page-head{margin-bottom:15px}.panel-head{gap:6px}.input-grid{grid-template-columns:1fr}canvas{height:265px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 .attention-table{border-collapse:collapse;font-size:11px;display:block;overflow:auto;max-width:100%}.attention-table th,.attention-table td{padding:5px 7px;border:1px solid var(--edge);text-align:center}.attention-table th{color:var(--muted)}.high-attention{background:var(--surface2);color:var(--accent);font-weight:700}#layer-order button[draggable=true]{cursor:grab}
+
+/* TITAN responsive layout correction */
+@media (max-width: 1100px) {
+  .split, .split.engineer, .split.bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .app, .app.collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shell, main, .view, .panel,
+  .metric-grid, .record, .actions,
+  .detail-grid, .detail-grid > div {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .page-head, .record, .topbar {
+    flex-wrap: wrap;
+  }
+
+  .record > div {
+    flex: 1 1 100px;
+  }
+
+  .topbar .breadcrumb {
+    min-width: 0;
+  }
+
+  canvas, input, select, textarea, pre {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .detail-grid strong, .breadcrumb,
+  .node-info, .current-event, button {
+    overflow-wrap: anywhere;
+  }
+}
