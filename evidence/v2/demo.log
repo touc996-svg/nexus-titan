@@ -1,0 +1,18 @@
+{
+  "stages": [
+    "HTTP startup",
+    "mlp training",
+    "mlp deployed inference",
+    "cnn training",
+    "cnn deployed inference",
+    "transformer training",
+    "transformer deployed inference",
+    "learned attention",
+    "intelligence gateway",
+    "Transformer agent mission",
+    "authorized internal review",
+    "command-center metrics",
+    "recorded timeline"
+  ],
+  "totalElapsedMs": 4173
+}

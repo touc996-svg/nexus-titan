@@ -1,0 +1,76 @@
+{
+  "adapter": {
+    "datasetFingerprint": "a9e37f770d7997f58b94aec1cea51330702d7e9fe6fb55ad53a21f11c4e78d44",
+    "selectedEpoch": 35,
+    "baseHoldout": {
+      "loss": 1.8676093262246052,
+      "accuracy": 0.43640350877192985,
+      "targets": 456,
+      "perplexity": 6.472803525819994
+    },
+    "adaptedHoldout": {
+      "loss": 1.3076997427282337,
+      "accuracy": 0.5219298245614035,
+      "targets": 456,
+      "perplexity": 3.697658356687182
+    },
+    "scope": "CLI low-rank output adaptation; merged output weights only; synthetic fixture; no enterprise publication."
+  },
+  "distillation": {
+    "datasetFingerprint": "7606e9b78759e973aab534c269dc331254983230eead2ee0485e08df51911d6a",
+    "teacherParameters": 179,
+    "studentParameters": 31,
+    "teacherHoldout": {
+      "loss": 0.0006463628903405548,
+      "accuracy": 1.0,
+      "targets": 30,
+      "macroPrecision": 1.0,
+      "macroRecall": 1.0,
+      "macroF1": 1.0,
+      "confusion": [
+        [
+          10,
+          0,
+          0
+        ],
+        [
+          0,
+          10,
+          0
+        ],
+        [
+          0,
+          0,
+          10
+        ]
+      ]
+    },
+    "studentHoldout": {
+      "loss": 0.002075202137329646,
+      "accuracy": 1.0,
+      "targets": 30,
+      "macroPrecision": 1.0,
+      "macroRecall": 1.0,
+      "macroF1": 1.0,
+      "confusion": [
+        [
+          10,
+          0,
+          0
+        ],
+        [
+          0,
+          10,
+          0
+        ],
+        [
+          0,
+          0,
+          10
+        ]
+      ]
+    },
+    "temperature": 2.0,
+    "scope": "CLI distillation using teacher soft targets on training only; synthetic fixture, not published."
+  }
+}

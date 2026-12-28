@@ -1,0 +1,26 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> nexus-titan@0.2.0 test
+> node --test tests/*.test.mjs
+
+✔ T01 actual seeded training, validation selection, holdout, quantization and reproducibility (66.530665ms)
+✔ T02 rejects unauthorized data, shape, leakage, duplicates, abort and invalid prediction (32.503294ms)
+✔ T03 HTTP + durable worker: actual train, approve, deploy, agent steps, internal review, tenant denial, reopen and revoke (496.46513ms)
+✔ T04 encryption authenticated context rejects substitution and registry acceptance counts (2.525624ms)
+✔ T05 lease recovery, retry fencing and durable step resume (75.417701ms)
+✔ T06 HTTP UI assets and security headers; no browser-engine visual claim (10.321388ms)
+✔ C01 HTTP MCP initialize, initialized notification, list, schema-valid read invocation and unauthorized tool denials (80.534829ms)
+✔ C02 HTTP A2A agent-card discovery and authorized JSON-RPC message; endpoint mismatch and missing confirmation denied (14.70957ms)
+✔ B01 perspective graph geometry and actual topology: no invented node links (1.709021ms)
+✔ B02 actual architecture dimension and parameter calculation (0.613643ms)
+✔ B03 actual HTTP advanced-model lifecycle, persisted checkpoint, tenant denial, generated text, gateway, event counters, dataset versions (2495.280706ms)
+✔ B04 actual additive schema migration preserves V1 rows and refuses unknown version (3.854278ms)
+✔ B05 protocol endpoints enforce manager role and deny unconfirmed calls before any peer dispatch (172.739411ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3061.417939

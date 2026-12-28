@@ -1,0 +1,10 @@
+{
+  "generatedTokens": 12,
+  "latencyMs": 1.010030000088591,
+  "method": "greedy causal decoding",
+  "quantized": true,
+  "text": " x a x 41222",
+  "artifactSha256": "e88e27bd56e92c378a5b0714415836e1116edec9969b8702931cf7fa7be0a1dc",
+  "totalLatencyMs": 91.983861,
+  "execution": "local NumPy CPU"
+}

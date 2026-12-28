@@ -47,6 +47,13 @@
         "source": "tests/foundation.test.mjs",
         "result": "evidence/tests.log",
         "scope": "local fixture only; not independent release acceptance"
+      },
+      {
+        "test": "A05",
+        "source": "ml/test_engine.py",
+        "result": "evidence/v2/python-tests.log",
+        "scope": "Bounded local evidence; not independent individual or cumulative release acceptance",
+        "observedCriterion": "Reject a normalized case/whitespace duplicate copied from training into holdout; fixture split fingerprints distinct."
       }
     ]
   },
@@ -114,8 +121,16 @@
     "title": "Dataset version lineage",
     "specification": "Implement dataset version lineage as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise dataset version lineage with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "B03",
+        "source": "tests/v2.test.mjs",
+        "result": "evidence/v2/node-tests.log",
+        "scope": "Bounded local evidence; not independent individual or cumulative release acceptance",
+        "observedCriterion": "Create v1 and v2 of an encrypted dataset; deny cross-tenant access and parent linkage."
+      }
+    ]
   },
   {
     "id": "TITAN-0010",
@@ -158,6 +173,13 @@
         "source": "tests/foundation.test.mjs",
         "result": "evidence/tests.log",
         "scope": "local fixture only; not independent release acceptance"
+      },
+      {
+        "test": "B02",
+        "source": "tests/v2.test.mjs",
+        "result": "evidence/v2/node-tests.log",
+        "scope": "Bounded local evidence; not independent individual or cumulative release acceptance",
+        "observedCriterion": "Calculate 179 MLP parameters, CNN feature map 4\u00d74\u00d74 and Transformer output 16\u00d720; null architecture yields no stages."
       }
     ]
   },
@@ -218,8 +240,16 @@
     "title": "Gradient backpropagation",
     "specification": "Implement gradient backpropagation as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise gradient backpropagation with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "A09",
+        "source": "ml/test_engine.py",
+        "result": "evidence/v2/python-tests.log",
+        "scope": "Bounded local evidence; not independent individual or cumulative release acceptance",
+        "observedCriterion": "Finite-difference independent numerical derivative checks for every parameter tensor in MLP, CNN and attention network; wrong derivative negative control."
+      }
+    ]
   },
   {
     "id": "TITAN-0019",
@@ -505,6 +535,13 @@
         "source": "tests/foundation.test.mjs",
         "result": "evidence/tests.log",
         "scope": "local fixture only; not independent release acceptance"
+      },
+      {
+        "test": "A08",
+        "source": "ml/test_engine.py",
+        "result": "evidence/v2/python-tests.log",
+        "scope": "Bounded local evidence; not independent individual or cumulative release acceptance",
+        "observedCriterion": "Use actual quantized CNN weights to infer and deny mismatched tensor shape."
       }
     ]
   },
@@ -3116,8 +3153,16 @@
     "title": "MCP initialization handshake",
     "specification": "Implement mcp initialization handshake as a distinct, discoverable operation in MCP, A2A and External Integrations. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise mcp initialization handshake with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "C01",
+        "source": "tests/protocols.test.mjs",
+        "result": "evidence/v2/node-tests.log",
+        "scope": "Bounded local evidence; not independent individual or cumulative release acceptance",
+        "observedCriterion": "Real local HTTP JSON-RPC initialize and initialized notification with protocol negotiation; deny unconfirmed call."
+      }
+    ]
   },
   {
     "id": "TITAN-0278",
@@ -3246,8 +3291,16 @@
     "title": "A2A agent card discovery",
     "specification": "Implement a2a agent card discovery as a distinct, discoverable operation in MCP, A2A and External Integrations. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise a2a agent card discovery with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "C02",
+        "source": "tests/protocols.test.mjs",
+        "result": "evidence/v2/node-tests.log",
+        "scope": "Bounded local evidence; not independent individual or cumulative release acceptance",
+        "observedCriterion": "Fetch actual agent card via HTTP, message peer and reject endpoint mismatch."
+      }
+    ]
   },
   {
     "id": "TITAN-0291",
@@ -3456,8 +3509,16 @@
     "title": "Multiclass softmax output",
     "specification": "Implement multiclass softmax output as a distinct, discoverable operation in Neural architectures. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise multiclass softmax output with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "A01",
+        "source": "ml/test_engine.py",
+        "result": "evidence/v2/python-tests.log",
+        "scope": "Bounded local evidence; not independent individual or cumulative release acceptance",
+        "observedCriterion": "Train configurable multilayer multiclass dense network and reject hidden width zero."
+      }
+    ]
   },
   {
     "id": "TITAN-0312",
@@ -3476,8 +3537,16 @@
     "title": "Convolution kernel validation",
     "specification": "Implement convolution kernel validation as a distinct, discoverable operation in Neural architectures. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise convolution kernel validation with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "A02",
+        "source": "ml/test_engine.py",
+        "result": "evidence/v2/python-tests.log",
+        "scope": "Bounded local evidence; not independent individual or cumulative release acceptance",
+        "observedCriterion": "Actual four-filter 3\u00d73 CNN training and rejection of an incompatible kernel."
+      }
+    ]
   },
   {
     "id": "TITAN-0314",
@@ -4726,8 +4795,16 @@
     "title": "Checkpoint reproduction replay",
     "specification": "Implement checkpoint reproduction replay as a distinct, discoverable operation in Research laboratory. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise checkpoint reproduction replay with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "A06",
+        "source": "ml/test_engine.py",
+        "result": "evidence/v2/python-tests.log",
+        "scope": "Bounded local evidence; not independent individual or cumulative release acceptance",
+        "observedCriterion": "Resume exact optimizer and RNG from epoch five; weights match uninterrupted train; changed config rejected."
+      }
+    ]
   },
   {
     "id": "TITAN-0439",

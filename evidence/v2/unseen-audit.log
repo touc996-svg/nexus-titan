@@ -1,0 +1,35 @@
+{
+  "mlp": {
+    "samples": 45,
+    "targets": 45,
+    "accuracy": 1.0,
+    "loss": 0.0006582239361842245,
+    "perplexity": null,
+    "fingerprint": "6ffd8c1e7bb68475a18505786c6afd7d8c3bbd7712252691c9db911173d203ff",
+    "overlapWithDevelopmentSplits": 0,
+    "artifactSha256": "83942d423a0a3e225bf5f541e079e39894ec383b39af8e6a2b9818f0686ff5c2",
+    "scope": "New synthetic fixture generated separately after fitting; not external or third-party evaluation."
+  },
+  "cnn": {
+    "samples": 36,
+    "targets": 36,
+    "accuracy": 0.8333333333333334,
+    "loss": 0.9960271427543491,
+    "perplexity": null,
+    "fingerprint": "f5e649c6376c3a929f0607a27f864cc1ea05b682e4b3fc503c11a81fc9df9125",
+    "overlapWithDevelopmentSplits": 0,
+    "artifactSha256": "6a13346cba318173f47dc5ce51bca8608916cfd337685773cd46b429bac483fc",
+    "scope": "New synthetic fixture generated separately after fitting; not external or third-party evaluation."
+  },
+  "transformer": {
+    "samples": 36,
+    "targets": 684,
+    "accuracy": 0.6783625730994152,
+    "loss": 0.8421369433956308,
+    "perplexity": 2.321322214539597,
+    "fingerprint": "8dcecfdd31dc9eb66f75b33f302362aa22ccf047e50033f71908c7b710c59854",
+    "overlapWithDevelopmentSplits": 0,
+    "artifactSha256": "e88e27bd56e92c378a5b0714415836e1116edec9969b8702931cf7fa7be0a1dc",
+    "scope": "New synthetic fixture generated separately after fitting; not external or third-party evaluation."
+  }
+}

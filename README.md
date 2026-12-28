@@ -1,3 +1,29 @@
+# NEXUS TITAN — V2 enterprise engineering increment (0.2.0)
+
+Built directly from the original V1 archive/Git bundle, preserving its full history, artifacts and six tests. **Neither V1 nor V2 cumulative release acceptance has been achieved.** This package contains functional local model engineering, CPU inference, local protocol adapters, scoped operational metrics, persistent agents and a new spatial/temporal interface. See docs/V2-implementation.md for scope and blockers; docs/API-v2.md for routes and docs/acceptance-v2.md for test evidence.
+
+## Quick reproducible run (V2)
+
+Node.js 24 and Python 3.12 with NumPy 2.3.5 tested. On your Mac or other compatible machine, create a Python virtual environment and install requirements. No external AI provider or compute needed.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+export TITAN_PYTHON="$PWD/.venv/bin/python"
+npm test
+OPENBLAS_NUM_THREADS=1 npm run test:ml
+npm run registry
+npm run demo:v2
+OPENBLAS_NUM_THREADS=1 npm run audit:unseen
+OPENBLAS_NUM_THREADS=1 npm run demo:adapt
+node scripts/infer-offline.mjs evidence/v2/transformer-trained-model.json '{"prompt":"a x a","maxNewTokens":12}' quantized
+```
+
+For the UI, follow the V1 bootstrap commands below with the V2 source and environment. A Python dependency is required by advanced training. Run `TITAN_INLINE_WORKER=1 npm start`, then open http://127.0.0.1:8080. Use a disposable synthetic tenant for Showcase. Load MLP/CNN/Transformer, queue training, inspect actual checkpoints, review, publish, infer, and create a mission. Protocol peers are optional local administrator-configured fixtures. Browser test: `pip install -r requirements-dev.txt`, install Playwright Chromium if permitted (`python -m playwright install chromium`), then `npm run test:browser`. No browser executable was present in the delivered environment; this suite is supplied for retesting, not certified.
+
+## Historical V1 documentation (retained; V2 additions supersede its feature-limit descriptions)
+
 # NEXUS TITAN — Engineering Foundation increment 0.1.0
 
 Independent source, data store, configuration and runnable service. **This is not TITAN V1 release acceptance.** No ΩMEGA repository, database or deployed service is required or modified. The dense classifier adapts the bounded CPU implementation prepared during the preceding work; it does not use an external LLM.
