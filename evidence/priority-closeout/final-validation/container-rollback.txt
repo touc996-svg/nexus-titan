@@ -1,0 +1,8 @@
+{"candidateImageId":"sha256:4c9ec533213efab23817f671a0a71bf9e601616192ca797fde3bb4dc793fd5d5","baselineImageId":"sha256:0851add7d4f2b3e5d7d0bede31088cb1f4e1f5a7aa7166235e0fe58e8e0d8e4e"}
+{"capabilityId":"TITAN-0256","correctKeyBooted":true,"wrongKeyDenied":true,"secretNotLogged":true}
+{"phase":"seed","artifact":"4c47ef87ab7eb7aca283fc662677a17ab251114d55fbc6ddb4642e622aaca6c3","classification":1,"auditInvalid":0}
+{"phase":"candidate","artifact":"4c47ef87ab7eb7aca283fc662677a17ab251114d55fbc6ddb4642e622aaca6c3","classification":1,"auditInvalid":0}
+{"phase":"rollback","artifact":"4c47ef87ab7eb7aca283fc662677a17ab251114d55fbc6ddb4642e622aaca6c3","classification":1,"auditInvalid":0}
+PASS: real local image rollback, same persisted trained model and verified inference/audit; synthetic volume only.
+{"capabilityId":"TITAN-0254","sameDisposableVolume":true,"persistedModelAndAudit":true}
+{"capabilityId":"TITAN-0274","oldCandidateOld":true,"sameArtifact":true,"verifiedInference":true,"auditValid":true}

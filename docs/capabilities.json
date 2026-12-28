@@ -6182,12 +6182,20 @@
     "title": "Persistent volume configuration",
     "specification": "Implement persistent volume configuration as a distinct, discoverable operation in Software Engineering, Cloud and DevOps. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise persistent volume configuration with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0254",
+        "source": "scripts/test-container-rollback.sh",
+        "implementation": "scripts/test-container-rollback.sh",
+        "result": "evidence/priority-closeout/final-validation/container-rollback.txt",
+        "scope": "Actual operator-run disposable local Docker old/candidate/old workflow; no production data, AWS or independent acceptance. Image security scan: FAIL; release eligibility remains blocked."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual operator-run disposable local Docker old/candidate/old workflow; no production data, AWS or independent acceptance. Image security scan: FAIL; release eligibility remains blocked."
     }
   },
   {
@@ -6212,12 +6220,20 @@
     "title": "Runtime secret configuration",
     "specification": "Implement runtime secret configuration as a distinct, discoverable operation in Software Engineering, Cloud and DevOps. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise runtime secret configuration with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0256",
+        "source": "scripts/test-container-rollback.sh",
+        "implementation": "scripts/test-container-rollback.sh",
+        "result": "evidence/priority-closeout/final-validation/container-rollback.txt",
+        "scope": "Actual operator-run disposable local Docker old/candidate/old workflow; no production data, AWS or independent acceptance. Image security scan: FAIL; release eligibility remains blocked."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual operator-run disposable local Docker old/candidate/old workflow; no production data, AWS or independent acceptance. Image security scan: FAIL; release eligibility remains blocked."
     }
   },
   {
@@ -6614,12 +6630,20 @@
     "title": "Deployment rollback verification",
     "specification": "Implement deployment rollback verification as a distinct, discoverable operation in Software Engineering, Cloud and DevOps. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise deployment rollback verification with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0274",
+        "source": "scripts/test-container-rollback.sh; scripts/container-rollover-probe.mjs",
+        "implementation": "scripts/test-container-rollback.sh; scripts/container-rollover-probe.mjs",
+        "result": "evidence/priority-closeout/final-validation/container-rollback.txt",
+        "scope": "Actual operator-run disposable local Docker old/candidate/old workflow; no production data, AWS or independent acceptance. Image security scan: FAIL; release eligibility remains blocked."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Actual operator-run disposable local Docker old/candidate/old workflow; no production data, AWS or independent acceptance. Image security scan: FAIL; release eligibility remains blocked."
     }
   },
   {

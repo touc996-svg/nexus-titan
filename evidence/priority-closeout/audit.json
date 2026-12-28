@@ -4,9 +4,9 @@
   "backlog": 650,
   "totalIds": 1000,
   "priorEvidenceLinks": 320,
-  "newEvidenceLinks": 27,
-  "priorityEvidenceLinked": 347,
-  "priorityWithoutEvidence": 3,
+  "newEvidenceLinks": 30,
+  "priorityEvidenceLinked": 350,
+  "priorityWithoutEvidence": 0,
   "priorityReleaseAccepted": 0,
   "nodeTests": {
     "passed": 328,
@@ -203,18 +203,18 @@
       "title": "Persistent volume configuration",
       "implementation": "Existing persistence and disposable rollback volume test",
       "source": "scripts/test-container-rollback.sh",
-      "localEvidence": false,
+      "localEvidence": true,
       "independentProductionAcceptance": false,
-      "limitations": "Docker volume rollback persistence not executed."
+      "limitations": "Actual operator-run disposable local Docker old/candidate/old workflow; no production data, AWS or independent acceptance. Image security scan: FAIL; release eligibility remains blocked."
     },
     {
       "id": "TITAN-0256",
       "title": "Runtime secret configuration",
       "implementation": "Existing safe runtime injection retained; AWS configuration added",
       "source": "Dockerfile; infra/aws; scripts/private-ecs-entry.mjs",
-      "localEvidence": false,
+      "localEvidence": true,
       "independentProductionAcceptance": false,
-      "limitations": "Actual container and AWS runtime secret transport not validated."
+      "limitations": "Actual operator-run disposable local Docker old/candidate/old workflow; no production data, AWS or independent acceptance. Image security scan: FAIL; release eligibility remains blocked."
     },
     {
       "id": "TITAN-0259",
@@ -239,9 +239,9 @@
       "title": "Deployment rollback verification",
       "implementation": "Disposable image upgrade and rollback command",
       "source": "scripts/test-container-rollback.sh; scripts/container-rollover-probe.mjs",
-      "localEvidence": false,
+      "localEvidence": true,
       "independentProductionAcceptance": false,
-      "limitations": "Real local Docker image rollback unexecuted; ECS rollback unvalidated."
+      "limitations": "Actual operator-run disposable local Docker old/candidate/old workflow; no production data, AWS or independent acceptance. Image security scan: FAIL; release eligibility remains blocked."
     },
     {
       "id": "TITAN-0371",
@@ -300,6 +300,6 @@
   ],
   "additionalCloseoutEvidence": 18,
   "priorCloseoutCommit": "c451013c52623c288487464018e6e559cb8ba921",
-  "containerFunctionalEvidence": 2,
+  "containerFunctionalEvidence": 5,
   "containerLocalAcceptance": false
 }
