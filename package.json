@@ -1,6 +1,6 @@
 {
   "name": "nexus-titan",
-  "version": "0.2.1",
+  "version": "0.3.0-alpha.1",
   "private": true,
   "type": "module",
   "engines": {
@@ -19,6 +19,8 @@
     "demo:adapt": "python3 -m ml.adapt",
     "test:browser": "python3 scripts/browser-smoke.py",
     "demo:v21": "node scripts/demo-v21.mjs",
-    "test:browser:v21": "python3 scripts/browser-v21.py"
+    "test:browser:v21": "python3 scripts/browser-v21.py",
+    "test:browser:v3": "python3 scripts/browser-v3.py",
+    "test:research": "node --test tests/research.test.mjs"
   }
 }

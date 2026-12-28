@@ -1000,12 +1000,21 @@
     "title": "Configured local model adapter",
     "specification": "Implement configured local model adapter as a distinct, discoverable operation in AI Model Creation, Training and Deployment. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise configured local model adapter with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0055",
+        "source": "tests/providers.test.mjs",
+        "implementation": "src/providers.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Real HTTP contract against controlled Ollama-compatible peer, explicit consent, allowlisted model, role, loopback, response limits and redirect denial."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Not tested against a real Ollama model; peer network isolation is operator-attested; no external provider or billing authorization."
     }
   },
   {
@@ -2910,12 +2919,21 @@
     "title": "Password length verification",
     "specification": "Implement password length verification as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise password length verification with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0172",
+        "source": "tests/recovery.test.mjs",
+        "implementation": "src/store.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "14 and 128 character passwords accepted; 0, 13, 129 denied."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Local password policy test, not external identity/security audit."
     }
   },
   {
@@ -2925,12 +2943,21 @@
     "title": "Salted scrypt password hashing",
     "specification": "Implement salted scrypt password hashing as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise salted scrypt password hashing with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0173",
+        "source": "tests/recovery.test.mjs",
+        "implementation": "src/store.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Salt and digest format, different salts/hashes, valid password accepted and wrong password rejected."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Local scrypt verification, not independent security audit."
     }
   },
   {
@@ -3476,12 +3503,21 @@
     "title": "Backup restore verification",
     "specification": "Implement backup restore verification as a distinct, discoverable operation in Cybersecurity and Governance. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise backup restore verification with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0205",
+        "source": "tests/backup.test.mjs",
+        "implementation": "src/backup.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Real SQLite WAL snapshot, file integrity and restore, invalid digest/key denied, no overwrite, sessions and recovery codes revoked, tenant audit receipts verified."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "Local SQLite backup only, no PostgreSQL or cloud recovery."
     }
   },
   {
@@ -8021,8 +8057,22 @@
     "title": "Sparse matrix multiplication",
     "specification": "Implement sparse matrix multiplication as a distinct, discoverable operation in Scientific numerical computing. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise sparse matrix multiplication with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0501",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Numeric reference check, invalid input HTTP 400, unauthenticated HTTP 401, employee HTTP 403, reproducible output digest and tenant-specific receipt; actual result in test log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Coordinate storage; maximum 64×64, 512 entries per matrix. Local HTTP test; new GUI not browser-validated."
+    }
   },
   {
     "id": "TITAN-0502",
@@ -8031,8 +8081,22 @@
     "title": "Adaptive quadrature",
     "specification": "Implement adaptive quadrature as a distinct, discoverable operation in Scientific numerical computing. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise adaptive quadrature with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0502",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Numeric reference check, invalid input HTTP 400, unauthenticated HTTP 401, employee HTTP 403, reproducible output digest and tenant-specific receipt; actual result in test log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Adaptive Simpson polynomial integration; bounded interval and recursion, explicit non-convergence. Local HTTP test; new GUI not browser-validated."
+    }
   },
   {
     "id": "TITAN-0503",
@@ -8041,8 +8105,22 @@
     "title": "ODE integrator",
     "specification": "Implement ode integrator as a distinct, discoverable operation in Scientific numerical computing. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise ode integrator with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0503",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Numeric reference check, invalid input HTTP 400, unauthenticated HTTP 401, employee HTTP 403, reproducible output digest and tenant-specific receipt; actual result in test log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "RK4 for scalar affine autonomous equation y′=λy+forcing; not arbitrary expression execution. Local HTTP test; new GUI not browser-validated."
+    }
   },
   {
     "id": "TITAN-0504",
@@ -8051,8 +8129,22 @@
     "title": "Stiff ODE solver",
     "specification": "Implement stiff ode solver as a distinct, discoverable operation in Scientific numerical computing. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise stiff ode solver with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0504",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Numeric reference check, invalid input HTTP 400, unauthenticated HTTP 401, employee HTTP 403, reproducible output digest and tenant-specific receipt; actual result in test log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Backward Euler on scalar dissipative affine ODE; first-order error. Local HTTP test; new GUI not browser-validated."
+    }
   },
   {
     "id": "TITAN-0505",
@@ -8061,8 +8153,22 @@
     "title": "PDE finite difference grid",
     "specification": "Implement pde finite difference grid as a distinct, discoverable operation in Scientific numerical computing. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise pde finite difference grid with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0505",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Numeric reference check, invalid input HTTP 400, unauthenticated HTTP 401, employee HTTP 403, reproducible output digest and tenant-specific receipt; actual result in test log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Explicit 1D heat equation, fixed Dirichlet endpoints, CFL ≤ 0.5. Local HTTP test; new GUI not browser-validated."
+    }
   },
   {
     "id": "TITAN-0506",
@@ -8071,8 +8177,22 @@
     "title": "Root bracketing solver",
     "specification": "Implement root bracketing solver as a distinct, discoverable operation in Scientific numerical computing. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise root bracketing solver with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0506",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Numeric reference check, invalid input HTTP 400, unauthenticated HTTP 401, employee HTTP 403, reproducible output digest and tenant-specific receipt; actual result in test log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Bisection for polynomial with sign-changing interval (or endpoint root). Local HTTP test; new GUI not browser-validated."
+    }
   },
   {
     "id": "TITAN-0507",
@@ -8081,8 +8201,22 @@
     "title": "Eigenvalue estimation",
     "specification": "Implement eigenvalue estimation as a distinct, discoverable operation in Scientific numerical computing. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise eigenvalue estimation with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0507",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Numeric reference check, invalid input HTTP 400, unauthenticated HTTP 401, employee HTTP 403, reproducible output digest and tenant-specific receipt; actual result in test log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Power iteration on real symmetric matrices; residual reported, degeneracy and starting direction limit global dominance. Local HTTP test; new GUI not browser-validated."
+    }
   },
   {
     "id": "TITAN-0508",
@@ -8091,8 +8225,22 @@
     "title": "Condition number analysis",
     "specification": "Implement condition number analysis as a distinct, discoverable operation in Scientific numerical computing. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise condition number analysis with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0508",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Numeric reference check, invalid input HTTP 400, unauthenticated HTTP 401, employee HTTP 403, reproducible output digest and tenant-specific receipt; actual result in test log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Infinity-norm condition estimate from pivoted Gauss-Jordan inverse; singular/near-singular rejected. Local HTTP test; new GUI not browser-validated."
+    }
   },
   {
     "id": "TITAN-0509",
@@ -8101,8 +8249,22 @@
     "title": "Floating point error bound",
     "specification": "Implement floating point error bound as a distinct, discoverable operation in Scientific numerical computing. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise floating point error bound with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0509",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Numeric reference check, invalid input HTTP 400, unauthenticated HTTP 401, employee HTTP 403, reproducible output digest and tenant-specific receipt; actual result in test log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Sequential IEEE-754 sum forward bound assuming normal finite arithmetic; not exact decimal accounting. Local HTTP test; new GUI not browser-validated."
+    }
   },
   {
     "id": "TITAN-0510",
@@ -8111,8 +8273,22 @@
     "title": "Numerical convergence plot",
     "specification": "Implement numerical convergence plot as a distinct, discoverable operation in Scientific numerical computing. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise numerical convergence plot with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0510",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Numeric reference check, invalid input HTTP 400, unauthenticated HTTP 401, employee HTTP 403, reproducible output digest and tenant-specific receipt; actual result in test log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Composite trapezoidal refinement against polynomial antiderivative; numeric series plotted by UI. Local HTTP test; new GUI not browser-validated."
+    }
   },
   {
     "id": "TITAN-0511",
@@ -8121,8 +8297,22 @@
     "title": "Bootstrap uncertainty",
     "specification": "Implement bootstrap uncertainty as a distinct, discoverable operation in Scientific statistics. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise bootstrap uncertainty with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0511",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Numeric reference check, invalid input HTTP 400, unauthenticated HTTP 401, employee HTTP 403, reproducible output digest and tenant-specific receipt; actual result in test log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "IID nonparametric percentile interval for mean; no causal inference. Local HTTP test; new GUI not browser-validated."
+    }
   },
   {
     "id": "TITAN-0512",
@@ -8131,8 +8321,22 @@
     "title": "Permutation hypothesis test",
     "specification": "Implement permutation hypothesis test as a distinct, discoverable operation in Scientific statistics. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise permutation hypothesis test with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0512",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Numeric reference check, invalid input HTTP 400, unauthenticated HTTP 401, employee HTTP 403, reproducible output digest and tenant-specific receipt; actual result in test log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Two-sided randomized mean-difference test under exchangeability, plus-one correction. Local HTTP test; new GUI not browser-validated."
+    }
   },
   {
     "id": "TITAN-0513",
@@ -8141,8 +8345,22 @@
     "title": "Bayesian posterior sampler",
     "specification": "Implement bayesian posterior sampler as a distinct, discoverable operation in Scientific statistics. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise bayesian posterior sampler with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0513",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Numeric reference check, invalid input HTTP 400, unauthenticated HTTP 401, employee HTTP 403, reproducible output digest and tenant-specific receipt; actual result in test log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Beta-Bernoulli conjugate posterior with integer shapes; bounded independent Gamma draws, not MCMC. Local HTTP test; new GUI not browser-validated."
+    }
   },
   {
     "id": "TITAN-0514",
@@ -8151,8 +8369,22 @@
     "title": "Markov chain diagnostics",
     "specification": "Implement markov chain diagnostics as a distinct, discoverable operation in Scientific statistics. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise markov chain diagnostics with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0514",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Numeric reference check, invalid input HTTP 400, unauthenticated HTTP 401, employee HTTP 403, reproducible output digest and tenant-specific receipt; actual result in test log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Classical split R-hat, not rank-normalized R-hat or effective sample size; near 1 is not proof of convergence. Local HTTP test; new GUI not browser-validated."
+    }
   },
   {
     "id": "TITAN-0515",
@@ -8171,8 +8403,22 @@
     "title": "Survival curve estimation",
     "specification": "Implement survival curve estimation as a distinct, discoverable operation in Scientific statistics. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise survival curve estimation with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0516",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Numeric reference check, invalid input HTTP 400, unauthenticated HTTP 401, employee HTTP 403, reproducible output digest and tenant-specific receipt; actual result in test log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Kaplan-Meier with right censoring, tied events precede censoring; not medical advice. Local HTTP test; new GUI not browser-validated."
+    }
   },
   {
     "id": "TITAN-0517",
@@ -8191,8 +8437,22 @@
     "title": "Robust outlier estimator",
     "specification": "Implement robust outlier estimator as a distinct, discoverable operation in Scientific statistics. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise robust outlier estimator with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0518",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Numeric reference check, invalid input HTTP 400, unauthenticated HTTP 401, employee HTTP 403, reproducible output digest and tenant-specific receipt; actual result in test log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Median absolute deviation modified z-score; zero MAD is reported as degenerate. Local HTTP test; new GUI not browser-validated."
+    }
   },
   {
     "id": "TITAN-0519",
@@ -8201,8 +8461,22 @@
     "title": "Missingness sensitivity",
     "specification": "Implement missingness sensitivity as a distinct, discoverable operation in Scientific statistics. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise missingness sensitivity with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0519",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Numeric reference check, invalid input HTTP 400, unauthenticated HTTP 401, employee HTTP 403, reproducible output digest and tenant-specific receipt; actual result in test log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Worst-case bounded mean under arbitrary missingness, not an imputation model. Local HTTP test; new GUI not browser-validated."
+    }
   },
   {
     "id": "TITAN-0520",
@@ -8251,8 +8525,22 @@
     "title": "Convex objective check",
     "specification": "Implement convex objective check as a distinct, discoverable operation in Optimization laboratory. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise convex objective check with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0524",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Numeric reference check, invalid input HTTP 400, unauthenticated HTTP 401, employee HTTP 403, reproducible output digest and tenant-specific receipt; actual result in test log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "PSD check for constant symmetric Hessian via tolerance-aware LDL-style elimination; borderline numerical cases indeterminate. Local HTTP test; new GUI not browser-validated."
+    }
   },
   {
     "id": "TITAN-0525",
@@ -8271,8 +8559,22 @@
     "title": "Multiobjective Pareto frontier",
     "specification": "Implement multiobjective pareto frontier as a distinct, discoverable operation in Optimization laboratory. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise multiobjective pareto frontier with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0526",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Numeric reference check, invalid input HTTP 400, unauthenticated HTTP 401, employee HTTP 403, reproducible output digest and tenant-specific receipt; actual result in test log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "All objectives minimized; exact finite comparisons, duplicate objective points retained. Local HTTP test; new GUI not browser-validated."
+    }
   },
   {
     "id": "TITAN-0527",
@@ -8291,8 +8593,22 @@
     "title": "Feasibility certificate",
     "specification": "Implement feasibility certificate as a distinct, discoverable operation in Optimization laboratory. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise feasibility certificate with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0528",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Numeric reference check, invalid input HTTP 400, unauthenticated HTTP 401, employee HTTP 403, reproducible output digest and tenant-specific receipt; actual result in test log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Verifies supplied candidate for Ax≤b under specified tolerance; not an infeasibility proof. Local HTTP test; new GUI not browser-validated."
+    }
   },
   {
     "id": "TITAN-0529",
@@ -8341,8 +8657,22 @@
     "title": "Monte Carlo variance reduction",
     "specification": "Implement monte carlo variance reduction as a distinct, discoverable operation in Simulation laboratory. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise monte carlo variance reduction with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0533",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Numeric reference check, invalid input HTTP 400, unauthenticated HTTP 401, employee HTTP 403, reproducible output digest and tenant-specific receipt; actual result in test log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Integrate polynomial over [0,1] with equal evaluation budgets; antithetic pair means vs independent pair means. Local HTTP test; new GUI not browser-validated."
+    }
   },
   {
     "id": "TITAN-0534",
@@ -8431,8 +8761,22 @@
     "title": "Exponential smoothing",
     "specification": "Implement exponential smoothing as a distinct, discoverable operation in Forecasting laboratory. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise exponential smoothing with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0542",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Numeric reference check, invalid input HTTP 400, unauthenticated HTTP 401, employee HTTP 403, reproducible output digest and tenant-specific receipt; actual result in test log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Simple level smoothing; no seasonal/trend model. Local HTTP test; new GUI not browser-validated."
+    }
   },
   {
     "id": "TITAN-0543",
@@ -8441,8 +8785,22 @@
     "title": "Autoregressive forecast",
     "specification": "Implement autoregressive forecast as a distinct, discoverable operation in Forecasting laboratory. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise autoregressive forecast with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0543",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Numeric reference check, invalid input HTTP 400, unauthenticated HTTP 401, employee HTTP 403, reproducible output digest and tenant-specific receipt; actual result in test log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "AR(1) OLS with intercept, fitted to supplied historical values; no forecast accuracy guarantee. Local HTTP test; new GUI not browser-validated."
+    }
   },
   {
     "id": "TITAN-0544",
@@ -8461,8 +8819,22 @@
     "title": "Forecast interval coverage",
     "specification": "Implement forecast interval coverage as a distinct, discoverable operation in Forecasting laboratory. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise forecast interval coverage with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0545",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Numeric reference check, invalid input HTTP 400, unauthenticated HTTP 401, employee HTTP 403, reproducible output digest and tenant-specific receipt; actual result in test log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Empirical inclusive coverage and mean width; requires external holdout predictions supplied by caller. Local HTTP test; new GUI not browser-validated."
+    }
   },
   {
     "id": "TITAN-0546",
@@ -8471,8 +8843,22 @@
     "title": "Rolling origin evaluation",
     "specification": "Implement rolling origin evaluation as a distinct, discoverable operation in Forecasting laboratory. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise rolling origin evaluation with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0546",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Numeric reference check, invalid input HTTP 400, unauthenticated HTTP 401, employee HTTP 403, reproducible output digest and tenant-specific receipt; actual result in test log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Expanding-origin naive last-value forecast, no future observations used. Local HTTP test; new GUI not browser-validated."
+    }
   },
   {
     "id": "TITAN-0547",
@@ -8521,8 +8907,22 @@
     "title": "Event time ordering",
     "specification": "Implement event time ordering as a distinct, discoverable operation in Time-series engineering. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise event time ordering with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0551",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Numeric reference check, invalid input HTTP 400, unauthenticated HTTP 401, employee HTTP 403, reproducible output digest and tenant-specific receipt; actual result in test log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Stable sort by numeric epoch milliseconds, original insertion order breaks ties; not clock synchronization. Local HTTP test; new GUI not browser-validated."
+    }
   },
   {
     "id": "TITAN-0552",
@@ -8581,8 +8981,22 @@
     "title": "Frequency spectrum analysis",
     "specification": "Implement frequency spectrum analysis as a distinct, discoverable operation in Time-series engineering. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise frequency spectrum analysis with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0557",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Numeric reference check, invalid input HTTP 400, unauthenticated HTTP 401, employee HTTP 403, reproducible output digest and tenant-specific receipt; actual result in test log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Direct DFT, one-sided raw magnitudes normalized by N; no windowing. Local HTTP test; new GUI not browser-validated."
+    }
   },
   {
     "id": "TITAN-0558",
@@ -8591,8 +9005,22 @@
     "title": "Autocorrelation profile",
     "specification": "Implement autocorrelation profile as a distinct, discoverable operation in Time-series engineering. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise autocorrelation profile with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0558",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Numeric reference check, invalid input HTTP 400, unauthenticated HTTP 401, employee HTTP 403, reproducible output digest and tenant-specific receipt; actual result in test log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Biased sample autocorrelation, stationary interpretation not assumed. Local HTTP test; new GUI not browser-validated."
+    }
   },
   {
     "id": "TITAN-0559",
@@ -8651,8 +9079,22 @@
     "title": "Route graph shortest path",
     "specification": "Implement route graph shortest path as a distinct, discoverable operation in Geospatial intelligence. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise route graph shortest path with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0564",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Numeric reference check, invalid input HTTP 400, unauthenticated HTTP 401, employee HTTP 403, reproducible output digest and tenant-specific receipt; actual result in test log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Directed graph Dijkstra with nonnegative weights; not real navigation. Local HTTP test; new GUI not browser-validated."
+    }
   },
   {
     "id": "TITAN-0565",
@@ -8681,8 +9123,22 @@
     "title": "Distance matrix estimation",
     "specification": "Implement distance matrix estimation as a distinct, discoverable operation in Geospatial intelligence. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise distance matrix estimation with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": []
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0567",
+        "source": "tests/research.test.mjs",
+        "implementation": "src/research.mjs",
+        "result": "evidence/v3/node-tests.log",
+        "scope": "Local execution evidence only; not release acceptance.",
+        "observedCriterion": "Numeric reference check, invalid input HTTP 400, unauthenticated HTTP 401, employee HTTP 403, reproducible output digest and tenant-specific receipt; actual result in test log."
+      }
+    ],
+    "releaseEligibility": "blocked",
+    "acceptanceReview": {
+      "status": "partial_local_evidence",
+      "limitations": "Great-circle haversine distance in kilometres using mean spherical Earth radius 6371.0088 km; not road routing. Local HTTP test; new GUI not browser-validated."
+    }
   },
   {
     "id": "TITAN-0568",

@@ -50,3 +50,10 @@
     overflow-wrap: anywhere;
   }
 }
+
+/* Research operations: tables deliberately scroll within the result panel. */
+.research-table { max-width: 100%; overflow-x: auto; margin: 1rem 0; }
+.research-table table { border-collapse: collapse; width: 100%; }
+.research-table th, .research-table td { padding: .45rem .65rem; border-bottom: 1px solid var(--border, #344459); text-align: left; overflow-wrap: anywhere; }
+#research-chart { width: 100%; max-width: 640px; height: auto; border-radius: 8px; }
+#research-output, #provider-output { min-width: 0; overflow-wrap: anywhere; }

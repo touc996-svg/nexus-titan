@@ -1,0 +1,9 @@
+Patched baseline commit: 68f93535eccf5b52ceda4fe523441ad11ba890f0
+95f2e042d56a5f1f0448fcb84855bd9045f0196ab31202fa3bc840a97d9a568b  ../upload/nexus-titan-v21-mac-validation.patch
+evidence/v21/chromium-1440.png: PNG image data, 1440 x 1768, 8-bit/color RGB, non-interlaced
+8ac06deb30e800a0acac1b640dd7635b123b8d8962618bedf41c442066a659c5  evidence/v21/chromium-1440.png
+evidence/v21/chromium-390.png: PNG image data, 390 x 2826, 8-bit/color RGB, non-interlaced
+869935f538fa5dd5f77dc02902c7b38a69716bb0701c4db50a1dd13b39bd2e90  evidence/v21/chromium-390.png
+evidence/v21/chromium-820.png: PNG image data, 820 x 2743, 8-bit/color RGB, non-interlaced
+352a009ba6122864a8206ffe6936d080552da00da69e3fedf53d035c660e96bc  evidence/v21/chromium-820.png
+All three imported Mac screenshot blobs verified unchanged.

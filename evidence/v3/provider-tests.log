@@ -1,0 +1,10 @@
+{"capabilityId":"TITAN-0055","scope":"Actual HTTP against controlled protocol fixture, NOT real Ollama model","result":{"provider":"ollama","model":"fixture:local","text":"fixture peer reply","outputDigest":"0bd97e70ed02cf3875530ce02e34a707140ebcb54867d060a23071b3753eddcc","generatedTokens":3,"latencyMs":3.8928430000000844,"scope":"Third-party model on approved local peer; no claim of original TITAN training or verified model availability.","externalCost":0},"negative":"403 unauthorized/remote/model, 400 token limit, 502 redirect/output limit"}
+✔ TITAN-0055 configured local adapter: real HTTP contract, explicit consent, output bounds and role denial (225.911703ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 730.354989

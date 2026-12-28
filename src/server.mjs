@@ -1,3 +1,6 @@
+import {resetPassword} from './recovery.mjs'
+import {providerStatus,providerRouter} from './providers.mjs'
+import {researchCatalog,researchRun} from './research.mjs'
 import {checkAdmin} from './mfa.mjs'
 import {ingest,link,search,memory,document} from './knowledge.mjs'
 import {twin,scenario,proposal,decide} from './twin.mjs'
@@ -15,7 +18,7 @@ const registry=JSON.parse(readFileSync(new URL('../docs/capabilities.json',impor
 const dummy=passwordHash(randomBytes(20).toString('hex'))
 function modelConfig(s,u,row){const x=s.open(u.tenant+':'+row.id+':model-input',row.input_box);if(x.engine!=='titan.optimization.v1')return x;return {...x.config,architecture:row.result_box?modelResult(s,row).artifact.architecture:x.config.architecture}}
 export function titanServer(s){
- const loginAttempts=new Map()
+ const loginAttempts=new Map(),routeProvider=providerRouter()
  const staticPaths={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8'],'/spatial.js':['spatial.js','text/javascript; charset=utf-8'],'/webgl.js':['webgl.js','text/javascript; charset=utf-8']}
  const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"}
  return createServer(async(req,res)=>{
@@ -23,11 +26,16 @@ export function titanServer(s){
  try{
  const url=new URL(req.url,'http://localhost'),path=url.pathname
  if(req.method==='GET'&&staticPaths[path]){const [name,mime]=staticPaths[path];res.writeHead(200,{...headers,'Content-Type':mime});return res.end(readFileSync(new URL('../public/'+name,import.meta.url)))}
- if(req.method==='GET'&&path==='/health')return json(200,{status:'ok',schema:3})
+ if(req.method==='GET'&&path==='/health')return json(200,{status:'ok',schema:4})
  requireAccess(path.startsWith('/api/'),'not_found',404)
  let body={}
  if(req.method==='POST'){requireAccess(req.headers['content-type']?.split(';')[0]==='application/json','json_required',415);let len=0,chunks=[];for await(const chunk of req){len+=chunk.length;requireAccess(len<=128000,'body_limit',413);chunks.push(chunk)}try{body=JSON.parse(Buffer.concat(chunks).toString())}catch{throw new ApiError('invalid_json')}requireAccess(body&&typeof body==='object'&&!Array.isArray(body),'invalid_body')}
  else requireAccess(req.method==='GET','method_not_allowed',405)
+ if(path==='/api/recovery/reset'&&req.method==='POST'){
+  const ip=req.socket.remoteAddress,now=Date.now();for(const [k,v] of loginAttempts)if(v.until<now)loginAttempts.delete(k)
+  const attempt=loginAttempts.get(ip)||{n:0,until:now+60000};requireAccess(attempt.n<10&&loginAttempts.size<10000,'rate_limit',429);attempt.n++;loginAttempts.set(ip,attempt)
+  return json(200,resetPassword(s,body,now))
+ }
  if(path==='/api/login'&&req.method==='POST'){
   const ip=req.socket.remoteAddress,now=Date.now()
   for(const [k,v] of loginAttempts)if(v.until<now)loginAttempts.delete(k)
@@ -42,6 +50,10 @@ export function titanServer(s){
  const u=s.get('SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.digest=? AND s.expires>? AND u.active=1',sha(token),Date.now());requireAccess(u,'authentication_required',401)
  if(u.role==='manager'&&(process.env.TITAN_REQUIRE_MFA==='1'||process.env.NODE_ENV==='production'))requireAccess(s.get('SELECT user_id FROM admin_mfa WHERE user_id=?',u.id),'admin_mfa_setup_required',403)
  const engineering=()=>requireAccess(['manager','engineer'].includes(u.role),'engineering_role_required',403),manager=()=>requireAccess(u.role==='manager','manager_required',403)
+ if(path==='/api/providers'&&req.method==='GET'){engineering();return json(200,providerStatus())}
+ if(path==='/api/providers/infer'&&req.method==='POST'){engineering();return json(200,await routeProvider(s,u,body))}
+ if(path==='/api/research'&&req.method==='GET'){engineering();return json(200,researchCatalog())}
+ if(path==='/api/research/run'&&req.method==='POST'){engineering();return json(200,researchRun(s,u,body.id,body.input))}
  if(path==='/api/knowledge/documents'&&req.method==='GET'){engineering();return json(200,s.all('SELECT id,title,revision,parent,digest,created FROM knowledge_documents WHERE tenant=? ORDER BY created DESC',u.tenant))}
  if(path==='/api/knowledge/documents'&&req.method==='POST'){engineering();return json(201,ingest(s,u,body))}
  const kd=path.match(/^\/api\/knowledge\/documents\/([a-f0-9-]{36})$/)

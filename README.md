@@ -73,3 +73,6 @@ Open http://127.0.0.1:8080. Sign in; use Engineering Mode → load synthetic dat
 
 ## V2.1 engineering increment
 See [V2.1 release status and limitations](docs/V2.1-RELEASE-STATUS.md), [dataset attribution](docs/IRIS-DATASET.md), and the fresh execution evidence in `evidence/v21/`. This is not V2 completion or production-ready certification; V3 remains frozen.
+
+## V3 engineering batch 01 (0.3.0-alpha.1)
+The user-supplied Mac validation patch is applied. See [V3 batch status](docs/V3-BATCH-01-STATUS.md) for the 30 new research operations, localized gateway, password reset, backup, evidence and open release gates. This is not a complete V3 release.

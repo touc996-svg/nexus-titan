@@ -1,0 +1,34 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> nexus-titan@0.2.1 test
+> node --test tests/*.test.mjs
+
+✔ T01 actual seeded training, validation selection, holdout, quantization and reproducibility (79.906712ms)
+✔ T02 rejects unauthorized data, shape, leakage, duplicates, abort and invalid prediction (32.367355ms)
+✔ T03 HTTP + durable worker: actual train, approve, deploy, agent steps, internal review, tenant denial, reopen and revoke (536.967331ms)
+✔ T04 encryption authenticated context rejects substitution and registry acceptance counts (1.979711ms)
+✔ T05 lease recovery, retry fencing and durable step resume (94.338079ms)
+✔ T06 HTTP UI assets and security headers; no browser-engine visual claim (7.899593ms)
+✔ C01 HTTP MCP initialize, initialized notification, list, schema-valid read invocation and unauthorized tool denials (77.584616ms)
+✔ C02 HTTP A2A agent-card discovery and authorized JSON-RPC message; endpoint mismatch and missing confirmation denied (14.593631ms)
+✔ B01 perspective graph geometry and actual topology: no invented node links (1.842504ms)
+✔ B02 actual architecture dimension and parameter calculation (0.615517ms)
+✔ B03 actual HTTP advanced-model lifecycle, persisted checkpoint, tenant denial, generated text, gateway, event counters, dataset versions (2346.219812ms)
+✔ B04 actual additive schema migration preserves V1 rows and refuses unknown version (3.747782ms)
+✔ B05 protocol endpoints enforce manager role and deny unconfirmed calls before any peer dispatch (190.613624ms)
+✔ D01 authorized document ingestion, version lineage, citation integrity and tenant denial (345.251902ms)
+✔ D02 graph links and tenant-bounded related citations; cross-tenant link rejected (313.228095ms)
+✔ D03 consent memory ownership, expiration and delete (253.928637ms)
+✔ D04 twin integer accounting and constraints; preview, approval, history, tenant and stale revision (332.309477ms)
+✔ D05 queued MLP distillation with held-out contamination rejection, source linkage and inference (1263.799332ms)
+✔ D06 real licensed Iris training from initialization, holdout, quantized inference and promotion (986.138549ms)
+✔ D07 enrolled administrative MFA rejects missing/replayed code, revokes older session and checks audit receipt (404.401712ms)
+✔ D08 queued low-rank Transformer adaptation uses disjoint samples and frozen backbone (1329.889333ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5620.784222

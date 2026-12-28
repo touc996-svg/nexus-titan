@@ -1,0 +1,10 @@
+{"capabilityId":"TITAN-0205","snapshot":{"schema":4,"bytes":196608,"sha256":"92e4c5b77ced86f48bcc82bee3a15c72ca78de9086d57d95a9ec5f8edf3fa40b","integrity":"ok"},"restore":{"integrity":"ok","tenants":2,"sourceSha256":"92e4c5b77ced86f48bcc82bee3a15c72ca78de9086d57d95a9ec5f8edf3fa40b","sessionsRevoked":true,"recoveryTokensRevoked":true},"scope":"local SQLite only; not PostgreSQL/cloud disaster recovery"}
+✔ TITAN-0205 local backup restore verification: live WAL snapshot, tenant records, encrypted key check, invalid digest, no overwrite, session and recovery revocation (149.311763ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 309.327084
