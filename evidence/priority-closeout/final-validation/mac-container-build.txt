@@ -1,0 +1,6 @@
+Source: operator-provided Mac terminal output, 2026-12-28. Not independently rerun in executor.
+candidateImageId=sha256:4c9ec533213efab23817f671a0a71bf9e601616192ca797fde3bb4dc793fd5d5
+candidateTag=nexus-titan-acceptance:1a68cd9
+{"capabilityId":"TITAN-0252","imageBuilt":true,"health":200}
+{"capabilityId":"TITAN-0253","uid":1000,"rootWriteDenied":true,"dataWriteAllowed":true}
+PASS: real image build and nonroot/network-isolated/read-onlyruntime health check; not an image vulnerability scan or cluster deployment.

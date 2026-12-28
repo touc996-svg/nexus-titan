@@ -4,12 +4,12 @@
   "backlog": 650,
   "totalIds": 1000,
   "priorEvidenceLinks": 320,
-  "newEvidenceLinks": 25,
-  "priorityEvidenceLinked": 345,
-  "priorityWithoutEvidence": 5,
+  "newEvidenceLinks": 27,
+  "priorityEvidenceLinked": 347,
+  "priorityWithoutEvidence": 3,
   "priorityReleaseAccepted": 0,
   "nodeTests": {
-    "passed": 327,
+    "passed": 328,
     "failed": 0,
     "skipped": 0
   },
@@ -20,8 +20,11 @@
   "security": {
     "beforeHigh": 117,
     "beforeCritical": 2,
-    "afterScan": "Blocked: Docker and Trivy missing; local final command exits 127",
-    "npmAudit": "0 reported advisories, lockfile only"
+    "afterScan": "Actual Mac Trivy report: FAIL",
+    "npmAudit": "0 reported advisories, lockfile only",
+    "scanGatePassed": false,
+    "afterHigh": 78,
+    "afterCritical": 0
   },
   "matrix": [
     {
@@ -182,18 +185,18 @@
       "title": "Container build definition",
       "implementation": "Hardened multi-stage Dockerfile",
       "source": "Dockerfile; scripts/test-container.sh",
-      "localEvidence": false,
+      "localEvidence": true,
       "independentProductionAcceptance": false,
-      "limitations": "Image build and scan not executed here."
+      "limitations": "User-reported actual Mac image build/nonroot smoke receipt, image identity matches supplied Trivy report; not independently rerun here. Image security scan: FAIL; release eligibility remains blocked."
     },
     {
       "id": "TITAN-0253",
       "title": "Container nonroot user",
       "implementation": "Explicit nonroot user and read-only smoke command",
       "source": "Dockerfile; scripts/test-container.sh",
-      "localEvidence": false,
+      "localEvidence": true,
       "independentProductionAcceptance": false,
-      "limitations": "Actual runtime UID and write-denial validation pending."
+      "limitations": "User-reported actual Mac image build/nonroot smoke receipt, image identity matches supplied Trivy report; not independently rerun here. Image security scan: FAIL; release eligibility remains blocked."
     },
     {
       "id": "TITAN-0254",
@@ -296,5 +299,7 @@
     }
   ],
   "additionalCloseoutEvidence": 18,
-  "priorCloseoutCommit": "c451013c52623c288487464018e6e559cb8ba921"
+  "priorCloseoutCommit": "c451013c52623c288487464018e6e559cb8ba921",
+  "containerFunctionalEvidence": 2,
+  "containerLocalAcceptance": false
 }

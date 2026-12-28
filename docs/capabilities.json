@@ -6136,12 +6136,20 @@
     "title": "Container build definition",
     "specification": "Implement container build definition as a distinct, discoverable operation in Software Engineering, Cloud and DevOps. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise container build definition with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0252",
+        "source": "Dockerfile; scripts/test-container.sh",
+        "implementation": "Dockerfile; scripts/test-container.sh",
+        "result": "evidence/priority-closeout/final-validation/mac-container-build.txt",
+        "scope": "User-reported actual Mac image build/nonroot smoke receipt, image identity matches supplied Trivy report; not independently rerun here. Image security scan: FAIL; release eligibility remains blocked."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "User-reported actual Mac image build/nonroot smoke receipt, image identity matches supplied Trivy report; not independently rerun here. Image security scan: FAIL; release eligibility remains blocked."
     }
   },
   {
@@ -6151,12 +6159,20 @@
     "title": "Container nonroot user",
     "specification": "Implement container nonroot user as a distinct, discoverable operation in Software Engineering, Cloud and DevOps. Enforce applicable tenant, authorization, resource and audit boundaries.",
     "acceptance": "Exercise container nonroot user with a representative positive fixture and an invalid or unauthorized fixture where applicable; capture actual output, expected-versus-observed result, test identity and limitations.",
-    "status": "specified",
-    "evidence": [],
+    "status": "local_evidence",
+    "evidence": [
+      {
+        "test": "TITAN-0253",
+        "source": "Dockerfile; scripts/test-container.sh",
+        "implementation": "Dockerfile; scripts/test-container.sh",
+        "result": "evidence/priority-closeout/final-validation/mac-container-build.txt",
+        "scope": "User-reported actual Mac image build/nonroot smoke receipt, image identity matches supplied Trivy report; not independently rerun here. Image security scan: FAIL; release eligibility remains blocked."
+      }
+    ],
     "releaseEligibility": "blocked",
     "acceptanceReview": {
-      "status": "no_linked_evidence",
-      "limitations": "No verified implementation/evidence mapping established in this release."
+      "status": "partial_local_evidence",
+      "limitations": "User-reported actual Mac image build/nonroot smoke receipt, image identity matches supplied Trivy report; not independently rerun here. Image security scan: FAIL; release eligibility remains blocked."
     }
   },
   {

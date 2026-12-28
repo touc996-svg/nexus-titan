@@ -1,0 +1,35 @@
+
+> nexus-titan@0.3.0-alpha.7 registry
+> node scripts/check-registry.mjs
+
+{
+  "total": 1000,
+  "distribution": {
+    "V1": 300,
+    "V2": 200,
+    "V3": 500
+  },
+  "v1Groups": [
+    60,
+    40,
+    35,
+    35,
+    40,
+    35,
+    30,
+    25
+  ],
+  "deliveryScope": {
+    "total": 1000,
+    "priority": 350,
+    "backlog": 650,
+    "priorityEvidenceLinked": 347,
+    "priorityWithoutEvidence": 3,
+    "priorityReleaseAccepted": 0,
+    "scope": "Evidence links are not independent release acceptance; backlog is not disabled."
+  },
+  "byStatus": {
+    "local_evidence": 347,
+    "specified": 653
+  }
+}

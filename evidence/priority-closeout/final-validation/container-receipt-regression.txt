@@ -1,0 +1,15 @@
+Executor full regression rerun following functional receipt workflow changes; no Docker execution.
+ℹ tests 328
+ℹ suites 0
+ℹ pass 328
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 50559.484974
+test_A12_distillation_student_compression (ml.test_engine.OptimizationAcceptance.test_A12_distillation_student_compression) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 1.058s
+
+OK

@@ -5,6 +5,7 @@ test "$#" -eq 2 || { echo 'Usage: prior-local-tag candidate-local-tag'; exit 2; 
 old=$(docker image inspect --format '{{.Id}}' "$1")
 new=$(docker image inspect --format '{{.Id}}' "$2")
 test "$old" != "$new"
+printf '{"candidateImageId":"%s","baselineImageId":"%s"}\n' "$new" "$old"
 vol=$(docker volume create)
 container=
 cleanup(){ if test -n "$container"; then docker rm -f "$container" >/dev/null 2>&1 || true; fi; docker volume rm "$vol" >/dev/null 2>&1 || true; }
@@ -32,12 +33,13 @@ second=$(probe candidate)
 stop
 # Same disposable volume, wrong runtime key must fail startup before availability.
 wrong=$(node -e 'console.log(require("node:crypto").randomBytes(32).toString("hex"))')
-container=$(docker run -d --pull never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --memory 1g --cpus 2 --tmpfs /tmp:rw,nosuid,nodev,noexec,size=128m -v "$vol:/app/data" -e TITAN_KEY="$wrong" -e TITAN_REQUIRE_MFA=0 "$2")
+container=$(docker run -d --pull never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --memory 1g --cpus 2 --tmpfs /tmp:rw,nosuid,nodev,noexec,size=128m -v "$vol:/app/data" -e TITAN_KEY="$wrong" -e TITAN_REQUIRE_MFA=0 "$new")
 n=0
 while test "$(docker inspect --format '{{.State.Running}}' "$container")" = true; do
  n=$((n+1)); test "$n" -le 20 || { echo 'Wrong runtime key did not fail closed' >&2; exit 1; }; sleep 1
 done
 test "$(docker inspect --format '{{.State.ExitCode}}' "$container")" != 0
+docker logs "$container" 2>&1 | grep -F "wrong_key" >/dev/null || { echo "Expected wrong-key startup rejection not observed" >&2; exit 1; }
 # Do not display ephemeral fixture secrets.
 if docker logs "$container" 2>&1 | grep -F "$wrong" >/dev/null; then echo 'Secret leaked into logs' >&2; exit 1; fi
 docker rm "$container" >/dev/null; container=; unset wrong
