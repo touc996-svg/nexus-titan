@@ -1,0 +1,5 @@
+Supplied baseline: 94 Node.js and 12 Python passing tests; latest Mac native/Chromium evidence belongs to user branch titan-live-workspace (5c6356b).
+Local implementation: 97/97 Node tests, 12/12 Python tests, registry 1,000 unchanged (128 evidence linked, 872 specified).
+New unit evidence: PostgreSQL parameter conversion; explicit local socket config; original encryption compatibility.
+Real PostgreSQL runtime test not run here: driver pg and PostgreSQL executable absent. The optional real integration script fails before provisioning when pg is missing. No current production or Mac PostgreSQL application-runtime claim.
+Existing SQLite source database untouched; no external services or paid infrastructure.

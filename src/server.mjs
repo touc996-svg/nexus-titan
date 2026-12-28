@@ -13,7 +13,8 @@ import {saveDataset,readDataset,measuredPredict,gatewayInfer,overview} from './e
 import {createServer} from 'node:http'
 import {readFileSync} from 'node:fs'
 import {randomBytes} from 'node:crypto'
-import {openStore,passwordMatches,passwordHash,sha} from './store.mjs'
+import {passwordMatches,passwordHash,sha} from './store.mjs'
+import {openConfiguredStore} from './configured-store.mjs'
 import {ApiError,requireAccess} from './errors.mjs'
 import {validateAny,inspectAttention} from './advanced-model.mjs'
 import {fixture} from './fixture.mjs'
@@ -30,7 +31,7 @@ export function titanServer(s){
  try{
  const url=new URL(req.url,'http://localhost'),path=url.pathname
  if(req.method==='GET'&&staticPaths[path]){const [name,mime]=staticPaths[path];res.writeHead(200,{...headers,'Content-Type':mime});return res.end(readFileSync(new URL('../public/'+name,import.meta.url)))}
- if(req.method==='GET'&&path==='/health')return json(200,{status:'ok',schema:5})
+ if(req.method==='GET'&&path==='/health'){if(s.backend==='postgresql'){try{requireAccess(s.health(),'postgres_unready',503)}catch{return json(503,{status:'unavailable',database:'postgresql'})}return json(200,{status:'ok',schema:5,database:'postgresql'})}return json(200,{status:'ok',schema:5})}
  requireAccess(path.startsWith('/api/'),'not_found',404)
  const controller=new AbortController();res.once('close',()=>{if(!res.writableEnded)controller.abort()});const signal=controller.signal
  let body={}
@@ -130,7 +131,7 @@ export function titanServer(s){
  })
 }
 if(process.argv[1]&&new URL(import.meta.url).pathname===process.argv[1]){
- const store=openStore(),server=titanServer(store),port=Number(process.env.PORT||8080)
+ const store=openConfiguredStore(),server=titanServer(store),port=Number(process.env.PORT||8080)
  server.requestTimeout=15000;server.headersTimeout=10000;server.listen(port,process.env.TITAN_HOST||'127.0.0.1',()=>console.log('TITAN listening on',server.address().port))
  let busy=false;const worker=process.env.TITAN_INLINE_WORKER==='1'?setInterval(async()=>{if(busy)return;busy=true;try{await workOnce(store);await workAgentOnce(store)}catch{console.error('worker iteration failed')}finally{busy=false}},400):null
  let stopping=false;const stop=()=>{if(stopping)return;stopping=true;if(worker)clearInterval(worker);server.close(()=>{const timer=setInterval(()=>{if(busy)return;clearInterval(timer);store.close()},50)})};process.on('SIGTERM',stop);process.on('SIGINT',stop)

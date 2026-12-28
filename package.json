@@ -29,6 +29,10 @@
     "test:native:mac": "node scripts/mac-native-check.mjs",
     "pg:export": "node scripts/pg-export.mjs",
     "speech:local": "node scripts/local-speech.mjs",
-    "test:browser:live": "python3 scripts/browser-live-workspace.py"
+    "test:browser:live": "python3 scripts/browser-live-workspace.py",
+    "test:postgres:runtime": "node scripts/test-postgres-runtime.mjs"
+  },
+  "optionalDependencies": {
+    "pg": "8.16.3"
   }
 }
