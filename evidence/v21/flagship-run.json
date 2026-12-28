@@ -1,0 +1,5018 @@
+{
+  "scope": "Local HTTP + separate worker process; non-synthetic Iris classification; separate synthetic business scenario, not model-driven; internal mission only",
+  "events": [
+    {
+      "stage": "HTTP startup",
+      "elapsedMs": 384,
+      "value": {
+        "status": "ok",
+        "schema": 3
+      }
+    },
+    {
+      "stage": "dataset and architecture",
+      "elapsedMs": 1210,
+      "value": {
+        "dataset": {
+          "id": "bdd024d3-bc46-4fb3-8bcd-3389335a86da",
+          "digest": "aa395f5becb6953d8785ac6c9698dfb1d06295057fb807c3eee6606c7000e34f",
+          "revision": 1
+        },
+        "architecture": {
+          "kind": "mlp",
+          "inputs": 4,
+          "hidden": [
+            12,
+            8
+          ],
+          "classes": 3,
+          "activation": "tanh"
+        }
+      }
+    },
+    {
+      "stage": "training and holdout",
+      "elapsedMs": 1210,
+      "value": {
+        "job": {
+          "id": "09360124-3761-4455-8042-6368bf314ba1",
+          "kind": "train",
+          "modelId": "3cf9796b-cad5-4025-a6d9-53d90577b392",
+          "status": "completed",
+          "attempts": 1,
+          "error": null,
+          "result": {
+            "artifactSha256": "45fc7f10c6f754fef741ffa11148be80f05f353804ddc18662211ac7ef9dddb0",
+            "holdout": {
+              "accuracy": 1,
+              "confusion": [
+                [
+                  10,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  10,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  9
+                ]
+              ],
+              "loss": 0.030063196942701428,
+              "macroF1": 1,
+              "macroPrecision": 1,
+              "macroRecall": 1,
+              "targets": 29
+            }
+          },
+          "steps": [],
+          "checkpoint": {
+            "epoch": 39,
+            "digest": "c790e46da4c942a4fdf0e908a68b98f59e0bdc56da542fc0f8ee7d9bf9213155",
+            "updated": 1798443341258,
+            "history": [
+              {
+                "elapsedMs": 15.54161700005352,
+                "epoch": 1,
+                "learningRate": 0.02,
+                "optimizerSteps": 6,
+                "peakRssKiB": 26352,
+                "train": {
+                  "accuracy": 0.8555555555555555,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      2,
+                      17,
+                      11
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.678093970478262,
+                  "macroF1": 0.8454055377794104,
+                  "macroPrecision": 0.8897357723577235,
+                  "macroRecall": 0.8555555555555555,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.8333333333333334,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      1,
+                      5,
+                      4
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.6710359044142525,
+                  "macroF1": 0.8174603174603176,
+                  "macroPrecision": 0.8744588744588745,
+                  "macroRecall": 0.8333333333333334,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 17.256689999953778,
+                "epoch": 2,
+                "learningRate": 0.02,
+                "optimizerSteps": 12,
+                "peakRssKiB": 26352,
+                "train": {
+                  "accuracy": 0.7,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      3,
+                      27
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.5203518703444541,
+                  "macroF1": 0.6238244514106583,
+                  "macroPrecision": 0.8421052631578947,
+                  "macroRecall": 0.7000000000000001,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.7,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      1,
+                      9
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.5218958640161767,
+                  "macroF1": 0.6238244514106583,
+                  "macroPrecision": 0.8421052631578947,
+                  "macroRecall": 0.7000000000000001,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 19.365276000030462,
+                "epoch": 3,
+                "learningRate": 0.02,
+                "optimizerSteps": 18,
+                "peakRssKiB": 26352,
+                "train": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      27,
+                      3
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.4440849585010145,
+                  "macroF1": 0.9665831244778613,
+                  "macroPrecision": 0.9696969696969697,
+                  "macroRecall": 0.9666666666666667,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      9,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.4442409377920358,
+                  "macroF1": 0.9665831244778613,
+                  "macroPrecision": 0.9696969696969697,
+                  "macroRecall": 0.9666666666666667,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 20.599755000034747,
+                "epoch": 4,
+                "learningRate": 0.02,
+                "optimizerSteps": 24,
+                "peakRssKiB": 26352,
+                "train": {
+                  "accuracy": 0.9,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      28,
+                      2
+                    ],
+                    [
+                      0,
+                      7,
+                      23
+                    ]
+                  ],
+                  "loss": 0.37888965280923576,
+                  "macroF1": 0.8993006993006993,
+                  "macroPrecision": 0.9066666666666667,
+                  "macroRecall": 0.9,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      1,
+                      9
+                    ]
+                  ],
+                  "loss": 0.37758672213616123,
+                  "macroF1": 0.9665831244778613,
+                  "macroPrecision": 0.9696969696969697,
+                  "macroRecall": 0.9666666666666667,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 22.260306000021046,
+                "epoch": 5,
+                "learningRate": 0.02,
+                "optimizerSteps": 30,
+                "peakRssKiB": 26352,
+                "train": {
+                  "accuracy": 0.9555555555555556,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      27,
+                      3
+                    ],
+                    [
+                      0,
+                      1,
+                      29
+                    ]
+                  ],
+                  "loss": 0.2896377447052741,
+                  "macroF1": 0.9555061179087875,
+                  "macroPrecision": 0.9568452380952381,
+                  "macroRecall": 0.9555555555555556,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 1,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.2891615950708469,
+                  "macroF1": 1,
+                  "macroPrecision": 1,
+                  "macroRecall": 1,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 25.649591000046712,
+                "epoch": 6,
+                "learningRate": 0.02,
+                "optimizerSteps": 36,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9222222222222223,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      27,
+                      3
+                    ],
+                    [
+                      0,
+                      4,
+                      26
+                    ]
+                  ],
+                  "loss": 0.24904830580140783,
+                  "macroF1": 0.9222006112809114,
+                  "macroPrecision": 0.9225064886911384,
+                  "macroRecall": 0.9222222222222222,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      1,
+                      9
+                    ]
+                  ],
+                  "loss": 0.24546278919362952,
+                  "macroF1": 0.9665831244778613,
+                  "macroPrecision": 0.9696969696969697,
+                  "macroRecall": 0.9666666666666667,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 28.074754000044777,
+                "epoch": 7,
+                "learningRate": 0.02,
+                "optimizerSteps": 42,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.8444444444444444,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      16,
+                      14
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.3263114020293743,
+                  "macroF1": 0.8354876615746182,
+                  "macroPrecision": 0.8939393939393939,
+                  "macroRecall": 0.8444444444444444,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.8,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      4,
+                      6
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.34377221276313363,
+                  "macroF1": 0.7802197802197802,
+                  "macroPrecision": 0.875,
+                  "macroRecall": 0.7999999999999999,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 29.710948000001736,
+                "epoch": 8,
+                "learningRate": 0.02,
+                "optimizerSteps": 48,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9111111111111111,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      7,
+                      23
+                    ]
+                  ],
+                  "loss": 0.2142070379780001,
+                  "macroF1": 0.910213243546577,
+                  "macroPrecision": 0.9212962962962963,
+                  "macroRecall": 0.9111111111111111,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      3,
+                      7
+                    ]
+                  ],
+                  "loss": 0.22100144833365912,
+                  "macroF1": 0.8976982097186701,
+                  "macroPrecision": 0.923076923076923,
+                  "macroRecall": 0.9,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 31.788317000064126,
+                "epoch": 9,
+                "learningRate": 0.02,
+                "optimizerSteps": 54,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      27,
+                      3
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.13422626680860897,
+                  "macroF1": 0.9665831244778613,
+                  "macroPrecision": 0.9696969696969697,
+                  "macroRecall": 0.9666666666666667,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 1,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.12159407468257451,
+                  "macroF1": 1,
+                  "macroPrecision": 1,
+                  "macroRecall": 1,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 33.1528020000178,
+                "epoch": 10,
+                "learningRate": 0.02,
+                "optimizerSteps": 60,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      27,
+                      3
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.12423260188089055,
+                  "macroF1": 0.9665831244778613,
+                  "macroPrecision": 0.9696969696969697,
+                  "macroRecall": 0.9666666666666667,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 1,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.11376417393564991,
+                  "macroF1": 1,
+                  "macroPrecision": 1,
+                  "macroRecall": 1,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 36.4462420000109,
+                "epoch": 11,
+                "learningRate": 0.02,
+                "optimizerSteps": 66,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9333333333333333,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      24,
+                      6
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.1751226025959908,
+                  "macroF1": 0.9326599326599326,
+                  "macroPrecision": 0.9444444444444445,
+                  "macroRecall": 0.9333333333333332,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      7,
+                      3
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.19985485855025917,
+                  "macroF1": 0.8976982097186701,
+                  "macroPrecision": 0.923076923076923,
+                  "macroRecall": 0.9,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 38.560947000064516,
+                "epoch": 12,
+                "learningRate": 0.02,
+                "optimizerSteps": 72,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      27,
+                      3
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.10119206225240893,
+                  "macroF1": 0.9665831244778613,
+                  "macroPrecision": 0.9696969696969697,
+                  "macroRecall": 0.9666666666666667,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 1,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.10142601052175793,
+                  "macroF1": 1,
+                  "macroPrecision": 1,
+                  "macroRecall": 1,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 40.4440730000033,
+                "epoch": 13,
+                "learningRate": 0.02,
+                "optimizerSteps": 78,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9555555555555556,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      3,
+                      27
+                    ]
+                  ],
+                  "loss": 0.11722602146007874,
+                  "macroF1": 0.9555061179087875,
+                  "macroPrecision": 0.9568452380952381,
+                  "macroRecall": 0.9555555555555556,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9333333333333333,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      2,
+                      8
+                    ]
+                  ],
+                  "loss": 0.14340788666054355,
+                  "macroF1": 0.9326599326599326,
+                  "macroPrecision": 0.9444444444444445,
+                  "macroRecall": 0.9333333333333332,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 41.92194899997048,
+                "epoch": 14,
+                "learningRate": 0.02,
+                "optimizerSteps": 84,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      27,
+                      3
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.08951793111613096,
+                  "macroF1": 0.9665831244778613,
+                  "macroPrecision": 0.9696969696969697,
+                  "macroRecall": 0.9666666666666667,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 1,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.09135100909851768,
+                  "macroF1": 1,
+                  "macroPrecision": 1,
+                  "macroRecall": 1,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 43.335137999974904,
+                "epoch": 15,
+                "learningRate": 0.02,
+                "optimizerSteps": 90,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      2,
+                      28
+                    ]
+                  ],
+                  "loss": 0.08980655829029974,
+                  "macroF1": 0.9666574048346764,
+                  "macroPrecision": 0.9670003707823508,
+                  "macroRecall": 0.9666666666666668,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      1,
+                      9
+                    ]
+                  ],
+                  "loss": 0.11236068866469967,
+                  "macroF1": 0.9665831244778613,
+                  "macroPrecision": 0.9696969696969697,
+                  "macroRecall": 0.9666666666666667,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 48.210260000018934,
+                "epoch": 16,
+                "learningRate": 0.02,
+                "optimizerSteps": 96,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9777777777777777,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      28,
+                      2
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.07641606901056995,
+                  "macroF1": 0.9777530589543938,
+                  "macroPrecision": 0.9791666666666666,
+                  "macroRecall": 0.9777777777777779,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 1,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.09236014206151087,
+                  "macroF1": 1,
+                  "macroPrecision": 1,
+                  "macroRecall": 1,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 49.87426700006381,
+                "epoch": 17,
+                "learningRate": 0.02,
+                "optimizerSteps": 102,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9555555555555556,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      26,
+                      4
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.13365175157991604,
+                  "macroF1": 0.9553571428571429,
+                  "macroPrecision": 0.9607843137254902,
+                  "macroRecall": 0.9555555555555556,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      7,
+                      3
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.20145588559042177,
+                  "macroF1": 0.8976982097186701,
+                  "macroPrecision": 0.923076923076923,
+                  "macroRecall": 0.9,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 51.31909199997153,
+                "epoch": 18,
+                "learningRate": 0.02,
+                "optimizerSteps": 108,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9333333333333333,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      30,
+                      0
+                    ],
+                    [
+                      0,
+                      6,
+                      24
+                    ]
+                  ],
+                  "loss": 0.16766261358089196,
+                  "macroF1": 0.9326599326599326,
+                  "macroPrecision": 0.9444444444444445,
+                  "macroRecall": 0.9333333333333332,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      3,
+                      7
+                    ]
+                  ],
+                  "loss": 0.2695956440909611,
+                  "macroF1": 0.8976982097186701,
+                  "macroPrecision": 0.923076923076923,
+                  "macroRecall": 0.9,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 52.8166379999675,
+                "epoch": 19,
+                "learningRate": 0.02,
+                "optimizerSteps": 114,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      27,
+                      3
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.09651066718132181,
+                  "macroF1": 0.9665831244778613,
+                  "macroPrecision": 0.9696969696969697,
+                  "macroRecall": 0.9666666666666667,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      7,
+                      3
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.1522200090770737,
+                  "macroF1": 0.8976982097186701,
+                  "macroPrecision": 0.923076923076923,
+                  "macroRecall": 0.9,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 54.56952800000181,
+                "epoch": 20,
+                "learningRate": 0.02,
+                "optimizerSteps": 120,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9888888888888889,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.0705509279429922,
+                  "macroF1": 0.9888858016115588,
+                  "macroPrecision": 0.989247311827957,
+                  "macroRecall": 0.9888888888888889,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      1,
+                      9
+                    ]
+                  ],
+                  "loss": 0.11374141511410124,
+                  "macroF1": 0.9665831244778613,
+                  "macroPrecision": 0.9696969696969697,
+                  "macroRecall": 0.9666666666666667,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 58.21620000006078,
+                "epoch": 21,
+                "learningRate": 0.02,
+                "optimizerSteps": 126,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9777777777777777,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      28,
+                      2
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.07149669593906577,
+                  "macroF1": 0.9777530589543938,
+                  "macroPrecision": 0.9791666666666666,
+                  "macroRecall": 0.9777777777777779,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      9,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.10865085982327931,
+                  "macroF1": 0.9665831244778613,
+                  "macroPrecision": 0.9696969696969697,
+                  "macroRecall": 0.9666666666666667,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 60.03292700006568,
+                "epoch": 22,
+                "learningRate": 0.02,
+                "optimizerSteps": 132,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9777777777777777,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      28,
+                      2
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.07056620170257967,
+                  "macroF1": 0.9777530589543938,
+                  "macroPrecision": 0.9791666666666666,
+                  "macroRecall": 0.9777777777777779,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      9,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.11099716933319709,
+                  "macroF1": 0.9665831244778613,
+                  "macroPrecision": 0.9696969696969697,
+                  "macroRecall": 0.9666666666666667,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 61.14583299995502,
+                "epoch": 23,
+                "learningRate": 0.02,
+                "optimizerSteps": 138,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9555555555555556,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      3,
+                      27
+                    ]
+                  ],
+                  "loss": 0.07397636114165876,
+                  "macroF1": 0.9555061179087875,
+                  "macroPrecision": 0.9568452380952381,
+                  "macroRecall": 0.9555555555555556,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9333333333333333,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      2,
+                      8
+                    ]
+                  ],
+                  "loss": 0.14125813896617403,
+                  "macroF1": 0.9326599326599326,
+                  "macroPrecision": 0.9444444444444445,
+                  "macroRecall": 0.9333333333333332,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 62.2849280000537,
+                "epoch": 24,
+                "learningRate": 0.02,
+                "optimizerSteps": 144,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9888888888888889,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.057581781245918506,
+                  "macroF1": 0.9888858016115588,
+                  "macroPrecision": 0.989247311827957,
+                  "macroRecall": 0.9888888888888889,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9333333333333333,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      9,
+                      1
+                    ],
+                    [
+                      0,
+                      1,
+                      9
+                    ]
+                  ],
+                  "loss": 0.1066165614810938,
+                  "macroF1": 0.9333333333333332,
+                  "macroPrecision": 0.9333333333333332,
+                  "macroRecall": 0.9333333333333332,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 64.78325099999438,
+                "epoch": 25,
+                "learningRate": 0.02,
+                "optimizerSteps": 150,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9555555555555556,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      3,
+                      27
+                    ]
+                  ],
+                  "loss": 0.07565985787595107,
+                  "macroF1": 0.9555061179087875,
+                  "macroPrecision": 0.9568452380952381,
+                  "macroRecall": 0.9555555555555556,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9333333333333333,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      2,
+                      8
+                    ]
+                  ],
+                  "loss": 0.17884291984871759,
+                  "macroF1": 0.9326599326599326,
+                  "macroPrecision": 0.9444444444444445,
+                  "macroRecall": 0.9333333333333332,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 68.13272600004439,
+                "epoch": 26,
+                "learningRate": 0.02,
+                "optimizerSteps": 156,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9888888888888889,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.0558528813827183,
+                  "macroF1": 0.9888858016115588,
+                  "macroPrecision": 0.989247311827957,
+                  "macroRecall": 0.9888888888888889,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      9,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.12411874344268274,
+                  "macroF1": 0.9665831244778613,
+                  "macroPrecision": 0.9696969696969697,
+                  "macroRecall": 0.9666666666666667,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 70.15225700001793,
+                "epoch": 27,
+                "learningRate": 0.02,
+                "optimizerSteps": 162,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9888888888888889,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.052759808366048225,
+                  "macroF1": 0.9888858016115588,
+                  "macroPrecision": 0.989247311827957,
+                  "macroRecall": 0.9888888888888889,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9333333333333333,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      9,
+                      1
+                    ],
+                    [
+                      0,
+                      1,
+                      9
+                    ]
+                  ],
+                  "loss": 0.13024106329585064,
+                  "macroF1": 0.9333333333333332,
+                  "macroPrecision": 0.9333333333333332,
+                  "macroRecall": 0.9333333333333332,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 71.3867570000275,
+                "epoch": 28,
+                "learningRate": 0.02,
+                "optimizerSteps": 168,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9888888888888889,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.051296838996229055,
+                  "macroF1": 0.9888858016115588,
+                  "macroPrecision": 0.989247311827957,
+                  "macroRecall": 0.9888888888888889,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      9,
+                      1
+                    ],
+                    [
+                      0,
+                      2,
+                      8
+                    ]
+                  ],
+                  "loss": 0.16560583429926107,
+                  "macroF1": 0.899749373433584,
+                  "macroPrecision": 0.9023569023569024,
+                  "macroRecall": 0.9,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 72.49785999999858,
+                "epoch": 29,
+                "learningRate": 0.02,
+                "optimizerSteps": 174,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9888888888888889,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.04663168264558487,
+                  "macroF1": 0.9888858016115588,
+                  "macroPrecision": 0.989247311827957,
+                  "macroRecall": 0.9888888888888889,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      9,
+                      1
+                    ],
+                    [
+                      0,
+                      2,
+                      8
+                    ]
+                  ],
+                  "loss": 0.14789531039085982,
+                  "macroF1": 0.899749373433584,
+                  "macroPrecision": 0.9023569023569024,
+                  "macroRecall": 0.9,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 73.75263000005816,
+                "epoch": 30,
+                "learningRate": 0.02,
+                "optimizerSteps": 180,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9888888888888889,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.04572455747233961,
+                  "macroF1": 0.9888858016115588,
+                  "macroPrecision": 0.989247311827957,
+                  "macroRecall": 0.9888888888888889,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      9,
+                      1
+                    ],
+                    [
+                      0,
+                      2,
+                      8
+                    ]
+                  ],
+                  "loss": 0.17252214707312583,
+                  "macroF1": 0.899749373433584,
+                  "macroPrecision": 0.9023569023569024,
+                  "macroRecall": 0.9,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 77.97065299996575,
+                "epoch": 31,
+                "learningRate": 0.02,
+                "optimizerSteps": 186,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9888888888888889,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.04368325391135697,
+                  "macroF1": 0.9888858016115588,
+                  "macroPrecision": 0.989247311827957,
+                  "macroRecall": 0.9888888888888889,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      9,
+                      1
+                    ],
+                    [
+                      0,
+                      2,
+                      8
+                    ]
+                  ],
+                  "loss": 0.1658818300842274,
+                  "macroF1": 0.899749373433584,
+                  "macroPrecision": 0.9023569023569024,
+                  "macroRecall": 0.9,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 80.92816700002459,
+                "epoch": 32,
+                "learningRate": 0.02,
+                "optimizerSteps": 192,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9777777777777777,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      28,
+                      2
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.0671830120373081,
+                  "macroF1": 0.9777530589543938,
+                  "macroPrecision": 0.9791666666666666,
+                  "macroRecall": 0.9777777777777779,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      7,
+                      3
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.20000438772216178,
+                  "macroF1": 0.8976982097186701,
+                  "macroPrecision": 0.923076923076923,
+                  "macroRecall": 0.9,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 82.38962799998717,
+                "epoch": 33,
+                "learningRate": 0.02,
+                "optimizerSteps": 198,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9777777777777777,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      1,
+                      29
+                    ]
+                  ],
+                  "loss": 0.06243072771580081,
+                  "macroF1": 0.9777777777777779,
+                  "macroPrecision": 0.9777777777777779,
+                  "macroRecall": 0.9777777777777779,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9333333333333333,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      2,
+                      8
+                    ]
+                  ],
+                  "loss": 0.26325474550818173,
+                  "macroF1": 0.9326599326599326,
+                  "macroPrecision": 0.9444444444444445,
+                  "macroRecall": 0.9333333333333332,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 83.46626000002288,
+                "epoch": 34,
+                "learningRate": 0.02,
+                "optimizerSteps": 204,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9555555555555556,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      26,
+                      4
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.09704814355319102,
+                  "macroF1": 0.9553571428571429,
+                  "macroPrecision": 0.9607843137254902,
+                  "macroRecall": 0.9555555555555556,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      7,
+                      3
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.27355055825138713,
+                  "macroF1": 0.8976982097186701,
+                  "macroPrecision": 0.923076923076923,
+                  "macroRecall": 0.9,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 85.8285069999738,
+                "epoch": 35,
+                "learningRate": 0.02,
+                "optimizerSteps": 210,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9888888888888889,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.05137796083649342,
+                  "macroF1": 0.9888858016115588,
+                  "macroPrecision": 0.989247311827957,
+                  "macroRecall": 0.9888888888888889,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      9,
+                      1
+                    ],
+                    [
+                      0,
+                      2,
+                      8
+                    ]
+                  ],
+                  "loss": 0.2573272873340268,
+                  "macroF1": 0.899749373433584,
+                  "macroPrecision": 0.9023569023569024,
+                  "macroRecall": 0.9,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 88.86669299999994,
+                "epoch": 36,
+                "learningRate": 0.02,
+                "optimizerSteps": 216,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9888888888888889,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.053673346030449084,
+                  "macroF1": 0.9888858016115588,
+                  "macroPrecision": 0.989247311827957,
+                  "macroRecall": 0.9888888888888889,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9333333333333333,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      8,
+                      2
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.18910246761123528,
+                  "macroF1": 0.9326599326599326,
+                  "macroPrecision": 0.9444444444444445,
+                  "macroRecall": 0.9333333333333332,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 90.54166600003555,
+                "epoch": 37,
+                "learningRate": 0.02,
+                "optimizerSteps": 222,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      27,
+                      3
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.08426144237069348,
+                  "macroF1": 0.9665831244778613,
+                  "macroPrecision": 0.9696969696969697,
+                  "macroRecall": 0.9666666666666667,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      7,
+                      3
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.2405411695962648,
+                  "macroF1": 0.8976982097186701,
+                  "macroPrecision": 0.923076923076923,
+                  "macroRecall": 0.9,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 91.81905000002644,
+                "epoch": 38,
+                "learningRate": 0.02,
+                "optimizerSteps": 228,
+                "peakRssKiB": 26736,
+                "train": {
+                  "accuracy": 0.9888888888888889,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.04918502830217494,
+                  "macroF1": 0.9888858016115588,
+                  "macroPrecision": 0.989247311827957,
+                  "macroRecall": 0.9888888888888889,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9333333333333333,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      9,
+                      1
+                    ],
+                    [
+                      0,
+                      1,
+                      9
+                    ]
+                  ],
+                  "loss": 0.1494042867633702,
+                  "macroF1": 0.9333333333333332,
+                  "macroPrecision": 0.9333333333333332,
+                  "macroRecall": 0.9333333333333332,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 93.11565300004077,
+                "epoch": 39,
+                "learningRate": 0.02,
+                "optimizerSteps": 234,
+                "peakRssKiB": 26736,
+                "train": {
+                  "accuracy": 0.9888888888888889,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.04401066572514642,
+                  "macroF1": 0.9888858016115588,
+                  "macroPrecision": 0.989247311827957,
+                  "macroRecall": 0.9888888888888889,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      9,
+                      1
+                    ],
+                    [
+                      0,
+                      2,
+                      8
+                    ]
+                  ],
+                  "loss": 0.1492685379542459,
+                  "macroF1": 0.899749373433584,
+                  "macroPrecision": 0.9023569023569024,
+                  "macroRecall": 0.9,
+                  "targets": 30
+                }
+              }
+            ]
+          },
+          "review": null
+        },
+        "manifest": {
+          "architecture": {
+            "activation": "tanh",
+            "classes": 3,
+            "hidden": [
+              12,
+              8
+            ],
+            "inputs": 4,
+            "kind": "mlp"
+          },
+          "checkpoint": {
+            "epoch": 14,
+            "resumedEpoch": 0,
+            "sha256": "1406330cbb540c2b40f362d97a4453464815f3897306d9564d4604c929416494"
+          },
+          "dataset": {
+            "license": "CC BY 4.0",
+            "name": "Fisher Iris (deduplicated stratified split)",
+            "provenance": "R.A. Fisher (1936), UCI DOI 10.24432/C56C76; scikit-learn 1.8.0 bundled corrected Iris; exact feature duplicates removed; fixed split seed 7123",
+            "synthetic": false
+          },
+          "datasetFingerprint": "3ba634d01c526ae6c07fce45b944eea8022a9b475bd1b4bbca3cd790b4651b82",
+          "dependencies": {
+            "numpy": "2.3.5",
+            "python": "3.12.16"
+          },
+          "engine": "titan.numpy.v2",
+          "hardware": {
+            "device": "CPU",
+            "gpuUsed": false,
+            "machine": "x86_64",
+            "system": "Linux"
+          },
+          "limitations": [
+            "CPU-only NumPy; no GPU or Apple Metal claim.",
+            "Small networks and self-supervised character LM; no frontier/general reasoning claim.",
+            "Quantized weights dequantized for CPU computation; no integer-kernel acceleration.",
+            "Duplicate check is exact normalized sample-level, not semantic contamination detection."
+          ],
+          "methodology": "Exact normalized document/feature duplicate rejection. Training-only vocabulary. Validation-only checkpoint selection; holdout never enters optimizer. Synthetic label/sequence generation is not external evaluation.",
+          "parameterCount": 191,
+          "results": {
+            "artifactBytes": 5077,
+            "baselineAccuracy": 0.3448275862068966,
+            "baselineLoss": 1.09861228866811,
+            "cpuMs": 96.275572,
+            "elapsedMs": 96.27804600006584,
+            "externalComputeInvocations": 0,
+            "history": [
+              {
+                "elapsedMs": 15.54161700005352,
+                "epoch": 1,
+                "learningRate": 0.02,
+                "optimizerSteps": 6,
+                "peakRssKiB": 26352,
+                "train": {
+                  "accuracy": 0.8555555555555555,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      2,
+                      17,
+                      11
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.678093970478262,
+                  "macroF1": 0.8454055377794104,
+                  "macroPrecision": 0.8897357723577235,
+                  "macroRecall": 0.8555555555555555,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.8333333333333334,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      1,
+                      5,
+                      4
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.6710359044142525,
+                  "macroF1": 0.8174603174603176,
+                  "macroPrecision": 0.8744588744588745,
+                  "macroRecall": 0.8333333333333334,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 17.256689999953778,
+                "epoch": 2,
+                "learningRate": 0.02,
+                "optimizerSteps": 12,
+                "peakRssKiB": 26352,
+                "train": {
+                  "accuracy": 0.7,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      3,
+                      27
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.5203518703444541,
+                  "macroF1": 0.6238244514106583,
+                  "macroPrecision": 0.8421052631578947,
+                  "macroRecall": 0.7000000000000001,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.7,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      1,
+                      9
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.5218958640161767,
+                  "macroF1": 0.6238244514106583,
+                  "macroPrecision": 0.8421052631578947,
+                  "macroRecall": 0.7000000000000001,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 19.365276000030462,
+                "epoch": 3,
+                "learningRate": 0.02,
+                "optimizerSteps": 18,
+                "peakRssKiB": 26352,
+                "train": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      27,
+                      3
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.4440849585010145,
+                  "macroF1": 0.9665831244778613,
+                  "macroPrecision": 0.9696969696969697,
+                  "macroRecall": 0.9666666666666667,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      9,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.4442409377920358,
+                  "macroF1": 0.9665831244778613,
+                  "macroPrecision": 0.9696969696969697,
+                  "macroRecall": 0.9666666666666667,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 20.599755000034747,
+                "epoch": 4,
+                "learningRate": 0.02,
+                "optimizerSteps": 24,
+                "peakRssKiB": 26352,
+                "train": {
+                  "accuracy": 0.9,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      28,
+                      2
+                    ],
+                    [
+                      0,
+                      7,
+                      23
+                    ]
+                  ],
+                  "loss": 0.37888965280923576,
+                  "macroF1": 0.8993006993006993,
+                  "macroPrecision": 0.9066666666666667,
+                  "macroRecall": 0.9,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      1,
+                      9
+                    ]
+                  ],
+                  "loss": 0.37758672213616123,
+                  "macroF1": 0.9665831244778613,
+                  "macroPrecision": 0.9696969696969697,
+                  "macroRecall": 0.9666666666666667,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 22.260306000021046,
+                "epoch": 5,
+                "learningRate": 0.02,
+                "optimizerSteps": 30,
+                "peakRssKiB": 26352,
+                "train": {
+                  "accuracy": 0.9555555555555556,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      27,
+                      3
+                    ],
+                    [
+                      0,
+                      1,
+                      29
+                    ]
+                  ],
+                  "loss": 0.2896377447052741,
+                  "macroF1": 0.9555061179087875,
+                  "macroPrecision": 0.9568452380952381,
+                  "macroRecall": 0.9555555555555556,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 1,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.2891615950708469,
+                  "macroF1": 1,
+                  "macroPrecision": 1,
+                  "macroRecall": 1,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 25.649591000046712,
+                "epoch": 6,
+                "learningRate": 0.02,
+                "optimizerSteps": 36,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9222222222222223,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      27,
+                      3
+                    ],
+                    [
+                      0,
+                      4,
+                      26
+                    ]
+                  ],
+                  "loss": 0.24904830580140783,
+                  "macroF1": 0.9222006112809114,
+                  "macroPrecision": 0.9225064886911384,
+                  "macroRecall": 0.9222222222222222,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      1,
+                      9
+                    ]
+                  ],
+                  "loss": 0.24546278919362952,
+                  "macroF1": 0.9665831244778613,
+                  "macroPrecision": 0.9696969696969697,
+                  "macroRecall": 0.9666666666666667,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 28.074754000044777,
+                "epoch": 7,
+                "learningRate": 0.02,
+                "optimizerSteps": 42,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.8444444444444444,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      16,
+                      14
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.3263114020293743,
+                  "macroF1": 0.8354876615746182,
+                  "macroPrecision": 0.8939393939393939,
+                  "macroRecall": 0.8444444444444444,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.8,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      4,
+                      6
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.34377221276313363,
+                  "macroF1": 0.7802197802197802,
+                  "macroPrecision": 0.875,
+                  "macroRecall": 0.7999999999999999,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 29.710948000001736,
+                "epoch": 8,
+                "learningRate": 0.02,
+                "optimizerSteps": 48,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9111111111111111,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      7,
+                      23
+                    ]
+                  ],
+                  "loss": 0.2142070379780001,
+                  "macroF1": 0.910213243546577,
+                  "macroPrecision": 0.9212962962962963,
+                  "macroRecall": 0.9111111111111111,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      3,
+                      7
+                    ]
+                  ],
+                  "loss": 0.22100144833365912,
+                  "macroF1": 0.8976982097186701,
+                  "macroPrecision": 0.923076923076923,
+                  "macroRecall": 0.9,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 31.788317000064126,
+                "epoch": 9,
+                "learningRate": 0.02,
+                "optimizerSteps": 54,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      27,
+                      3
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.13422626680860897,
+                  "macroF1": 0.9665831244778613,
+                  "macroPrecision": 0.9696969696969697,
+                  "macroRecall": 0.9666666666666667,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 1,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.12159407468257451,
+                  "macroF1": 1,
+                  "macroPrecision": 1,
+                  "macroRecall": 1,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 33.1528020000178,
+                "epoch": 10,
+                "learningRate": 0.02,
+                "optimizerSteps": 60,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      27,
+                      3
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.12423260188089055,
+                  "macroF1": 0.9665831244778613,
+                  "macroPrecision": 0.9696969696969697,
+                  "macroRecall": 0.9666666666666667,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 1,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.11376417393564991,
+                  "macroF1": 1,
+                  "macroPrecision": 1,
+                  "macroRecall": 1,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 36.4462420000109,
+                "epoch": 11,
+                "learningRate": 0.02,
+                "optimizerSteps": 66,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9333333333333333,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      24,
+                      6
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.1751226025959908,
+                  "macroF1": 0.9326599326599326,
+                  "macroPrecision": 0.9444444444444445,
+                  "macroRecall": 0.9333333333333332,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      7,
+                      3
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.19985485855025917,
+                  "macroF1": 0.8976982097186701,
+                  "macroPrecision": 0.923076923076923,
+                  "macroRecall": 0.9,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 38.560947000064516,
+                "epoch": 12,
+                "learningRate": 0.02,
+                "optimizerSteps": 72,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      27,
+                      3
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.10119206225240893,
+                  "macroF1": 0.9665831244778613,
+                  "macroPrecision": 0.9696969696969697,
+                  "macroRecall": 0.9666666666666667,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 1,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.10142601052175793,
+                  "macroF1": 1,
+                  "macroPrecision": 1,
+                  "macroRecall": 1,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 40.4440730000033,
+                "epoch": 13,
+                "learningRate": 0.02,
+                "optimizerSteps": 78,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9555555555555556,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      3,
+                      27
+                    ]
+                  ],
+                  "loss": 0.11722602146007874,
+                  "macroF1": 0.9555061179087875,
+                  "macroPrecision": 0.9568452380952381,
+                  "macroRecall": 0.9555555555555556,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9333333333333333,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      2,
+                      8
+                    ]
+                  ],
+                  "loss": 0.14340788666054355,
+                  "macroF1": 0.9326599326599326,
+                  "macroPrecision": 0.9444444444444445,
+                  "macroRecall": 0.9333333333333332,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 41.92194899997048,
+                "epoch": 14,
+                "learningRate": 0.02,
+                "optimizerSteps": 84,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      27,
+                      3
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.08951793111613096,
+                  "macroF1": 0.9665831244778613,
+                  "macroPrecision": 0.9696969696969697,
+                  "macroRecall": 0.9666666666666667,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 1,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.09135100909851768,
+                  "macroF1": 1,
+                  "macroPrecision": 1,
+                  "macroRecall": 1,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 43.335137999974904,
+                "epoch": 15,
+                "learningRate": 0.02,
+                "optimizerSteps": 90,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      2,
+                      28
+                    ]
+                  ],
+                  "loss": 0.08980655829029974,
+                  "macroF1": 0.9666574048346764,
+                  "macroPrecision": 0.9670003707823508,
+                  "macroRecall": 0.9666666666666668,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      1,
+                      9
+                    ]
+                  ],
+                  "loss": 0.11236068866469967,
+                  "macroF1": 0.9665831244778613,
+                  "macroPrecision": 0.9696969696969697,
+                  "macroRecall": 0.9666666666666667,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 48.210260000018934,
+                "epoch": 16,
+                "learningRate": 0.02,
+                "optimizerSteps": 96,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9777777777777777,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      28,
+                      2
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.07641606901056995,
+                  "macroF1": 0.9777530589543938,
+                  "macroPrecision": 0.9791666666666666,
+                  "macroRecall": 0.9777777777777779,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 1,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.09236014206151087,
+                  "macroF1": 1,
+                  "macroPrecision": 1,
+                  "macroRecall": 1,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 49.87426700006381,
+                "epoch": 17,
+                "learningRate": 0.02,
+                "optimizerSteps": 102,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9555555555555556,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      26,
+                      4
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.13365175157991604,
+                  "macroF1": 0.9553571428571429,
+                  "macroPrecision": 0.9607843137254902,
+                  "macroRecall": 0.9555555555555556,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      7,
+                      3
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.20145588559042177,
+                  "macroF1": 0.8976982097186701,
+                  "macroPrecision": 0.923076923076923,
+                  "macroRecall": 0.9,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 51.31909199997153,
+                "epoch": 18,
+                "learningRate": 0.02,
+                "optimizerSteps": 108,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9333333333333333,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      30,
+                      0
+                    ],
+                    [
+                      0,
+                      6,
+                      24
+                    ]
+                  ],
+                  "loss": 0.16766261358089196,
+                  "macroF1": 0.9326599326599326,
+                  "macroPrecision": 0.9444444444444445,
+                  "macroRecall": 0.9333333333333332,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      3,
+                      7
+                    ]
+                  ],
+                  "loss": 0.2695956440909611,
+                  "macroF1": 0.8976982097186701,
+                  "macroPrecision": 0.923076923076923,
+                  "macroRecall": 0.9,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 52.8166379999675,
+                "epoch": 19,
+                "learningRate": 0.02,
+                "optimizerSteps": 114,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      27,
+                      3
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.09651066718132181,
+                  "macroF1": 0.9665831244778613,
+                  "macroPrecision": 0.9696969696969697,
+                  "macroRecall": 0.9666666666666667,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      7,
+                      3
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.1522200090770737,
+                  "macroF1": 0.8976982097186701,
+                  "macroPrecision": 0.923076923076923,
+                  "macroRecall": 0.9,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 54.56952800000181,
+                "epoch": 20,
+                "learningRate": 0.02,
+                "optimizerSteps": 120,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9888888888888889,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.0705509279429922,
+                  "macroF1": 0.9888858016115588,
+                  "macroPrecision": 0.989247311827957,
+                  "macroRecall": 0.9888888888888889,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      1,
+                      9
+                    ]
+                  ],
+                  "loss": 0.11374141511410124,
+                  "macroF1": 0.9665831244778613,
+                  "macroPrecision": 0.9696969696969697,
+                  "macroRecall": 0.9666666666666667,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 58.21620000006078,
+                "epoch": 21,
+                "learningRate": 0.02,
+                "optimizerSteps": 126,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9777777777777777,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      28,
+                      2
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.07149669593906577,
+                  "macroF1": 0.9777530589543938,
+                  "macroPrecision": 0.9791666666666666,
+                  "macroRecall": 0.9777777777777779,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      9,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.10865085982327931,
+                  "macroF1": 0.9665831244778613,
+                  "macroPrecision": 0.9696969696969697,
+                  "macroRecall": 0.9666666666666667,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 60.03292700006568,
+                "epoch": 22,
+                "learningRate": 0.02,
+                "optimizerSteps": 132,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9777777777777777,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      28,
+                      2
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.07056620170257967,
+                  "macroF1": 0.9777530589543938,
+                  "macroPrecision": 0.9791666666666666,
+                  "macroRecall": 0.9777777777777779,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      9,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.11099716933319709,
+                  "macroF1": 0.9665831244778613,
+                  "macroPrecision": 0.9696969696969697,
+                  "macroRecall": 0.9666666666666667,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 61.14583299995502,
+                "epoch": 23,
+                "learningRate": 0.02,
+                "optimizerSteps": 138,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9555555555555556,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      3,
+                      27
+                    ]
+                  ],
+                  "loss": 0.07397636114165876,
+                  "macroF1": 0.9555061179087875,
+                  "macroPrecision": 0.9568452380952381,
+                  "macroRecall": 0.9555555555555556,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9333333333333333,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      2,
+                      8
+                    ]
+                  ],
+                  "loss": 0.14125813896617403,
+                  "macroF1": 0.9326599326599326,
+                  "macroPrecision": 0.9444444444444445,
+                  "macroRecall": 0.9333333333333332,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 62.2849280000537,
+                "epoch": 24,
+                "learningRate": 0.02,
+                "optimizerSteps": 144,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9888888888888889,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.057581781245918506,
+                  "macroF1": 0.9888858016115588,
+                  "macroPrecision": 0.989247311827957,
+                  "macroRecall": 0.9888888888888889,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9333333333333333,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      9,
+                      1
+                    ],
+                    [
+                      0,
+                      1,
+                      9
+                    ]
+                  ],
+                  "loss": 0.1066165614810938,
+                  "macroF1": 0.9333333333333332,
+                  "macroPrecision": 0.9333333333333332,
+                  "macroRecall": 0.9333333333333332,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 64.78325099999438,
+                "epoch": 25,
+                "learningRate": 0.02,
+                "optimizerSteps": 150,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9555555555555556,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      3,
+                      27
+                    ]
+                  ],
+                  "loss": 0.07565985787595107,
+                  "macroF1": 0.9555061179087875,
+                  "macroPrecision": 0.9568452380952381,
+                  "macroRecall": 0.9555555555555556,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9333333333333333,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      2,
+                      8
+                    ]
+                  ],
+                  "loss": 0.17884291984871759,
+                  "macroF1": 0.9326599326599326,
+                  "macroPrecision": 0.9444444444444445,
+                  "macroRecall": 0.9333333333333332,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 68.13272600004439,
+                "epoch": 26,
+                "learningRate": 0.02,
+                "optimizerSteps": 156,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9888888888888889,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.0558528813827183,
+                  "macroF1": 0.9888858016115588,
+                  "macroPrecision": 0.989247311827957,
+                  "macroRecall": 0.9888888888888889,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      9,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.12411874344268274,
+                  "macroF1": 0.9665831244778613,
+                  "macroPrecision": 0.9696969696969697,
+                  "macroRecall": 0.9666666666666667,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 70.15225700001793,
+                "epoch": 27,
+                "learningRate": 0.02,
+                "optimizerSteps": 162,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9888888888888889,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.052759808366048225,
+                  "macroF1": 0.9888858016115588,
+                  "macroPrecision": 0.989247311827957,
+                  "macroRecall": 0.9888888888888889,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9333333333333333,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      9,
+                      1
+                    ],
+                    [
+                      0,
+                      1,
+                      9
+                    ]
+                  ],
+                  "loss": 0.13024106329585064,
+                  "macroF1": 0.9333333333333332,
+                  "macroPrecision": 0.9333333333333332,
+                  "macroRecall": 0.9333333333333332,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 71.3867570000275,
+                "epoch": 28,
+                "learningRate": 0.02,
+                "optimizerSteps": 168,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9888888888888889,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.051296838996229055,
+                  "macroF1": 0.9888858016115588,
+                  "macroPrecision": 0.989247311827957,
+                  "macroRecall": 0.9888888888888889,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      9,
+                      1
+                    ],
+                    [
+                      0,
+                      2,
+                      8
+                    ]
+                  ],
+                  "loss": 0.16560583429926107,
+                  "macroF1": 0.899749373433584,
+                  "macroPrecision": 0.9023569023569024,
+                  "macroRecall": 0.9,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 72.49785999999858,
+                "epoch": 29,
+                "learningRate": 0.02,
+                "optimizerSteps": 174,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9888888888888889,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.04663168264558487,
+                  "macroF1": 0.9888858016115588,
+                  "macroPrecision": 0.989247311827957,
+                  "macroRecall": 0.9888888888888889,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      9,
+                      1
+                    ],
+                    [
+                      0,
+                      2,
+                      8
+                    ]
+                  ],
+                  "loss": 0.14789531039085982,
+                  "macroF1": 0.899749373433584,
+                  "macroPrecision": 0.9023569023569024,
+                  "macroRecall": 0.9,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 73.75263000005816,
+                "epoch": 30,
+                "learningRate": 0.02,
+                "optimizerSteps": 180,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9888888888888889,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.04572455747233961,
+                  "macroF1": 0.9888858016115588,
+                  "macroPrecision": 0.989247311827957,
+                  "macroRecall": 0.9888888888888889,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      9,
+                      1
+                    ],
+                    [
+                      0,
+                      2,
+                      8
+                    ]
+                  ],
+                  "loss": 0.17252214707312583,
+                  "macroF1": 0.899749373433584,
+                  "macroPrecision": 0.9023569023569024,
+                  "macroRecall": 0.9,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 77.97065299996575,
+                "epoch": 31,
+                "learningRate": 0.02,
+                "optimizerSteps": 186,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9888888888888889,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.04368325391135697,
+                  "macroF1": 0.9888858016115588,
+                  "macroPrecision": 0.989247311827957,
+                  "macroRecall": 0.9888888888888889,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      9,
+                      1
+                    ],
+                    [
+                      0,
+                      2,
+                      8
+                    ]
+                  ],
+                  "loss": 0.1658818300842274,
+                  "macroF1": 0.899749373433584,
+                  "macroPrecision": 0.9023569023569024,
+                  "macroRecall": 0.9,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 80.92816700002459,
+                "epoch": 32,
+                "learningRate": 0.02,
+                "optimizerSteps": 192,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9777777777777777,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      28,
+                      2
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.0671830120373081,
+                  "macroF1": 0.9777530589543938,
+                  "macroPrecision": 0.9791666666666666,
+                  "macroRecall": 0.9777777777777779,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      7,
+                      3
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.20000438772216178,
+                  "macroF1": 0.8976982097186701,
+                  "macroPrecision": 0.923076923076923,
+                  "macroRecall": 0.9,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 82.38962799998717,
+                "epoch": 33,
+                "learningRate": 0.02,
+                "optimizerSteps": 198,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9777777777777777,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      1,
+                      29
+                    ]
+                  ],
+                  "loss": 0.06243072771580081,
+                  "macroF1": 0.9777777777777779,
+                  "macroPrecision": 0.9777777777777779,
+                  "macroRecall": 0.9777777777777779,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9333333333333333,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      10,
+                      0
+                    ],
+                    [
+                      0,
+                      2,
+                      8
+                    ]
+                  ],
+                  "loss": 0.26325474550818173,
+                  "macroF1": 0.9326599326599326,
+                  "macroPrecision": 0.9444444444444445,
+                  "macroRecall": 0.9333333333333332,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 83.46626000002288,
+                "epoch": 34,
+                "learningRate": 0.02,
+                "optimizerSteps": 204,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9555555555555556,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      26,
+                      4
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.09704814355319102,
+                  "macroF1": 0.9553571428571429,
+                  "macroPrecision": 0.9607843137254902,
+                  "macroRecall": 0.9555555555555556,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      7,
+                      3
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.27355055825138713,
+                  "macroF1": 0.8976982097186701,
+                  "macroPrecision": 0.923076923076923,
+                  "macroRecall": 0.9,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 85.8285069999738,
+                "epoch": 35,
+                "learningRate": 0.02,
+                "optimizerSteps": 210,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9888888888888889,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.05137796083649342,
+                  "macroF1": 0.9888858016115588,
+                  "macroPrecision": 0.989247311827957,
+                  "macroRecall": 0.9888888888888889,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      9,
+                      1
+                    ],
+                    [
+                      0,
+                      2,
+                      8
+                    ]
+                  ],
+                  "loss": 0.2573272873340268,
+                  "macroF1": 0.899749373433584,
+                  "macroPrecision": 0.9023569023569024,
+                  "macroRecall": 0.9,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 88.86669299999994,
+                "epoch": 36,
+                "learningRate": 0.02,
+                "optimizerSteps": 216,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9888888888888889,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.053673346030449084,
+                  "macroF1": 0.9888858016115588,
+                  "macroPrecision": 0.989247311827957,
+                  "macroRecall": 0.9888888888888889,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9333333333333333,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      8,
+                      2
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.18910246761123528,
+                  "macroF1": 0.9326599326599326,
+                  "macroPrecision": 0.9444444444444445,
+                  "macroRecall": 0.9333333333333332,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 90.54166600003555,
+                "epoch": 37,
+                "learningRate": 0.02,
+                "optimizerSteps": 222,
+                "peakRssKiB": 26608,
+                "train": {
+                  "accuracy": 0.9666666666666667,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      27,
+                      3
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.08426144237069348,
+                  "macroF1": 0.9665831244778613,
+                  "macroPrecision": 0.9696969696969697,
+                  "macroRecall": 0.9666666666666667,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      7,
+                      3
+                    ],
+                    [
+                      0,
+                      0,
+                      10
+                    ]
+                  ],
+                  "loss": 0.2405411695962648,
+                  "macroF1": 0.8976982097186701,
+                  "macroPrecision": 0.923076923076923,
+                  "macroRecall": 0.9,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 91.81905000002644,
+                "epoch": 38,
+                "learningRate": 0.02,
+                "optimizerSteps": 228,
+                "peakRssKiB": 26736,
+                "train": {
+                  "accuracy": 0.9888888888888889,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.04918502830217494,
+                  "macroF1": 0.9888858016115588,
+                  "macroPrecision": 0.989247311827957,
+                  "macroRecall": 0.9888888888888889,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9333333333333333,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      9,
+                      1
+                    ],
+                    [
+                      0,
+                      1,
+                      9
+                    ]
+                  ],
+                  "loss": 0.1494042867633702,
+                  "macroF1": 0.9333333333333332,
+                  "macroPrecision": 0.9333333333333332,
+                  "macroRecall": 0.9333333333333332,
+                  "targets": 30
+                }
+              },
+              {
+                "elapsedMs": 93.11565300004077,
+                "epoch": 39,
+                "learningRate": 0.02,
+                "optimizerSteps": 234,
+                "peakRssKiB": 26736,
+                "train": {
+                  "accuracy": 0.9888888888888889,
+                  "confusion": [
+                    [
+                      30,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      29,
+                      1
+                    ],
+                    [
+                      0,
+                      0,
+                      30
+                    ]
+                  ],
+                  "loss": 0.04401066572514642,
+                  "macroF1": 0.9888858016115588,
+                  "macroPrecision": 0.989247311827957,
+                  "macroRecall": 0.9888888888888889,
+                  "targets": 90
+                },
+                "validation": {
+                  "accuracy": 0.9,
+                  "confusion": [
+                    [
+                      10,
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      9,
+                      1
+                    ],
+                    [
+                      0,
+                      2,
+                      8
+                    ]
+                  ],
+                  "loss": 0.1492685379542459,
+                  "macroF1": 0.899749373433584,
+                  "macroPrecision": 0.9023569023569024,
+                  "macroRecall": 0.9,
+                  "targets": 30
+                }
+              }
+            ],
+            "holdout": {
+              "accuracy": 1,
+              "confusion": [
+                [
+                  10,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  10,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  9
+                ]
+              ],
+              "loss": 0.030063196942701428,
+              "macroF1": 1,
+              "macroPrecision": 1,
+              "macroRecall": 1,
+              "targets": 29
+            },
+            "initialHoldout": {
+              "accuracy": 0.3103448275862069,
+              "confusion": [
+                [
+                  0,
+                  0,
+                  10
+                ],
+                [
+                  0,
+                  0,
+                  10
+                ],
+                [
+                  0,
+                  0,
+                  9
+                ]
+              ],
+              "loss": 1.3205522949877062,
+              "macroF1": 0.15789473684210528,
+              "macroPrecision": 0.10344827586206896,
+              "macroRecall": 0.3333333333333333,
+              "targets": 29
+            },
+            "initialValidation": {
+              "accuracy": 0.3333333333333333,
+              "confusion": [
+                [
+                  0,
+                  0,
+                  10
+                ],
+                [
+                  0,
+                  0,
+                  10
+                ],
+                [
+                  0,
+                  0,
+                  10
+                ]
+              ],
+              "loss": 1.2951583844333785,
+              "macroF1": 0.16666666666666666,
+              "macroPrecision": 0.1111111111111111,
+              "macroRecall": 0.3333333333333333,
+              "targets": 30
+            },
+            "peakRssKiB": 26736,
+            "quantizedHoldout": {
+              "accuracy": 1,
+              "confusion": [
+                [
+                  10,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  10,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  9
+                ]
+              ],
+              "loss": 0.029345335248269086,
+              "macroF1": 1,
+              "macroPrecision": 1,
+              "macroRecall": 1,
+              "targets": 29
+            }
+          },
+          "splitFingerprints": {
+            "holdout": "8d7527e84cc779f98fa69d3402f64d6cf653922a87c74a7bb7cbb3fc7e6f7edc",
+            "train": "0c49d3de4a3f0e3840872c3b78ac6f6d9ce857b8ba08917e8340a2085f417c65",
+            "validation": "574b5ad0bec503c597a27b04ae13ffe977d058412c3c79d1081887942a1064e3"
+          },
+          "trainingParameters": {
+            "batchSize": 16,
+            "epochs": 120,
+            "learningRate": 0.02,
+            "patience": 25,
+            "seed": 2021
+          }
+        }
+      }
+    },
+    {
+      "stage": "published original",
+      "elapsedMs": 1219,
+      "value": {
+        "id": "3cf9796b-cad5-4025-a6d9-53d90577b392",
+        "status": "published"
+      }
+    },
+    {
+      "stage": "quantized inference",
+      "elapsedMs": 1344,
+      "value": {
+        "class": 0,
+        "latencyMs": 0.14663100000689155,
+        "probabilities": [
+          0.9890005971203566,
+          0.01095048604090644,
+          0.00004891683873697934
+        ],
+        "probability": 0.9890005971203566,
+        "quantized": true,
+        "artifactSha256": "45fc7f10c6f754fef741ffa11148be80f05f353804ddc18662211ac7ef9dddb0",
+        "totalLatencyMs": 122.259679,
+        "execution": "local NumPy CPU"
+      }
+    },
+    {
+      "stage": "multi-agent local mission",
+      "elapsedMs": 1983,
+      "value": {
+        "id": "82284fac-3e89-4b28-b471-f51f64b27e09",
+        "kind": "mission",
+        "modelId": "3cf9796b-cad5-4025-a6d9-53d90577b392",
+        "status": "completed",
+        "attempts": 1,
+        "error": null,
+        "result": {
+          "inference": {
+            "class": 0,
+            "latencyMs": 0.16230400001404632,
+            "probabilities": [
+              0.9889916428404149,
+              0.010959545368888275,
+              0.00004881179069680913
+            ],
+            "probability": 0.9889916428404149,
+            "quantized": false,
+            "artifactSha256": "45fc7f10c6f754fef741ffa11148be80f05f353804ddc18662211ac7ef9dddb0",
+            "totalLatencyMs": 163.968566,
+            "execution": "local NumPy CPU"
+          },
+          "verification": {
+            "matched": true,
+            "scope": "Exact deterministic replay; not independent scientific validation"
+          },
+          "externalActions": 0,
+          "reviewRequired": true,
+          "limitations": "Bounded local model execution; deterministic replay is not independent evaluation"
+        },
+        "steps": [
+          {
+            "name": "inference-agent",
+            "result": {
+              "class": 0,
+              "latencyMs": 0.16230400001404632,
+              "probabilities": [
+                0.9889916428404149,
+                0.010959545368888275,
+                0.00004881179069680913
+              ],
+              "probability": 0.9889916428404149,
+              "quantized": false,
+              "artifactSha256": "45fc7f10c6f754fef741ffa11148be80f05f353804ddc18662211ac7ef9dddb0",
+              "totalLatencyMs": 163.968566,
+              "execution": "local NumPy CPU"
+            }
+          },
+          {
+            "name": "verification-agent",
+            "result": {
+              "matched": true,
+              "scope": "Exact deterministic replay; not independent scientific validation"
+            }
+          },
+          {
+            "name": "report-agent",
+            "result": {
+              "inference": {
+                "class": 0,
+                "latencyMs": 0.16230400001404632,
+                "probabilities": [
+                  0.9889916428404149,
+                  0.010959545368888275,
+                  0.00004881179069680913
+                ],
+                "probability": 0.9889916428404149,
+                "quantized": false,
+                "artifactSha256": "45fc7f10c6f754fef741ffa11148be80f05f353804ddc18662211ac7ef9dddb0",
+                "totalLatencyMs": 163.968566,
+                "execution": "local NumPy CPU"
+              },
+              "verification": {
+                "matched": true,
+                "scope": "Exact deterministic replay; not independent scientific validation"
+              },
+              "externalActions": 0,
+              "reviewRequired": true,
+              "limitations": "Bounded local model execution; deterministic replay is not independent evaluation"
+            }
+          }
+        ],
+        "checkpoint": null,
+        "review": {
+          "id": "dff6833a-08f9-4ee1-ba0d-dddc0cbbd10b",
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "stage": "authorized internal review",
+      "elapsedMs": 1986,
+      "value": {
+        "status": "approved"
+      }
+    },
+    {
+      "stage": "independent integer arithmetic check",
+      "elapsedMs": 1992,
+      "value": {
+        "previewProfit": 37000,
+        "reference": 37000,
+        "scope": "Arithmetic reference in demonstration, not independent evaluation organization"
+      }
+    },
+    {
+      "stage": "approved synthetic state transition",
+      "elapsedMs": 1996,
+      "value": {
+        "status": "approved",
+        "revision": 1
+      }
+    },
+    {
+      "stage": "recorded business state",
+      "elapsedMs": 1997,
+      "value": {
+        "revision": 1,
+        "state": {
+          "synthetic": true,
+          "cashCents": 1037000,
+          "inventory": 90,
+          "employees": 5,
+          "revenueCents": 50000,
+          "expenseCents": 13000,
+          "orders": 20
+        },
+        "digest": "53d1363ba40df2a56903a493982d756806970fa612add0cd99ced6c294b7cde4",
+        "created": 1798443342091,
+        "history": [
+          {
+            "revision": 1,
+            "digest": "53d1363ba40df2a56903a493982d756806970fa612add0cd99ced6c294b7cde4",
+            "created": 1798443342091
+          },
+          {
+            "revision": 0,
+            "digest": "d43ac8bf9a8d65d7bb1e2d273e50630bb7b59c3e8f9087f2f685f842d2020e3c",
+            "created": 1798443342083
+          }
+        ],
+        "proposals": [
+          {
+            "id": "e5c55c65-dd09-421d-a5b1-ddf22a3d0523",
+            "base_revision": 0,
+            "status": "approved",
+            "created": 1798443342089,
+            "decided": 1798443342091
+          }
+        ]
+      }
+    },
+    {
+      "stage": "audit integrity",
+      "elapsedMs": 1998,
+      "value": {
+        "verified": 13,
+        "legacy": 0,
+        "invalid": 0,
+        "scope": "Per-record HMAC and append-only SQLite triggers. Privileged deletion, truncation, replay and legacy integrity require external anchoring."
+      }
+    },
+    {
+      "stage": "command-center metrics",
+      "elapsedMs": 2000,
+      "value": {
+        "recordedAt": 1798443342095,
+        "models": [
+          {
+            "state": "published",
+            "n": 1
+          }
+        ],
+        "jobs": [
+          {
+            "state": "completed",
+            "n": 2
+          }
+        ],
+        "reviews": [
+          {
+            "state": "approved",
+            "n": 1
+          }
+        ],
+        "inference": {
+          "calls": 1,
+          "succeeded": 1,
+          "avgLatencyMs": 123.046513,
+          "externalCost": 0,
+          "lastMinuteCalls": 1
+        },
+        "health": {
+          "database": "responding",
+          "schema": 3,
+          "worker": "not independently monitored",
+          "externalProviders": "not configured"
+        },
+        "capabilities": {
+          "total": 1000,
+          "localEvidence": 57,
+          "individualLocalAcceptance": 0,
+          "releaseValidated": 0
+        },
+        "limitations": "Tenant-scoped persisted counts and observed inference calls. Worker heartbeat and actual infrastructure resource telemetry are not implemented."
+      }
+    },
+    {
+      "stage": "recorded timeline",
+      "elapsedMs": 2001,
+      "value": [
+        {
+          "id": 1,
+          "event": "user.created",
+          "target": "c25e0962-c4a8-4277-885e-0902de39a128",
+          "created": 1798443340086
+        },
+        {
+          "id": 2,
+          "event": "session.login",
+          "target": "c25e0962-c4a8-4277-885e-0902de39a128",
+          "created": 1798443340537
+        },
+        {
+          "id": 3,
+          "event": "dataset.version_saved",
+          "target": "bdd024d3-bc46-4fb3-8bcd-3389335a86da",
+          "created": 1798443340704
+        },
+        {
+          "id": 4,
+          "event": "training.queued",
+          "target": "3cf9796b-cad5-4025-a6d9-53d90577b392",
+          "created": 1798443340939
+        },
+        {
+          "id": 5,
+          "event": "training.completed",
+          "target": "09360124-3761-4455-8042-6368bf314ba1",
+          "created": 1798443341278
+        },
+        {
+          "id": 6,
+          "event": "model.review",
+          "target": "3cf9796b-cad5-4025-a6d9-53d90577b392",
+          "created": 1798443341311
+        },
+        {
+          "id": 7,
+          "event": "model.publish",
+          "target": "3cf9796b-cad5-4025-a6d9-53d90577b392",
+          "created": 1798443341314
+        },
+        {
+          "id": 8,
+          "event": "model.predicted",
+          "target": "3cf9796b-cad5-4025-a6d9-53d90577b392",
+          "created": 1798443341439
+        },
+        {
+          "id": 9,
+          "event": "mission.queued",
+          "target": "82284fac-3e89-4b28-b471-f51f64b27e09",
+          "created": 1798443341553
+        },
+        {
+          "id": 10,
+          "event": "mission.completed",
+          "target": "82284fac-3e89-4b28-b471-f51f64b27e09",
+          "created": 1798443342047
+        },
+        {
+          "id": 11,
+          "event": "review.approved",
+          "target": "dff6833a-08f9-4ee1-ba0d-dddc0cbbd10b",
+          "created": 1798443342081
+        },
+        {
+          "id": 12,
+          "event": "twin.proposed",
+          "target": "e5c55c65-dd09-421d-a5b1-ddf22a3d0523",
+          "created": 1798443342089
+        },
+        {
+          "id": 13,
+          "event": "twin.approved",
+          "target": "e5c55c65-dd09-421d-a5b1-ddf22a3d0523",
+          "created": 1798443342091
+        }
+      ]
+    }
+  ],
+  "totalElapsedMs": 2001
+}

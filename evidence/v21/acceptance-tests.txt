@@ -1,0 +1,15 @@
+✔ D01 authorized document ingestion, version lineage, citation integrity and tenant denial (332.727922ms)
+✔ D02 graph links and tenant-bounded related citations; cross-tenant link rejected (264.943383ms)
+✔ D03 consent memory ownership, expiration and delete (246.331501ms)
+✔ D04 twin integer accounting and constraints; preview, approval, history, tenant and stale revision (276.294791ms)
+✔ D05 queued MLP distillation with held-out contamination rejection, source linkage and inference (1665.076279ms)
+✔ D06 real licensed Iris training from initialization, holdout, quantized inference and promotion (1059.3205ms)
+✔ D07 enrolled administrative MFA rejects missing/replayed code, revokes older session and checks audit receipt (428.833685ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4648.378554

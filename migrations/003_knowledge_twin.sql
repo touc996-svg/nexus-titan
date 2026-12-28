@@ -1,0 +1,10 @@
+CREATE TABLE knowledge_documents(id TEXT PRIMARY KEY,tenant TEXT NOT NULL REFERENCES tenants(id),owner TEXT NOT NULL REFERENCES users(id),title TEXT NOT NULL,revision INTEGER NOT NULL,parent TEXT,digest TEXT NOT NULL,content_box TEXT NOT NULL,created INTEGER NOT NULL,UNIQUE(tenant,id),FOREIGN KEY(tenant,parent) REFERENCES knowledge_documents(tenant,id));
+CREATE TABLE knowledge_links(tenant TEXT NOT NULL,source TEXT NOT NULL,target TEXT NOT NULL,relation TEXT NOT NULL,PRIMARY KEY(tenant,source,target,relation),FOREIGN KEY(tenant,source) REFERENCES knowledge_documents(tenant,id),FOREIGN KEY(tenant,target) REFERENCES knowledge_documents(tenant,id));
+CREATE TABLE consent_memory(id TEXT PRIMARY KEY,tenant TEXT NOT NULL REFERENCES tenants(id),owner TEXT NOT NULL REFERENCES users(id),value_box TEXT NOT NULL,expires INTEGER NOT NULL);
+CREATE TABLE twin_states(tenant TEXT NOT NULL REFERENCES tenants(id),revision INTEGER NOT NULL,state_box TEXT NOT NULL,digest TEXT NOT NULL,created INTEGER NOT NULL,PRIMARY KEY(tenant,revision));
+CREATE TABLE twin_proposals(id TEXT PRIMARY KEY,tenant TEXT NOT NULL REFERENCES tenants(id),owner TEXT NOT NULL REFERENCES users(id),base_revision INTEGER NOT NULL,proposal_box TEXT NOT NULL,status TEXT NOT NULL CHECK(status IN ('pending','approved','rejected')),created INTEGER NOT NULL,decided INTEGER,FOREIGN KEY(tenant,base_revision) REFERENCES twin_states(tenant,revision));
+CREATE TABLE admin_mfa(user_id TEXT PRIMARY KEY REFERENCES users(id),secret_box TEXT NOT NULL,last_step INTEGER NOT NULL DEFAULT -1);
+ALTER TABLE audit ADD COLUMN receipt TEXT;
+CREATE TRIGGER audit_no_update BEFORE UPDATE ON audit BEGIN SELECT RAISE(ABORT,'audit_append_only'); END;
+CREATE TRIGGER audit_no_delete BEFORE DELETE ON audit BEGIN SELECT RAISE(ABORT,'audit_append_only'); END;
+PRAGMA user_version=3;

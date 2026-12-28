@@ -47,17 +47,20 @@ export async function workOnce(s){
  try{
   s.tx(()=>fence(s,j))
   if(j.kind==='train'){
-   const controller=new AbortController(),check=setInterval(()=>{try{s.tx(()=>fence(s,j))}catch{controller.abort()}},100);check.unref()
+   const input=s.open(aad(j.tenant,m.id,'model-input'),m.input_box)
+   const source=()=>{if(input.engine==='titan.optimization.v1')requireAccess(s.get('SELECT status FROM models WHERE tenant=? AND id=?',j.tenant,m.previous)?.status==='published','source_revoked',409)}
+   source()
+   const controller=new AbortController(),check=setInterval(()=>{try{s.tx(()=>{fence(s,j);source()})}catch{controller.abort()}},100);check.unref()
    let result;try{
     const stored=s.get('SELECT * FROM model_checkpoints WHERE tenant=? AND model_id=? AND job_id=?',j.tenant,m.id,j.id)
     const resume=stored?s.open(aad(j.tenant,m.id,'checkpoint'),stored.state_box):null
     if(stored)requireAccess(sha(resume)===stored.digest,'checkpoint_integrity',409)
-    result=await trainAny(s.open(aad(j.tenant,m.id,'model-input'),m.input_box),controller.signal,checkpoint=>s.tx(()=>{
+    result=await trainAny(input,controller.signal,checkpoint=>s.tx(()=>{
      fence(s,j)
      s.run('INSERT INTO model_checkpoints(tenant,model_id,job_id,epoch,state_box,digest,updated) VALUES(?,?,?,?,?,?,?) ON CONFLICT(tenant,model_id) DO UPDATE SET epoch=excluded.epoch,state_box=excluded.state_box,digest=excluded.digest,updated=excluded.updated',j.tenant,m.id,j.id,checkpoint.epoch,s.seal(aad(j.tenant,m.id,'checkpoint'),checkpoint),sha(checkpoint),Date.now())
     }),resume)
    }finally{clearInterval(check)}
-   s.tx(()=>{fence(s,j);s.run("UPDATE models SET status='draft',result_box=?,digest=? WHERE tenant=? AND id=? AND status='training'",s.seal(aad(j.tenant,m.id,'model-result'),result),result.artifactSha256,j.tenant,m.id);s.run("UPDATE jobs SET status='completed',lease=NULL,result_box=?,updated=? WHERE id=?",s.seal(aad(j.tenant,j.id,'job-result'),{artifactSha256:result.artifactSha256,holdout:result.manifest.results.holdout}),Date.now(),j.id);s.audit(j.tenant,j.owner,'training.completed',j.id)})
+   s.tx(()=>{fence(s,j);source();s.run("UPDATE models SET status='draft',result_box=?,digest=? WHERE tenant=? AND id=? AND status='training'",s.seal(aad(j.tenant,m.id,'model-result'),result),result.artifactSha256,j.tenant,m.id);s.run("UPDATE jobs SET status='completed',lease=NULL,result_box=?,updated=? WHERE id=?",s.seal(aad(j.tenant,j.id,'job-result'),{artifactSha256:result.artifactSha256,holdout:result.manifest.results.holdout}),Date.now(),j.id);s.audit(j.tenant,j.owner,'training.completed',j.id)})
   }else{
    // Deterministic specialized agents; persisted dependencies, no LLM or external action.
    const input=s.open(aad(j.tenant,j.id,'job-input'),j.input_box)

@@ -6,6 +6,7 @@ import {requireAccess,ApiError} from './errors.mjs'
 import {trainTitanModel,titanPredict,titanPromotionAllowed,validateInput} from './model.ts'
 const script=fileURLToPath(new URL('../ml/engine.py',import.meta.url)),python=process.env.TITAN_PYTHON||'python3'
 const env={PATH:process.env.PATH||'/usr/bin:/bin',LANG:'C.UTF-8',OPENBLAS_NUM_THREADS:'1',OMP_NUM_THREADS:'1',MKL_NUM_THREADS:'1',PYTHONNOUSERSITE:'1',PYTHONDONTWRITEBYTECODE:'1'}
+const optimizeScript=fileURLToPath(new URL('../ml/optimize.py',import.meta.url))
 const advanced=x=>x?.engine==='titan.numpy.v2'
 const artifactAdvanced=x=>x?.artifact?.format==='titan.numpy.model.v2'
 const capped=(raw)=>{const text=JSON.stringify(raw);requireAccess(Buffer.byteLength(text)<12*1024*1024,'model_request_limit',413);return text}
@@ -18,11 +19,12 @@ function invoke(raw){
 }
 export function validateAny(input){return advanced(input)?invoke({op:'validate',config:input}):validateInput(input)}
 export async function trainAny(input,signal,onCheckpoint,resume){
- if(!advanced(input))return trainTitanModel(input,signal)
+ const optimization=input?.engine==='titan.optimization.v1'
+ if(!advanced(input)&&!optimization)return trainTitanModel(input,signal)
  requireAccess(!signal?.aborted,'cancelled',409)
- const data=capped({op:'train',config:input,resume:resume||null})
+ const data=capped(optimization?input:{op:'train',config:input,resume:resume||null})
  return new Promise((resolve,reject)=>{
-  const p=spawn(python,['-I',script],{env,stdio:['pipe','pipe','ignore'],windowsHide:true})
+  const p=spawn(python,['-I',optimization?optimizeScript:script],{env,stdio:['pipe','pipe','ignore'],windowsHide:true})
   let finished=false,line='',result,error
   const clean=()=>{clearTimeout(timer);signal?.removeEventListener('abort',abort)}
   const fail=e=>{if(finished)return;finished=true;clean();p.kill('SIGKILL');reject(e)}

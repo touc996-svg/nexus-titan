@@ -1,3 +1,4 @@
+import {GLScene} from './webgl.js'
 // Perspective projection of actual nodes, not an animation of fabricated activity.
 export function project(point,camera,width,height){
  const cy=Math.cos(camera.yaw),sy=Math.sin(camera.yaw),cx=Math.cos(camera.pitch),sx=Math.sin(camera.pitch)
@@ -14,7 +15,9 @@ export function layout(models,jobs){
  return {nodes,edges,omitted:Math.max(0,models.length-modelList.length)+Math.max(0,jobs.length-actualJobs.length)}
 }
 export class SpatialGraph{
- constructor(canvas,onSelect){this.canvas=canvas;this.onSelect=onSelect;this.camera={yaw:.42,pitch:.13,zoom:1,panX:0,panY:0};this.graph={nodes:[],edges:[]};this.hit=[];this.selected=null;this.highlight=null;this.drag=null
+ constructor(canvas,onSelect){this.canvas=canvas;this.onSelect=onSelect;this.camera={yaw:.42,pitch:.13,zoom:1,panX:0,panY:0};this.graph={nodes:[],edges:[]};this.hit=[];this.selected=null;this.highlight=null;this.drag=null;try{this.gl=new GLScene(canvas)}catch{this.gl=null}
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();document.getElementById('mode2d')?.click()})
+  canvas.addEventListener('webglcontextrestored',()=>{try{this.gl=new GLScene(canvas);this.draw()}catch{document.getElementById('mode2d')?.click()}})
   canvas.addEventListener('pointerdown',e=>{this.drag={x:e.clientX,y:e.clientY,moved:false,pan:e.shiftKey||e.button===1};canvas.setPointerCapture(e.pointerId)})
   canvas.addEventListener('pointermove',e=>{if(!this.drag)return;const dx=e.clientX-this.drag.x,dy=e.clientY-this.drag.y;this.drag.x=e.clientX;this.drag.y=e.clientY;if(Math.abs(dx)+Math.abs(dy)>1)this.drag.moved=true;if(this.drag.pan){this.camera.panX+=dx;this.camera.panY+=dy}else{this.camera.yaw+=dx*.009;this.camera.pitch=Math.max(-1.2,Math.min(1.2,this.camera.pitch+dy*.009))}this.draw()})
   canvas.addEventListener('pointerup',e=>{if(this.drag&&!this.drag.moved){const box=canvas.getBoundingClientRect(),x=e.clientX-box.left,y=e.clientY-box.top;const hit=[...this.hit].reverse().find(h=>Math.hypot(h.x-x,h.y-y)<h.radius+8);if(hit){this.selected=hit.node.id;this.onSelect(hit.node);this.draw()}}this.drag=null})
@@ -25,7 +28,7 @@ export class SpatialGraph{
  }
  setGraph(graph){this.graph=graph;this.draw()}
  reset(){this.camera={yaw:.42,pitch:.13,zoom:1,panX:0,panY:0};this.selected=null;this.draw()}
- draw(){const c=this.canvas,ctx=c.getContext('2d');if(!ctx||c.hidden)return;const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;const dpr=Math.min(2,devicePixelRatio||1);c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr)
+ draw(){const c=this.canvas;if(c.hidden)return;const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;const dpr=Math.min(2,devicePixelRatio||1);if(this.gl){if(!this.gl.draw(this.graph,this.camera,this.selected,this.highlight,w,h,dpr)){document.getElementById('mode2d')?.click();return}this.hit=this.graph.nodes.map(n=>({node:n,...project(n,this.camera,w,h),radius:n.type==='workspace'?11:n.type==='model'?9:6})).sort((a,b)=>b.depth-a.depth);return}const ctx=c.getContext('2d');if(!ctx){document.getElementById('mode2d')?.click();return}c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr)
   const css=getComputedStyle(document.documentElement),color=n=>css.getPropertyValue(n).trim()
   ctx.fillStyle=color('--canvas');ctx.fillRect(0,0,w,h)
   // Explicit scene graph and projected coordinates; no decorative nodes.

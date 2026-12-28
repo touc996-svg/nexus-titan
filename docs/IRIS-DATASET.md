@@ -1,0 +1,4 @@
+# Fisher Iris dataset attribution
+R. A. Fisher (1936), Iris [Dataset], UCI Machine Learning Repository, https://doi.org/10.24432/C56C76. UCI source: https://archive.ics.uci.edu/dataset/53/iris (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/).
+TITAN uses the corrected copy bundled with scikit-learn. Changes: exact feature duplicate removal; deterministic stratified training, validation and holdout partition; class indexing and JSON formatting. No augmentation, no training on validation or holdout. The held-out rows come from the same historical dataset and are not an independently collected external dataset. This is not evidence of general-purpose intelligence.
+Reproduce with `python scripts/prepare-iris.py` (scikit-learn is only required to recreate the included dataset; normal runtime uses NumPy).

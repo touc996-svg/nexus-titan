@@ -70,3 +70,6 @@ Open http://127.0.0.1:8080. Sign in; use Engineering Mode → load synthetic dat
 - Authenticated AES-GCM encrypted sensitive artifact payloads, key sentinel, salted scrypt passwords, revocable one-hour bearer tokens, explicit role/tenant checks, bounded JSON and audit events. SQLite has no PostgreSQL RLS, metadata is not encrypted, and no administrative MFA/passkeys, encryption rotation, distributed rate limiting, external pentest, or high-availability guarantee is implemented. Do not expose the development deployment to the public internet or production data. A production release must supply those gates.
 - UI assets served and tested for basic HTTP and headers; Chromium executable was unavailable, so no visual browser acceptance, camera/mic or responsive device verification is claimed.
 - No cloud deployment or paid resource was activated. Main service defaults to loopback, Dockerfile supports isolated container testing with persistent volume, but container runtime was unavailable here. Render remains a target only after security and persistence review.
+
+## V2.1 engineering increment
+See [V2.1 release status and limitations](docs/V2.1-RELEASE-STATUS.md), [dataset attribution](docs/IRIS-DATASET.md), and the fresh execution evidence in `evidence/v21/`. This is not V2 completion or production-ready certification; V3 remains frozen.

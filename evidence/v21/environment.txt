@@ -1,0 +1,13 @@
+PostgreSQL gate
+postgres missing
+psql missing
+NOT RUN: PostgreSQL adapter/RLS validation unavailable; SQLite tests do not satisfy gate.
+GPU
+No NVIDIA tool
+Ollama
+No local Ollama
+Docker
+Docker unavailable
+Chromium
+/usr/bin/chromium
+Chromium binary missing
