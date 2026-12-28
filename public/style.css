@@ -67,3 +67,10 @@
 #mlops-view .record>div,#mission-v5-view .record>div,#access-v5-view .record>div{min-width:0;overflow-wrap:anywhere}
 #mlops-view textarea,#mission-v5-view textarea{max-width:100%;min-width:0}
 #mlops-view .detail-grid,#operations-view .detail-grid{min-width:0}
+
+/* Keep mobile workspace search legible instead of shrinking it to a single character per line. */
+@media(max-width:700px){
+  .topbar .breadcrumb{flex:1 1 calc(100% - 54px);min-width:0}
+  .topbar .search-button{flex:1 0 100%;min-width:0;white-space:normal;overflow-wrap:normal}
+}
+.inline-label input[type="checkbox"]{flex:0 0 14px;width:14px;height:14px;margin:0}

@@ -1,3 +1,4 @@
+import {Worker} from 'node:worker_threads'
 import {generateLocal} from './local-intelligence.mjs'
 import {nomicTarget,groundedAnswer} from './nomic.mjs'
 import {sha,uuid} from './store.mjs'
@@ -17,8 +18,11 @@ const aad=(tenant,id,kind)=>tenant+':'+id+':agent:'+kind
 function validate(c){
  requireAccess(object(c)&&Array.isArray(c.nodes)&&c.nodes.length>=1&&c.nodes.length<=12&&Array.isArray(c.toolGrants)&&new Set(c.toolGrants).size===c.toolGrants.length&&c.toolGrants.every(x=>tools.includes(x))&&Number.isInteger(c.maxCalls)&&c.maxCalls>=c.nodes.length&&c.maxCalls<=12,'agent_budget_or_config')
  requireAccess(Number.isInteger(c.timeoutMs)&&c.timeoutMs>=100&&c.timeoutMs<=20000&&bytes(c)<=64000,'agent_budget_or_config')
+ requireAccess(c.execution===undefined||c.execution==='parallel','agent_execution_mode')
+ if(c.execution==='parallel')requireAccess(Number.isInteger(c.parallelism)&&c.parallelism>=2&&c.parallelism<=4&&c.nodes.every(n=>['research','synthesis'].includes(n.tool)),'parallel_pure_tools_only')
  const ids=new Set()
  for(const n of c.nodes){requireAccess(object(n)&&safeKey(n.id)&&!ids.has(n.id)&&tools.includes(n.tool)&&c.toolGrants.includes(n.tool)&&object(n.args)&&Array.isArray(n.dependsOn)&&new Set(n.dependsOn).size===n.dependsOn.length&&object(n.bindings??{}),'agent_node_or_grant');ids.add(n.id)
+  if(n.when!==undefined){const q=n.when;requireAccess(c.execution==='parallel'&&object(q)&&n.dependsOn.includes(q.from)&&Array.isArray(q.path)&&q.path.length<=6&&q.path.every(p=>safeKey(p)||Number.isInteger(p)&&p>=0&&p<=200)&&['boolean','number','string'].includes(typeof q.equals)&&(typeof q.equals!=='number'||Number.isFinite(q.equals))&&(typeof q.equals!=='string'||q.equals.length<=200),'agent_condition')}
   if(n.tool==='research')requireAccess(researchIds.has(n.args.capabilityId),'agent_research_tool')
   if(n.tool==='model')requireAccess(idOk(n.args.modelId),'agent_model_id')
   if(['semantic','grounded'].includes(n.tool))requireAccess(idOk(n.args.indexId),'agent_semantic_index')
@@ -98,7 +102,8 @@ export async function workAgentOnce(s){
  const j=claim(s);if(!j)return false
  try{
  const {config}=s.tx(()=>fence(s,j)),started=Date.now(),input=s.open(aad(j.tenant,j.id,'input'),j.input_box),previous=new Map()
- for(const [sequence,n] of config.nodes.entries()){
+ if(config.execution==='parallel')await workParallel(s,j,config,input,previous,started)
+ else for(const [sequence,n] of config.nodes.entries()){
   // Yield between operations so cancellation/shutdown can be observed. No arbitrary code or external side effects.
   await new Promise(resolve=>setImmediate(resolve))
   if(n.tool==='grounded'){
@@ -119,9 +124,54 @@ export async function workAgentOnce(s){
   s.run('INSERT INTO agent_run_steps VALUES(?,?,?,?,?,?,?)',j.tenant,j.id,n.id,sequence,s.seal(aad(j.tenant,j.id,'step:'+n.id),value),sha(value),Date.now());s.audit(j.tenant,j.owner,'agent.step_completed',j.id+':'+n.id);return value})
   previous.set(n.id,result)
  }
- s.tx(()=>{fence(s,j);const report={steps:[...previous].map(([id,result])=>({id,resultDigest:sha(result)})),final:previous.get(config.nodes.at(-1).id),externalActions:0,mode:'bounded tool DAG, deterministic handoffs, operator-approved definition'};s.run("UPDATE agent_runs SET status='completed',lease=NULL,result_box=?,updated=? WHERE tenant=? AND id=?",s.seal(aad(j.tenant,j.id,'report'),report),Date.now(),j.tenant,j.id);s.audit(j.tenant,j.owner,'agent.run_completed',j.id)})
+ s.tx(()=>{fence(s,j);const report={steps:[...previous].map(([id,result])=>({id,resultDigest:sha(result)})),final:previous.get(config.nodes.at(-1).id),externalActions:0,mode:config.execution==='parallel'?'bounded parallel pure-tool graph with approved conditional branches':'bounded tool DAG, deterministic handoffs, operator-approved definition'};s.run("UPDATE agent_runs SET status='completed',lease=NULL,result_box=?,updated=? WHERE tenant=? AND id=?",s.seal(aad(j.tenant,j.id,'report'),report),Date.now(),j.tenant,j.id);s.audit(j.tenant,j.owner,'agent.run_completed',j.id)})
  }catch(e){s.tx(()=>{const r=s.get("SELECT id FROM agent_runs WHERE tenant=? AND id=? AND lease=? AND status='running'",j.tenant,j.id,j.lease);if(r){s.run("UPDATE agent_runs SET status='failed',lease=NULL,error=?,updated=? WHERE tenant=? AND id=?",e.status?e.message:'agent_execution_failed',Date.now(),j.tenant,j.id);s.audit(j.tenant,j.owner,'agent.run_failed',j.id)}})}
  return true
 }
 export function agentRunRead(s,u,id){const j=s.get('SELECT * FROM agent_runs WHERE tenant=? AND id=?',u.tenant,id);requireAccess(j,'not_found',404);return {id,status:j.status,definitionId:j.definition_id,attempts:j.attempts,error:j.error,steps:s.all('SELECT node_id,sequence,digest,created FROM agent_run_steps WHERE tenant=? AND run_id=? ORDER BY sequence',u.tenant,id).map(r=>({...r,result:stepResult(s,j,r.node_id)})),report:j.result_box?s.open(aad(u.tenant,id,'report'),j.result_box):null}}
 export function agentCancel(s,u,id){return s.tx(()=>{const j=s.get('SELECT * FROM agent_runs WHERE tenant=? AND id=?',u.tenant,id);requireAccess(j,'not_found',404);requireAccess(j.owner===u.id||u.role==='manager','agent_owner_required',403);requireAccess(['queued','running'].includes(j.status),'agent_cancel_conflict',409);s.run("UPDATE agent_runs SET status='cancelled',lease=NULL,updated=? WHERE tenant=? AND id=?",Date.now(),u.tenant,id);s.audit(u.tenant,u.id,'agent.run_cancelled',id);return {id,status:'cancelled'}})}
+
+function isolatedResearch(args,timeout,signal){
+ return new Promise((resolve,reject)=>{
+  const w=new Worker(new URL('./research-thread.mjs',import.meta.url),{workerData:args,resourceLimits:{maxOldGenerationSizeMb:64,stackSizeMb:4},execArgv:[]})
+  let settled=false
+  const done=(err,value)=>{if(settled)return;settled=true;clearTimeout(timer);signal.removeEventListener('abort',abort);w.terminate().catch(()=>{});if(err)reject(err);else resolve(value)}
+  const abort=()=>done(new Error('agent_parallel_cancelled')),timer=setTimeout(()=>done(new Error('agent_parallel_timeout')),Math.max(1,timeout))
+  signal.addEventListener('abort',abort,{once:true});if(signal.aborted)abort()
+  w.on('message',m=>m.ok?done(null,m.result):done(new Error('agent_parallel_tool_failed')))
+  w.on('error',e=>done(e));w.on('exit',()=>done(new Error('agent_parallel_worker_closed')))
+ })
+}
+async function workParallel(s,j,config,input,previous,started){
+ while(previous.size<config.nodes.length){
+  const pending=config.nodes.map((n,sequence)=>({n,sequence})).filter(({n})=>!previous.has(n.id)&&n.dependsOn.every(id=>previous.has(id))).slice(0,config.parallelism)
+  requireAccess(pending.length,'agent_dependency_missing',409)
+  const prepared=s.tx(()=>{fence(s,j);requireAccess(Date.now()-started<config.timeoutMs,'agent_timeout',409)
+   return pending.map(({n,sequence})=>{
+    const prior=stepResult(s,j,n.id);if(prior!==null)return {n,sequence,prior}
+    if(n.when&&ownPath(previous.get(n.when.from),n.when.path)!==n.when.equals)return {n,sequence,skip:true}
+    const parents=n.dependsOn.map(id=>[id,previous.get(id)]),args={...n.args}
+    for(const [key,ref] of Object.entries(n.bindings??{})){const value=ownPath(ref.from==='input'?input:previous.get(ref.from),ref.path);if(key.startsWith('input.')){requireAccess(n.tool==='research'&&object(args.input),'agent_binding_target');args.input={...args.input,[key.slice(6)]:value}}else args[key]=value}
+    requireAccess(bytes(args)<=64000&&sequence<config.maxCalls&&config.toolGrants.includes(n.tool),'agent_tool_budget',429)
+    return {n,sequence,args,parents}
+   })
+  })
+  const controller=new AbortController(),monitor=setInterval(()=>{try{fence(s,j)}catch{controller.abort()}},50);monitor.unref()
+  let results
+  try{results=await Promise.all(prepared.map(async p=>{
+   if(Object.hasOwn(p,'prior'))return p.prior
+   if(p.skip)return {status:'skipped',reason:'approved_condition_false'}
+   if(p.n.tool==='synthesis')return call(null,null,p.n,p.args,p.parents)
+   return isolatedResearch(p.args,config.timeoutMs-(Date.now()-started),controller.signal)
+  }))}catch(e){controller.abort();throw e}finally{clearInterval(monitor)}
+  s.tx(()=>{fence(s,j);requireAccess(Date.now()-started<=config.timeoutMs,'agent_timeout',409)
+   for(let i=0;i<prepared.length;i++){const p=prepared[i],value=results[i];if(Object.hasOwn(p,'prior'))continue
+    requireAccess(bytes(value)<=64000,'agent_result_limit',413)
+    if(p.n.tool==='research'&&!p.skip)s.audit(j.tenant,j.owner,'research.run',value.capabilityId+':'+value.outputDigest)
+    s.run('INSERT INTO agent_run_steps VALUES(?,?,?,?,?,?,?)',j.tenant,j.id,p.n.id,p.sequence,s.seal(aad(j.tenant,j.id,'step:'+p.n.id),value),sha(value),Date.now())
+    s.audit(j.tenant,j.owner,p.skip?'agent.step_skipped':'agent.step_completed',j.id+':'+p.n.id)
+   }
+  })
+  prepared.forEach((p,i)=>previous.set(p.n.id,results[i]))
+ }
+}

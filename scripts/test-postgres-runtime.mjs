@@ -14,6 +14,7 @@ import {ingest} from '../src/knowledge.mjs'
 import {exportPg} from './pg-export.mjs'
 import {openPostgresStore} from '../src/postgres-store.mjs'
 import {enrollAdmin,totp} from '../src/mfa.mjs'
+import {rotateDataKeys} from '../src/rotate-data-keys.mjs'
 import {tickSchedules} from '../src/enterprise-v5.mjs'
 import {put,read,quarantineRestoredEnterprise} from '../src/enterprise-records.mjs'
 import {titanServer} from '../src/server.mjs'
@@ -116,6 +117,16 @@ try{
  await req('/api/logout',{},newToken)
  await new Promise(resolve=>server.close(resolve));server=null
  s.close();s=null;w.close();w=null;other.close();other=null
+ s=openPostgresStore(alpha,key)
+ const before=s.get('SELECT result_box,digest FROM models WHERE id=?',q.modelId)
+ const rotation=rotateDataKeys(s,'pg-fixture-epoch',{postgresOffline:true});assert.ok(rotation.changed>0);s.close();s=null
+ s=openPostgresStore(alpha,key);assert.equal(s.encryptionEpoch,'pg-fixture-epoch')
+ const after=s.get('SELECT result_box,digest FROM models WHERE id=?',q.modelId)
+ assert.notEqual(after.result_box,before.result_box);assert.equal(after.digest,before.digest);assert.match(after.result_box,/^v2\.pg-fixture-epoch\./)
+ assert.equal(s.verifyAudit('alpha').invalid,0)
+ other=openPostgresStore(beta,key);assert.equal(other.encryptionEpoch,null);assert.equal(other.get('SELECT id FROM models WHERE id=?',q.modelId),undefined)
+ s.close();s=null;other.close();other=null
+ console.log('PASS: offline tenant data-key rotation, persistent epoch and cross-tenant separation.')
  console.log('HTTP login, imported model inference, new actual training, publication, agent/mission persistence, approval and audit verified on PostgreSQL.')
  run('pg_dump',['-Fc','-h',socket,'-p',String(port),'-U',admin,'-f',join(dir,'snapshot.dump'),db],{quiet:true})
  const restoredDb='titan_runtime_restore'

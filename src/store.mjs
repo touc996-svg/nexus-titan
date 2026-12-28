@@ -2,7 +2,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {readFileSync,mkdirSync} from 'node:fs'
 import {dirname} from 'node:path'
 import {randomBytes,scryptSync,timingSafeEqual} from 'node:crypto'
-import {uuid,storePrimitives} from './store-crypto.mjs'
+import {uuid,storePrimitives,sentinelHistory} from './store-crypto.mjs'
 export {sha,uuid} from './store-crypto.mjs'
 import {requireAccess} from './errors.mjs'
 export function openStore(path=process.env.TITAN_DB||'data/titan.sqlite',key=process.env.TITAN_KEY){
@@ -13,8 +13,9 @@ export function openStore(path=process.env.TITAN_DB||'data/titan.sqlite',key=pro
  try{const v=db.prepare('PRAGMA user_version').get().user_version;if(v===0)db.exec(readFileSync(new URL('../migrations/001_foundation.sql',import.meta.url),'utf8'));else requireAccess(v===1||v===2||v===3||v===4||v===5,'unsupported_schema',500);if(v<2)db.exec(readFileSync(new URL('../migrations/002_advanced_model.sql',import.meta.url),'utf8'));if(v<3)db.exec(readFileSync(new URL('../migrations/003_knowledge_twin.sql',import.meta.url),'utf8'));if(v<4)db.exec(readFileSync(new URL('../migrations/004_recovery.sql',import.meta.url),'utf8'));if(v<5)db.exec(readFileSync(new URL('../migrations/005_intelligence.sql',import.meta.url),'utf8'));db.exec(readFileSync(new URL('../migrations/006_enterprise_extension.sql',import.meta.url),'utf8'));db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');db.close();throw e}
  const get=(sql,...args)=>db.prepare(sql).get(...args),all=(sql,...args)=>db.prepare(sql).all(...args),run=(sql,...args)=>db.prepare(sql).run(...args)
  const tx=fn=>{db.exec('BEGIN IMMEDIATE');try{const out=fn();db.exec('COMMIT');return out}catch(e){db.exec('ROLLBACK');throw e}}
- const primitives=storePrimitives(key,{all,run},'SQLite',get("SELECT value FROM store_meta WHERE key='data_key_epoch'")?.value),{seal,open}=primitives
- try{tx(()=>{const sentinel=get("SELECT value FROM store_meta WHERE key='encryption_sentinel'");if(sentinel){try{requireAccess(open('titan:key-check:v1',sentinel.value)==='TITAN','wrong_key',500)}catch{throw Error('wrong_key')}}else run("INSERT INTO store_meta VALUES('encryption_sentinel',?)",seal('titan:key-check:v1','TITAN'))})}catch(e){db.close();throw e}
+ const epoch=get("SELECT value FROM store_meta WHERE key='data_key_epoch'")?.value
+ let primitives=storePrimitives(key,{all,run},'SQLite',epoch)
+ try{tx(()=>{const sentinel=get("SELECT value FROM store_meta WHERE key='encryption_sentinel'");if(sentinel){try{const history=sentinelHistory(primitives,sentinel.value);if(history)primitives=storePrimitives(key,{all,run},'SQLite',epoch,history)}catch{throw Error('wrong_key')}}else run("INSERT INTO store_meta VALUES('encryption_sentinel',?)",primitives.seal('titan:key-check:v1','TITAN'))})}catch(e){db.close();throw e}
  return {db,get,all,run,tx,enterpriseV5:true,...primitives,close:()=>db.close()}
 }
 export function passwordHash(password){requireAccess(typeof password==='string'&&password.length>=14&&password.length<=128,'password_length');const salt=randomBytes(16);return salt.toString('hex')+':'+scryptSync(password,salt,64).toString('hex')}

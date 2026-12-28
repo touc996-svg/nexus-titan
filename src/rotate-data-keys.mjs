@@ -1,6 +1,7 @@
 // Offline operator-only migration. Root key and historical audit HMAC stay unchanged.
+import {sha} from './store-crypto.mjs'
 import {requireAccess} from './errors.mjs'
-const fields=[
+export const fields=[
  ['models','input_box',['tenant','id'],r=>r.tenant+':'+r.id+':model-input'],
  ['models','result_box',['tenant','id'],r=>r.tenant+':'+r.id+':model-result'],
  ['jobs','input_box',['tenant','id'],r=>r.tenant+':'+r.id+':job-input'],
@@ -20,8 +21,8 @@ const fields=[
  ['agent_run_steps','result_box',['tenant','run_id','node_id'],r=>r.tenant+':'+r.run_id+':agent:step:'+r.node_id],
  ['enterprise_records','body_box',['tenant','kind','id'],r=>JSON.stringify(['enterprise:v1',r.tenant,r.kind,r.id])]
 ]
-export function rotateDataKeys(s,epoch){
- requireAccess(s.db&&s.enterpriseV5,'sqlite_offline_rotation_only',409)
+export function rotateDataKeys(s,epoch,{postgresOffline=false}={}){
+ requireAccess((s.db||postgresOffline&&s.backend==='postgresql')&&s.enterpriseV5,'offline_rotation_required',409)
  requireAccess(typeof epoch==='string'&&/^[a-zA-Z0-9_-]{1,32}$/.test(epoch),'invalid_data_key_epoch')
  return s.tx(()=>{
   requireAccess(!s.get("SELECT id FROM jobs WHERE status IN ('queued','running') LIMIT 1")&&!s.get("SELECT id FROM agent_runs WHERE status IN ('queued','running') LIMIT 1"),'drain_jobs_before_rotation',409)
@@ -39,8 +40,11 @@ export function rotateDataKeys(s,epoch){
    }
    details[table+'.'+column]=n
   }
-  s.run("INSERT INTO store_meta(key,value) VALUES('data_key_epoch',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",epoch)
+  if(s.backend==='postgresql'){
+   const value={epoch},aad=JSON.stringify(['enterprise:v1',s.tenant,'key_epoch','current']),now=Date.now()
+   s.run("INSERT INTO enterprise_records(tenant,kind,id,body_box,digest,created,updated) VALUES(?,'key_epoch','current',?,?,?,?) ON CONFLICT(tenant,kind,id) DO UPDATE SET body_box=excluded.body_box,digest=excluded.digest,updated=excluded.updated",s.tenant,s.sealWithEpoch(aad,value,epoch),sha(value),now,now)
+  }else s.run("INSERT INTO store_meta(key,value) VALUES('data_key_epoch',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",epoch)
   for(const t of s.all('SELECT id FROM tenants')){requireAccess(s.verifyAudit(t.id).invalid===0,'audit_integrity',409);s.audit(t.id,'offline-operator','data_key_epoch.rotated',epoch)}
-  return {epoch,changed,details,scope:'SQLite encrypted field migration using HKDF-derived versioned data subkeys; root key, sentinel and historical audit HMAC unchanged. Not master-key rotation.'}
+  return {epoch,changed,details,scope:(s.backend==='postgresql'?'Tenant PostgreSQL':'SQLite')+' encrypted field migration using HKDF-derived versioned data subkeys; root key, sentinel and historical audit HMAC unchanged. Not master-key rotation.'}
  })
 }

@@ -6,8 +6,9 @@ import { existsSync, mkdirSync, lstatSync, realpathSync, readFileSync, writeFile
 import { join, resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
-import { storePrimitives } from '../src/store-crypto.mjs'
+import { storePrimitives, sentinelHistory } from '../src/store-crypto.mjs'
 import { openPostgresStore } from '../src/postgres-store.mjs'
+import {rotateDataKeys} from '../src/rotate-data-keys.mjs'
 import { exportPg } from './pg-export.mjs'
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -67,10 +68,10 @@ export function inspectSource(path, key, tenant) {
     check(db.prepare('PRAGMA quick_check').get().quick_check === 'ok' && db.prepare('PRAGMA foreign_key_check').all().length === 0, 'Source database integrity check failed')
     const tenants = db.prepare('SELECT id FROM tenants ORDER BY id').all().map(r => r.id)
     check(tenants.includes(tenant), 'Tenant not found. Available IDs: ' + tenants.join(', '))
-    const primitives = storePrimitives(key, { all: (q, ...a) => db.prepare(q).all(...a) }, 'SQLite')
+    let primitives = storePrimitives(key, { all: (q, ...a) => db.prepare(q).all(...a) }, 'SQLite')
     const sentinel = db.prepare("SELECT value FROM store_meta WHERE key='encryption_sentinel'").get()
     let keyVerified = false
-    try { keyVerified = !!sentinel && primitives.open('titan:key-check:v1', sentinel.value) === 'TITAN' } catch {}
+    try {if(sentinel){const history=sentinelHistory(primitives,sentinel.value);if(history)primitives=storePrimitives(key,{all:(q,...a)=>db.prepare(q).all(...a)},'SQLite',null,history);keyVerified=true}} catch {}
     check(keyVerified, 'SQLite encryption key check failed')
     for (const id of tenants) check(primitives.verifyAudit(id).invalid === 0, 'Invalid source audit receipt')
     const count = (table, filter = '') => db.prepare('SELECT count(*) AS n FROM ' + table + filter).get().n
@@ -180,6 +181,23 @@ function upgradeV5(){
  const store=openPostgresStore(config(s.tenant,privateFile(join(root,'runtime-password')).trim()),privateFile(join(root,'key')).trim())
  try{check(store.enterpriseV5&&store.health(),'Enterprise extension verification failed');check(!store.verifyAudit(s.tenant).invalid,'Audit verification failed');console.log('V5 extension verified by dedicated tenant runtime. Core schema remains 5; existing rows preserved.')}finally{store.close()}
 }
+function rotatePgEpoch(epoch){
+ const s=stateRead()
+ check(process.env.TITAN_PG_ROTATION_CONFIRM==='YES_VERIFIED_BACKUP_AND_ALL_WRITERS_STOPPED','Verify a new encrypted backup and isolated restoration first; stop every runtime.')
+ check(typeof epoch==='string'&&/^[a-zA-Z0-9_-]{1,32}$/.test(epoch),'Provide a valid new epoch name')
+ startCluster()
+ check(psql(['-Atc',"SELECT count(*) FROM pg_stat_activity WHERE datname=current_database() AND usename='titan_runtime_local'"])==='0','Stop all tenant workers and servers before rotating')
+ const status=spawnSync(process.execPath,[join(repo,'scripts/local-postgres-recovery.mjs'),'status'],{cwd:repo,env:baseEnv(),encoding:'utf8',timeout:180000,maxBuffer:2_000_000})
+ // Status can exit 1 because HTTP is intentionally stopped. The actual local backup must still authenticate.
+ check(!status.error&&[0,1].includes(status.status),'Backup status unavailable')
+ let recovery;try{recovery=JSON.parse(status.stdout)}catch{throw Error('Backup status invalid')}
+ check(recovery.tenant===s.tenant&&recovery.latest?.authenticated===true&&recovery.latest?.drillRecorded===true&&Number.isFinite(recovery.latest.ageHours)&&recovery.latest.ageHours>=0&&recovery.latest.ageHours<=1,'Run a fresh authenticated backup and isolated restore drill before rotation')
+ const key=privateFile(join(root,'key')).trim(),cfg=config(s.tenant,privateFile(join(root,'runtime-password')).trim())
+ let store=openPostgresStore(cfg,key)
+ try{check(store.encryptionEpoch!==epoch,'Choose a new epoch');console.log(JSON.stringify(rotateDataKeys(store,epoch,{postgresOffline:true}),null,2))}finally{store.close()}
+ store=openPostgresStore(cfg,key)
+ try{check(store.encryptionEpoch===epoch&&store.verifyAudit(s.tenant).invalid===0,'Post-rotation verification failed');console.log('PASS: PostgreSQL encrypted tenant fields rotated, persistent epoch reopened.')}finally{store.close()}
+}
 async function main() {
   process.umask(0o077)
   check(process.platform === 'darwin' && process.getuid() !== 0, 'This operator script is for the non-root macOS workspace')
@@ -190,6 +208,7 @@ async function main() {
   if (command === 'prepare') await prepare(source, tenant)
   else if (command === 'start') launch()
   else if (command === 'upgrade-v5') upgradeV5()
+  else if (command === 'rotate-data-keys') rotatePgEpoch(source)
   else if (command === 'status') {
     const s = stateRead()
     console.log(JSON.stringify({ ready: true, database: s.database, tenant: s.tenant, clusterRunning: running(), imported: s.imported }, null, 2))
@@ -197,6 +216,6 @@ async function main() {
     stateRead()
     stopCluster()
     console.log('Dedicated local PostgreSQL cluster stopped; persistent data retained.')
-  } else throw Error('Usage: prepare <sqlite> <tenant> | start | status | upgrade-v5 | stop (stop TITAN server first)')
+  } else throw Error('Usage: prepare <sqlite> <tenant> | start | status | upgrade-v5 | rotate-data-keys <epoch> | stop (stop TITAN server first)')
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch(e => { console.error(e.message); process.exitCode = 1 })

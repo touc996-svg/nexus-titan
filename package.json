@@ -42,9 +42,18 @@
     "test:browser:v5": "python3 scripts/browser-v5.py",
     "audit:v5": "node scripts/audit-v5.mjs",
     "sbom:v5": "node scripts/supply-chain-v5.mjs",
-    "test:load:v5": "node scripts/load-v5.mjs"
+    "test:load:v5": "node scripts/load-v5.mjs",
+    "test:consolidation": "node --test tests/consolidation.test.mjs tests/postgres-adapter.test.mjs",
+    "test:browser:live-direct": "python3 scripts/browser-live-direct.py",
+    "test:browser:passkey": "python3 scripts/browser-passkey.py",
+    "test:postgres:pitr": "sh scripts/test-postgres-pitr.sh",
+    "train:gpu": "python3 -m ml.gpu_train",
+    "test:browser:final": "python3 scripts/browser-final.py",
+    "test:postgres:key-rotation": "node scripts/test-postgres-key-rotation.mjs",
+    "test:postgres:failover": "sh scripts/test-postgres-failover.sh"
   },
   "optionalDependencies": {
+    "@simplewebauthn/server": "13.3.3",
     "pg": "8.16.3"
   }
 }

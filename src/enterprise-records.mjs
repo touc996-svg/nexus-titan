@@ -28,7 +28,10 @@ export function quarantineRestoredEnterprise(s){
    put(s,t,'schedule',r.id,{...r.data,status:'paused',lastError:'restored_snapshot_requires_review'});paused++
    s.audit(t,'offline-operator','schedule.restore_paused',r.id)
   }
-  s.run("DELETE FROM enterprise_records WHERE tenant=? AND kind IN ('stepup','worker')",t)
+  for(const r of list(s,t,'mlops_policy',50))if(r.data.state==='armed'){
+   put(s,t,'mlops_policy',r.id,{...r.data,state:'paused',reason:'restored_snapshot_requires_review',samples:[],training:null});s.audit(t,'offline-operator','mlops.policy_restore_paused',r.id)
+  }
+  s.run("DELETE FROM enterprise_records WHERE tenant=? AND kind IN ('stepup','worker','passkey_challenge')",t)
  }
  return {paused}
 }

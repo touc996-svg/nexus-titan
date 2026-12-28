@@ -1,0 +1,33 @@
+# Local V5 final acceptance — 2026-12-28
+Reconstructed baseline code verified by GitHub blob SHA for every changed existing file at 94bb622ce9dd2bdfb607b6a39b98dbcca6afa3d3.
+Node: v24.24.0
+Python: Python 3.12.16
+Chromium 158.0.8127.0
+Node regression (serial, final source):
+ℹ tests 219
+ℹ suites 0
+ℹ pass 219
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32698.400674
+Python model tests: 12/12 passed. npm audit --audit-level=low: 0 known vulnerabilities reported at test time.
+Registry: 1,000 specs; existing 226 local_evidence links, 774 specified; no promotion of unverified entries.
+Actual Chromium V5 baseline browser workflows: PASS.
+Actual Chromium final: MLOps policy arm/cancel, parallel conditional agent execution and preserved V5 workflows at 1440/820/390: PASS.
+Actual Chromium Live Center: controlled HTTP fixture, simulated microphone/camera, direct authorized one-turn speech-to-vision, consent reset, responsive layout and teardown: PASS.
+Actual Chromium passkey: virtual authenticator registration and signed step-up: PASS.
+GPU: PyTorch is absent; explicit MPS request failed, no artifact created. Not a GPU test pass.
+PostgreSQL 17.12 binary started initialization, but server failed to bind its Unix socket (Operation not permitted). New PG rotation, PITR and failover not accepted.
+Docker, Terraform, kubectl, Trivy, external CI, actual remote TLS, physical hardware, production deployment and independent pentest not verified.
+Screenshot hashes (synthetic fixture users, not production data):
+056ffcd34d079b28098024c25a0ac0d03c605b47ebb515ead6e604f3c9b245e8  evidence/v5-final/browser/live-1440.png
+1254946a368bf7decd30e2ce4a8c2e0bf09e624a48beeac707f11a60b33eedcf  evidence/v5-final/browser/live-390.png
+6a23ee53ffd51816943dcf29babfe91ef40506757b40a75b76bef86a7e34f254  evidence/v5-final/browser/live-820.png
+f0b6099b3f2a08d0fc5fa4ebf3c6b518d5189bd4e1097ca99fdda9a260e20810  evidence/v5-final/browser/mlops-1440.png
+5a4d6ede1dd35429ad6018abd4b2315a7a74b175bdeeea4d7958b2166cd8090d  evidence/v5-final/browser/mlops-390.png
+dcb41ee1aac964ecd03ecc751fd8a534baba53c37dc2af7359a7627ce1b3a71a  evidence/v5-final/browser/mlops-820.png
+a96b7d2d298d38190bd491ad9244b55314e2e10d3cd5468dad4ee08470c9eff2  evidence/v5-final/browser/observability-1440.png
+19b8cc3788ac9892997da46c691f10f72b6d27610b7ed119df61a0b4fb2b6b20  evidence/v5-final/browser/parallel-agents-1440.png
+af05f258111d1224b0c7fd7eb3e537138ec2fbe059301a9f3fbd9500b3ce4018  evidence/v5-final/browser/passkey-1440.png

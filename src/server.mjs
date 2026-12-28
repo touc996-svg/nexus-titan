@@ -1,3 +1,4 @@
+import {passkeyStatus,passkeyOperation} from './passkeys.mjs'
 import {traceExporter} from './trace-v5.mjs'
 import * as v5 from './enterprise-v5.mjs'
 import {httpTelemetry,workerSnapshot,workerLoop} from './enterprise-observability.mjs'
@@ -72,13 +73,20 @@ export function titanServer(s){
   ready(s);engineering()
   const op=path.slice('/api/v5/'.length)
   if(req.method==='GET'){
+   if(op==='passkeys'){manager();return json(200,await passkeyStatus(s,u))}
    if(op==='catalog')return json(200,v5.catalog(s,u))
    if(op==='sessions')return json(200,v5.sessions(s,u,token))
    if(op==='stepup'){let active=false;try{v5.requireStep(s,u,token);active=true}catch(e){if(!e.status)throw e}return json(200,{active})}
    if(op==='operations')return json(200,{http:telemetry.snapshot(u.tenant),workers:workerSnapshot(s,u),database:s.get('SELECT 1 AS ok').ok===1?'ready':'unavailable',backend:s.backend||'sqlite',...(u.role==='manager'?{traceExport:tracer.status()}:{})})
    if(op==='metrics'){manager();res.writeHead(200,{...headers,'Content-Type':'text/plain; version=0.0.4; charset=utf-8'});return res.end(telemetry.prometheus(u.tenant))}
+   if(op==='policy')return json(200,v5.policyStatus(s,u,url.searchParams.get('id')))
    if(op==='monitor')return json(200,v5.monitor(s,u,url.searchParams.get('id')))
   }else{
+   if(op.startsWith('passkeys/')){
+    manager();const now=Date.now();for(const [k,v] of stepAttempts)if(v.until<now)stepAttempts.delete(k)
+    const a=stepAttempts.get(u.id)||{n:0,until:now+60000};requireAccess(a.n<5&&stepAttempts.size<10000,'rate_limit',429);a.n++;stepAttempts.set(u.id,a)
+    return json(200,await passkeyOperation(s,u,token,op.slice('passkeys/'.length),body))
+   }
    if(op==='stepup'){
     manager();const now=Date.now();for(const [k,v] of stepAttempts)if(v.until<now)stepAttempts.delete(k)
     const a=stepAttempts.get(u.id)||{n:0,until:now+60000};requireAccess(a.n<5&&stepAttempts.size<10000,'rate_limit',429);a.n++;stepAttempts.set(u.id,a)
@@ -92,6 +100,7 @@ export function titanServer(s){
    if(op==='deployment/change')return json(200,v5.changeDeployment(s,u,token,body))
    if(op==='predict')return json(200,v5.serve(s,u,body))
    if(op==='feedback')return json(201,v5.feedback(s,u,body))
+   if(op==='policy')return json(200,v5.policyConfigure(s,u,token,body))
    if(op==='retrain')return json(202,v5.retrain(s,u,token,body))
    if(op==='schedule')return json(201,v5.schedule(s,u,token,body))
    if(op==='schedule/change')return json(200,v5.scheduleStatus(s,u,token,body))
@@ -183,6 +192,6 @@ export function titanServer(s){
 if(process.argv[1]&&new URL(import.meta.url).pathname===process.argv[1]){
  const store=openConfiguredStore(),server=titanServer(store),port=Number(process.env.PORT||8080)
  server.requestTimeout=15000;server.headersTimeout=10000;server.listen(port,process.env.TITAN_HOST||'127.0.0.1',()=>console.log('TITAN listening on',server.address().port))
- let busy=false;const lifecycle=workerLoop(store);const worker=process.env.TITAN_INLINE_WORKER==='1'?setInterval(async()=>{if(busy)return;busy=true;try{v5.tickSchedules(store);const a=await workOnce(store),b=await workAgentOnce(store);lifecycle.beat(a||b?'working':'idle')}catch{console.error('worker iteration failed');try{lifecycle.beat('error',true)}catch{}}finally{busy=false}},400):null
+ let busy=false;const lifecycle=workerLoop(store);const worker=process.env.TITAN_INLINE_WORKER==='1'?setInterval(async()=>{if(busy)return;busy=true;try{v5.tickSchedules(store);v5.tickMLOps(store);const a=await workOnce(store),b=await workAgentOnce(store);lifecycle.beat(a||b?'working':'idle')}catch{console.error('worker iteration failed');try{lifecycle.beat('error',true)}catch{}}finally{busy=false}},400):null
  let stopping=false;const stop=()=>{if(stopping)return;stopping=true;if(worker)clearInterval(worker);server.close(()=>{const timer=setInterval(()=>{if(busy)return;clearInterval(timer);try{if(worker)lifecycle.stop()}finally{store.close()}},50)})};process.on('SIGTERM',stop);process.on('SIGINT',stop)
 }

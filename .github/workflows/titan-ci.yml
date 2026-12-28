@@ -40,7 +40,7 @@ jobs:
           echo "TITAN_PYTHON=$(command -v python)" >> "$GITHUB_ENV"
       - name: Unit, HTTP, numerical and ML regressions
         run: |
-          npm test
+          node --test --test-concurrency=1 tests/*.test.mjs
           npm run test:ml
           npm run registry
       - name: Supply chain inventory and npm advisory gate
@@ -57,6 +57,9 @@ jobs:
           sudo apt-get install -y postgresql-16
           export TITAN_PG_BIN=/usr/lib/postgresql/16/bin
           npm run test:postgres:runtime
+          npm run test:postgres:key-rotation
+          TITAN_PG_PITR_CONFIRM=YES_DISPOSABLE_PITR npm run test:postgres:pitr
+          TITAN_PG_FAILOVER_CONFIRM=YES_DISPOSABLE_FAILOVER npm run test:postgres:failover
       - name: Install actual Chromium
         run: python -m playwright install --with-deps chromium
       - name: Browser regression and controlled multimodal workflow
@@ -68,3 +71,8 @@ jobs:
           npm run test:browser:live
           npm run test:browser:v45
           npm run test:browser:v5
+          npm run test:browser:live-direct
+          npm run test:browser:passkey
+          npm run test:browser:final
+      - name: Build and smoke-test a restricted local container (no push)
+        run: sh scripts/test-container.sh

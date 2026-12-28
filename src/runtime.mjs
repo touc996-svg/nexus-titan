@@ -3,16 +3,17 @@ import {sha,uuid} from './store.mjs'
 import {requireAccess} from './errors.mjs'
 const aad=(tenant,id,kind)=>tenant+':'+id+':'+kind
 export const modelResult=(s,m)=>{requireAccess(m.result_box,'model_result_missing',409);const r=s.open(aad(m.tenant,m.id,'model-result'),m.result_box);requireAccess(sha(r.artifact)===r.artifactSha256&&r.artifactSha256===m.digest,'model_integrity',409);return r}
-export function enqueueTraining(s,u,body){
+export function enqueueTraining(s,u,body,inTransaction=false){
  const {name,input,previous=null}=body;requireAccess(typeof name==='string'&&name.trim().length>=1&&name.length<=100,'invalid_name')
  // Input authorization and shape validation is also repeated at execution.
  const id=uuid(),job=uuid(),now=Date.now()
- return s.tx(()=>{const count=s.get("SELECT count(*) n FROM jobs WHERE tenant=? AND status IN ('queued','running')",u.tenant).n;requireAccess(count<8,'tenant_queue_limit',429)
+ const enqueue=()=>{const count=s.get("SELECT count(*) n FROM jobs WHERE tenant=? AND status IN ('queued','running')",u.tenant).n;requireAccess(count<8,'tenant_queue_limit',429)
  const parent=previous?s.get('SELECT * FROM models WHERE tenant=? AND id=?',u.tenant,previous):null
  requireAccess(!previous||parent&&parent.status!=='revoked','invalid_parent',409)
  s.run('INSERT INTO models(id,tenant,name,owner,previous,revision,status,input_box,created) VALUES(?,?,?,?,?,?,\'queued\',?,?)',id,u.tenant,name.trim(),u.id,previous,parent?parent.revision+1:1,s.seal(aad(u.tenant,id,'model-input'),input),now)
  s.run("INSERT INTO jobs(id,tenant,model_id,owner,kind,status,input_box,created,updated) VALUES(?,?,?,?,'train','queued',?,?,?)",job,u.tenant,id,u.id,s.seal(aad(u.tenant,job,'job-input'),{}),now,now)
- s.audit(u.tenant,u.id,'training.queued',id);return {modelId:id,jobId:job}})
+ s.audit(u.tenant,u.id,'training.queued',id);return {modelId:id,jobId:job}}
+ return inTransaction?enqueue():s.tx(enqueue)
 }
 export function transitionModel(s,u,id,op){
  return s.tx(()=>{const m=s.get('SELECT * FROM models WHERE tenant=? AND id=?',u.tenant,id);requireAccess(m,'not_found',404)

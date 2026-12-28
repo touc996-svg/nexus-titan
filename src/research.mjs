@@ -147,11 +147,12 @@ add('TITAN-0544','Quantile forecast',{values:[1,2,3,4,5],window:5,probabilities:
 })
 for(const op of [...verificationOperations,...dataLabOperations,...automlOperations])add(op.id,op.title,op.example,op.limit,op.run)
 export const researchCatalog=()=>Object.values(operations).map(({run,...data})=>data)
-export function researchRun(s,u,id,input){
+export function computeResearch(id,input){
  ensure(Object.hasOwn(operations,id),'research_operation')
  ensure(input&&typeof input==='object'&&!Array.isArray(input),'invalid_research_input')
  // Every operation is bounded by its own dimensions/iterations. No provider calls or user code.
  const op=operations[id],started=performance.now(),output=op.run(input)
  const result={capabilityId:id,title:op.title,inputDigest:sha(JSON.stringify(input)),output,outputDigest:sha(JSON.stringify(output)),durationMs:performance.now()-started,methodLimitations:op.limit,execution:'deterministic CPU algorithm (seeded where applicable)',releaseAccepted:false}
- s.audit(u.tenant,u.id,'research.run',id+':'+result.outputDigest);return result
+ return result
 }
+export function researchRun(s,u,id,input){const result=computeResearch(id,input);s.audit(u.tenant,u.id,'research.run',id+':'+result.outputDigest);return result}

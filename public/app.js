@@ -144,6 +144,7 @@ $('agent-plan-tasks').value=JSON.stringify([{id:'convert',capabilityId:'TITAN-01
 $('agent-plan-form').onsubmit=action(async()=>{const t=$('agent-plan-result');t.replaceChildren(els('p','Requesting a bounded local proposal…'));try{const r=await api('agents/plan',{goal:$('agent-plan-goal').value,tasks:JSON.parse($('agent-plan-tasks').value),confirm:$('agent-plan-consent').checked});t.replaceChildren(els('h4','Proposal only'),els('p',r.scope));detail(t,[['Model',r.model],['Order',r.proposedOrder.join(' → ')],['Latency',r.latencyMs+' ms'],['Configuration digest',r.configDigest]]);t.append(button('Use proposal as draft',()=>{$('agent-config').value=JSON.stringify(r.config,null,2);$('agent-name').focus()}),button('Export proposal receipt',()=>download(r,'agent-proposal.json')))}catch(e){t.replaceChildren(els('p','Proposal unavailable: '+e.message));throw e}finally{$('agent-plan-consent').checked=false}})
 
 $('agent-example').onclick=()=>{$('agent-config').value=JSON.stringify(agentExample,null,2)}
+$('agent-parallel-example').onclick=()=>{$('agent-name').value='Parallel feasibility review';$('agent-config').value=JSON.stringify({execution:'parallel',parallelism:2,toolGrants:['research','synthesis'],maxCalls:4,timeoutMs:15000,nodes:[{id:'baseline',tool:'research',dependsOn:[],args:{capabilityId:'TITAN-0528',input:{a:[[1]],b:[3],x:[2],tolerance:1e-9}}},{id:'alternative',tool:'research',dependsOn:[],args:{capabilityId:'TITAN-0528',input:{a:[[1]],b:[1],x:[2],tolerance:1e-9}}},{id:'mitigation',tool:'research',dependsOn:['alternative'],when:{from:'alternative',path:['output','feasible'],equals:false},args:{capabilityId:'TITAN-0528',input:{a:[[1]],b:[1],x:[1],tolerance:1e-9}}},{id:'report',tool:'synthesis',dependsOn:['baseline','alternative','mitigation'],args:{}}]},null,2)}
 $('agent-grounded-example').onclick=action(async()=>{const list=await api('nomic/indexes');if(!list.length)throw Error('Build a Nomic index in Semantic Research Studio first.');const i=list[0];$('agent-name').value='Local grounded research';$('agent-config').value=JSON.stringify({toolGrants:['grounded','synthesis'],maxCalls:2,timeoutMs:20000,nodes:[{id:'answer',tool:'grounded',args:{confirm:true,indexId:i.id,query:'What does the available knowledge establish?',topK:2,depth:1},dependsOn:[],bindings:{query:{from:'input',path:['question']}}},{id:'report',tool:'synthesis',args:{},dependsOn:['answer']}]},null,2);$('agent-input').value=JSON.stringify({question:'What does the available knowledge establish?'},null,2)})
 async function loadAgents(){
  const c=await api('agents'),parent=$('agent-parent'),old=parent.value;parent.replaceChildren(new Option('New workflow',''));for(const a of c.definitions)if(a.status!=='revoked')parent.append(new Option(a.name+' v'+a.revision,a.id));parent.value=old
@@ -188,7 +189,7 @@ const liveState=t=>{$('live-media-state').textContent=t}
 const voiceState=t=>{$('voice-state').textContent=t}
 const stopTracks=s=>s?.getTracks().forEach(t=>t.stop())
 function resetCapture(){mediaEpoch++;if(chatUsesFrame)cancelChat();if($('turn-mode').value==='vision')$('chat-consent').checked=false;stopTracks(liveStream);liveStream=null;liveFile?.close();liveFile=null;liveKind=null;$('live-video').srcObject=null;$('live-video').hidden=true;$('live-file-preview').hidden=true;$('live-file').value='';$('vision-consent').checked=false;visionRequest?.abort();visionRequest=null;$('vision-run').disabled=!liveConfig.vision?.configured;liveState('No camera or screen active.')}
-function stopLive(){resetCapture();cancelVoice();chatRequest?.abort();chatRequest=null;window.speechSynthesis?.cancel();turns=[];$('chat-results').replaceChildren();$('vision-result').replaceChildren();$('voice-text').value='';$('vision-consent').checked=false;$('voice-consent').checked=false;$('chat-consent').checked=false;$('voice-speak').disabled=true;$('turn-mode').value='text';$('auto-speak').checked=false;updateChatButton()}
+function stopLive(){resetCapture();cancelVoice();chatRequest?.abort();chatRequest=null;window.speechSynthesis?.cancel();turns=[];$('chat-results').replaceChildren();$('vision-result').replaceChildren();$('voice-text').value='';$('vision-consent').checked=false;$('voice-consent').checked=false;$('chat-consent').checked=false;$('voice-speak').disabled=true;$('turn-mode').value='text';$('auto-speak').checked=false;$('voice-direct-turn').checked=false;updateChatButton()}
 async function localApi(path,body,signal){const r=await fetch('/api/'+path,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify(body),signal});const data=await r.json();if(!r.ok)throw Error(data.error||'Request failed');return data}
 async function loadLive(){liveConfig=await api('live/status');$('vision-provider').textContent=liveConfig.vision.configured?liveConfig.vision.model:'Vision not configured';$('voice-provider').textContent=liveConfig.speech.configured?liveConfig.speech.model:'Speech service not configured';$('vision-run').disabled=!liveConfig.vision.configured;$('voice-start').disabled=!liveConfig.speech.configured;updateChatButton()}
 async function startCapture(kind){
@@ -220,7 +221,10 @@ function wavFrom(samples,rate){
 }
 $('voice-start').onclick=async()=>{
  if(voiceSession||voiceRequest)return;if(!$('voice-consent').checked){voiceState('Authorize this microphone turn first.');return}
- $('voice-consent').checked=false;if(chatRequest)cancelChat();window.speechSynthesis?.cancel();const session={samples:[],count:0};voiceSession=session;$('voice-start').disabled=true;voiceState('Requesting microphone permission…')
+ $('voice-consent').checked=false;if(chatRequest)cancelChat();window.speechSynthesis?.cancel();const mode=$('turn-mode').value,direct=$('voice-direct-turn').checked
+ if(direct&&(mode==='vision'?!liveKind||!liveConfig.vision?.configured:!liveConfig.text?.configured)){voiceState('Select a configured conversation model and source before direct send.');$('voice-direct-turn').checked=false;return}
+ $('voice-direct-turn').checked=false
+ const session={samples:[],count:0,direct,mode,epoch:mediaEpoch};voiceSession=session;$('voice-start').disabled=true;voiceState('Requesting microphone permission…')
  try{const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1},video:false});if(voiceSession!==session){stopTracks(stream);return}session.stream=stream
  const context=new AudioContext();session.context=context;await context.resume();if(voiceSession!==session){context.close().catch(()=>{});return}
  session.source=context.createMediaStreamSource(stream);session.processor=context.createScriptProcessor(4096,1,1);session.gain=context.createGain();session.gain.gain.value=0;session.source.connect(session.processor);session.processor.connect(session.gain);session.gain.connect(context.destination)
@@ -231,7 +235,10 @@ $('voice-start').onclick=async()=>{
 async function finishVoice(){
  const session=voiceSession;if(!session||!session.context)return;const rate=session.context.sampleRate,flat=new Float32Array(session.count);let at=0;for(const x of session.samples){flat.set(x,at);at+=x.length}cancelVoice();if(flat.length/rate<.2){voiceState('Recording too short. Try again.');return}
  const controller=new AbortController();voiceRequest=controller;$('voice-start').disabled=true;voiceState('Transcribing with local speech service…')
- try{const r=await localApi('live/transcribe',{confirm:true,language:$('voice-language').value,audio:await base64(wavFrom(flat,rate))},controller.signal);if(voiceRequest!==controller)return;$('voice-text').value=r.text;voiceState('Transcript ready · '+fmt(r.latencyMs)+' ms. Review before sending.')}catch(e){if(!controller.signal.aborted)voiceState(e.message)}finally{if(voiceRequest===controller){voiceRequest=null;$('voice-start').disabled=!liveConfig.speech?.configured}}
+ try{const r=await localApi('live/transcribe',{confirm:true,language:$('voice-language').value,audio:await base64(wavFrom(flat,rate))},controller.signal);if(voiceRequest!==controller)return;$('voice-text').value=r.text;voiceState('Transcript ready · '+fmt(r.latencyMs)+' ms. Review before sending.')
+ if(session.direct&&selectedCenter[2]==='live'&&session.mode===$('turn-mode').value&&(session.mode!=='vision'||session.epoch===mediaEpoch)&&r.text.length<= (session.mode==='vision'?1000:3500)&&!$('chat-run').disabled){
+  $('chat-consent').checked=true;$('chat-run').click()
+ }}catch(e){if(!controller.signal.aborted)voiceState(e.message)}finally{if(voiceRequest===controller){voiceRequest=null;$('voice-start').disabled=!liveConfig.speech?.configured}}
 }
 $('voice-stop').onclick=finishVoice
 $('voice-cancel').onclick=()=>{cancelVoice();cancelChat()}
@@ -355,12 +362,19 @@ $('v5-evaluation').onchange=()=>{const r=v5Catalog?.evaluations.find(x=>x.id===$
 $('v5-propose').onsubmit=action(async()=>{await api('v5/propose',{name:$('v5-name').value,evaluationId:$('v5-evaluation').value,deploymentId:$('v5-parent').value||null,canaryPercent:Number($('v5-canary').value),shadow:$('v5-shadow').checked,confirm:true});await loadV5()})
 async function loadV5Monitor(){
  const id=$('v5-deployment').value,t=$('v5-monitor-output');t.replaceChildren()
- if(!id){t.append(els('p','Select an approved deployment.'));return}
+ if(!id){t.append(els('p','Select an approved deployment.'));$('v5-policy-output').replaceChildren();$('v5-policy-form').hidden=true;return}
  const r=await api('v5/monitor?id='+encodeURIComponent(id))
  detail(t,[['Revision',r.revision],['Recorded requests',r.requests],['Challenger served',r.challengerServed],['Shadow agreement',pct(r.shadowAgreement)],['Feedback labels',r.feedbackCount],['Feedback accuracy',pct(r.feedbackAccuracy)]])
  outputTable(t,'Prediction monitoring',r.models.map(x=>({Model:x.role,Samples:x.samples,'Positive rate':pct(x.positiveRate),Baseline:pct(x.baseline),Drift:x.drift===null?'Insufficient samples':x.drift?'Detected':'Not detected','Mean latency (ms)':fmt(x.meanLatencyMs)})))
  if(r.timeline.length)outputTable(t,'Recent execution timeline',r.timeline.map(x=>({Time:time(x.time),Model:x.modelId.slice(0,8),'Latency (ms)':fmt(x.latencyMs)})))
  t.append(els('p',r.scope),button('Export measurement receipt',()=>download(r,'titan-deployment-measurements.json')))
+ const status=await api('v5/policy?id='+encodeURIComponent(id)),policy=status.policy,out=$('v5-policy-output')
+ out.replaceChildren()
+ $('v5-policy-form').hidden=!v5Manager()
+ $('v5-policy-form').dataset.revision=String(status.deploymentRevision)
+ $('v5-policy-cancel').disabled=policy?.state!=='armed'
+ if(policy){detail(out,[['Policy state',policy.state],['Revision',policy.revision],['Encrypted samples retained',policy.sampleCount],['Trigger',policy.reason||'Not triggered'],['Champion routing',policy.rollback?'Applied':'Not applied'],['Training job',policy.queued?.jobId||'None']]);if(policy.measurement)out.append(els('pre',JSON.stringify(policy.measurement,null,2)))}else out.append(els('p','No policy armed.'))
+
 }
 $('v5-monitor').onclick=action(loadV5Monitor)
 $('v5-deployment').onchange=action(async()=>{v5Prediction=null;$('v5-feedback').hidden=true;$('v5-prediction').replaceChildren();await loadV5Monitor()})
@@ -371,6 +385,17 @@ $('v5-infer').onsubmit=action(async()=>{
 })
 $('v5-feedback').onsubmit=action(async()=>{if(!v5Prediction)throw Error('Run inference first');await api('v5/feedback',{requestId:v5Prediction,label:Number($('v5-label').value),confirm:true});$('v5-feedback').hidden=true;await loadV5Monitor()})
 $('v5-retrain').onsubmit=action(async()=>{if(!confirm('Queue authorized local training?'))return;const q=await api('v5/retrain',{id:$('v5-deployment').value,name:$('v5-retrain-name').value,input:JSON.parse($('v5-retrain-config').value),confirm:true});navigate(centers.find(c=>c[2]==='training'));await openJob(q.jobId)})
+$('v5-policy-form').onsubmit=action(async()=>{
+ const id=$('v5-deployment').value,config=$('v5-policy-training').value.trim()
+ const training=config?{name:'Policy retraining',input:JSON.parse(config),authorized:$('v5-policy-training-consent').checked}:undefined
+ if(!confirm('Authorize this one-shot automation for the selected deployment revision?'))return
+ await api('v5/policy',{id,action:'arm',expectedRevision:Number($('v5-policy-form').dataset.revision),minSamples:Number($('v5-policy-samples').value),minLabels:Number($('v5-policy-labels').value),maxKS:Number($('v5-policy-ks').value),minAccuracy:Number($('v5-policy-accuracy').value),autoRollback:$('v5-policy-rollback').checked,retainEncryptedFeatures:$('v5-policy-features').checked,training,confirm:true})
+ $('v5-policy-training').value='';$('v5-policy-features').checked=false;$('v5-policy-training-consent').checked=false;await loadV5Monitor()
+})
+$('v5-policy-cancel').onclick=action(async()=>{
+ if(!confirm('Cancel this policy and clear its retained feature samples?'))return
+ await api('v5/policy',{id:$('v5-deployment').value,expectedRevision:Number($('v5-policy-form').dataset.revision),action:'cancel',confirm:true});await loadV5Monitor()
+})
 async function loadSchedules(){
  const [c,agents]=await Promise.all([api('v5/catalog'),api('agents')]);v5Select('v5-agent',agents.definitions.filter(a=>a.status==='published').map(a=>[a.id,a.name+' · v'+a.revision]),'Select workflow')
  const t=$('v5-schedules');t.replaceChildren();$('v5-schedule').hidden=!v5Manager();if(v5Manager())v5GovernanceLink(t)
@@ -385,7 +410,25 @@ $('v5-schedule').onsubmit=action(async()=>{await api('v5/schedule',{definitionId
 async function loadAccess(){
  const [sessions,step]=await Promise.all([api('v5/sessions'),api('v5/stepup')]);$('v5-step').hidden=!v5Manager();$('v5-step-state').textContent=step.active?'Step-up active for this session':'No current step-up';const t=$('v5-sessions');t.replaceChildren()
  for(const s of sessions){const d=record(t,s.current?'Current session':'Session '+s.id.slice(0,8),'Expires '+time(s.expires),undefined,undefined);if(!s.current)d.append(button('Revoke',async()=>{if(confirm('Revoke this session?')){await api('v5/sessions/revoke',{id:s.id,confirm:true});await loadAccess()}}))}
+ await loadPasskeys()
 }
+async function loadPasskeys(){
+ const t=$('v5-passkeys'),status=$('v5-passkey-status');t.replaceChildren()
+ let r={configured:false}
+ if(v5Manager())r=await api('v5/passkeys')
+ const supported=!!(window.PublicKeyCredential?.parseCreationOptionsFromJSON&&window.PublicKeyCredential?.parseRequestOptionsFromJSON&&location.origin===r.origin)
+ $('v5-passkey-register').disabled=!r.configured||!supported
+ $('v5-passkey-authenticate').disabled=!r.configured||!supported||!r.credentials?.length
+ status.textContent=r.configured?(supported?'Local passkeys available.':'Open the configured localhost origin with a compatible browser.'):'Local passkeys not configured.'
+ for(const c of r.credentials??[]){const row=record(t,'Passkey '+c.id.slice(0,8),c.deviceType||'Authenticator','Enrolled',undefined);row.append(button('Revoke',async()=>{if(confirm('Revoke this passkey?')){await api('v5/passkeys/revoke',{id:c.id,confirm:true});await loadAccess()}}))}
+}
+for(const kind of ['register','authenticate'])$('v5-passkey-'+kind).onclick=action(async()=>{
+ const options=await api('v5/passkeys/'+kind+'/options',{confirm:true})
+ const result=kind==='register'?await navigator.credentials.create({publicKey:PublicKeyCredential.parseCreationOptionsFromJSON(options)}):await navigator.credentials.get({publicKey:PublicKeyCredential.parseRequestOptionsFromJSON(options)})
+ if(!result||typeof result.toJSON!=='function')throw Error('Passkey response unavailable')
+ const r=await api('v5/passkeys/'+kind+'/verify',{confirm:true,response:result.toJSON()});await loadAccess()
+ $('v5-passkey-status').textContent=kind==='register'?'Passkey enrolled':'Passkey verified until '+time(r.expires)
+})
 $('v5-step').onsubmit=action(async()=>{try{const r=await api('v5/stepup',{password:$('v5-password').value,totp:$('v5-totp').value});$('v5-step-state').textContent='Verified until '+time(r.expires)}finally{$('v5-password').value='';$('v5-totp').value=''}})
 $('v5-session-refresh').onclick=action(loadAccess)
 async function loadV5Ops(){

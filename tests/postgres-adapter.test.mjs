@@ -27,3 +27,19 @@ test('Shared encryption and audit receipt preserve imported SQLite ciphertext',(
  const msg={name:'example',number:14};assert.deepEqual(pg.open('alpha:id',s.seal('alpha:id',msg)),msg);assert.deepEqual(s.open('alpha:id',pg.seal('alpha:id',msg)),msg)
  }finally{s.close()}
 })
+
+test('remote PostgreSQL TLS is separately opt-in, CA-bound and rejects IP and URL inputs',async()=>{
+ const {pgTLSConfig}=await import('../src/postgres-store.mjs')
+ const {mkdtempSync,writeFileSync,rmSync}=await import('node:fs'),{tmpdir}=await import('node:os'),{join}=await import('node:path')
+ const {rootCertificates}=await import('node:tls')
+ const dir=mkdtempSync(join(tmpdir(),'titan-ca-')),file=join(dir,'ca.pem')
+ try{
+ writeFileSync(file,rootCertificates[0])
+ const env={TITAN_PG_TLS_CONFIRM:'YES_PRIVATE_TLS_STAGING',TITAN_PG_HOST:'db.example.internal',TITAN_PG_DATABASE:'titan',TITAN_PG_USER:'titan_alpha',TITAN_PG_TENANT:'alpha',TITAN_PG_PASSWORD:'Fixture-secret-01',TITAN_PG_CA_FILE:file}
+ const cfg=pgTLSConfig(env);assert.equal(cfg.remoteTLS,true);assert.ok(cfg.ca.includes('BEGIN CERTIFICATE'))
+ for(const host of ['127.0.0.1','postgres://db.example.internal','/tmp/socket','localhost'])assert.throws(()=>pgTLSConfig({...env,TITAN_PG_HOST:host}),/tls_configuration_required/)
+ assert.throws(()=>pgTLSConfig({...env,TITAN_PG_TLS_CONFIRM:'NO'}),/confirmation_required/)
+ assert.throws(()=>pgTLSConfig({...env,TITAN_PG_PASSWORD:''}),/tls_configuration_required/)
+ writeFileSync(file,'invalid');assert.throws(()=>pgTLSConfig(env),/tls_ca_invalid/)
+ }finally{rmSync(dir,{recursive:true,force:true})}
+})

@@ -137,7 +137,9 @@ export function serve(s,u,b){
   if(d.shadow){const x=predict(other,b.features);shadow={modelId:other.row.id,...x,agrees:x.class===result.class}}
   const data={deploymentId:b.id,revision:d.revision,actor:u.id,fingerprint,bucket,modelId:chosen.row.id,result,shadow,recordedAt:start}
   for(const [m,p] of [[chosen,result],...(shadow?[[other,shadow]]:[])])s.run('INSERT INTO inference_events VALUES(?,?,?,?,?,?,?,?,?)',randomUUID(),u.tenant,m.row.id,u.id,'local',p.latencyMs,1,0,start)
-  put(s,u.tenant,'prediction',b.requestId,data);s.audit(u.tenant,u.id,'mlops.predicted',b.requestId)
+  put(s,u.tenant,'prediction',b.requestId,data)
+  recordPolicySample(s,u.tenant,b.id,d.revision,b.features)
+  s.audit(u.tenant,u.id,'mlops.predicted',b.requestId)
   return {id:b.requestId,...data,replayed:false}
  })
 }
@@ -220,4 +222,95 @@ export function tickSchedules(s,now=Date.now()){
 export function catalog(s,u){
  ready(s);const t=u.tenant
  return {evaluations:list(s,t,'evaluation').map(ret),deployments:list(s,t,'deployment',50).map(ret),proposals:list(s,t,'proposal').map(ret),schedules:list(s,t,'schedule',100).map(r=>{const {input,...data}=r.data;return {id:r.id,...data}})}
+}
+
+// One-shot, revision-pinned automation. No training on inferred labels or auto-publication.
+const policyView=r=>{if(!r)return null;const {training,samples,...safe}=r.data;return {id:r.id,...safe,sampleCount:samples.length,trainingDigest:training?.digest??r.data.trainingDigest??null}}
+export function ksDistance(a,b){
+ requireAccess(Array.isArray(a)&&Array.isArray(b)&&a.length>0&&b.length>0&&a.every(finite)&&b.every(finite),'drift_samples')
+ const x=[...a].sort((p,q)=>p-q),y=[...b].sort((p,q)=>p-q);let i=0,j=0,max=0
+ while(i<x.length||j<y.length){const v=Math.min(x[i]??Infinity,y[j]??Infinity);while(i<x.length&&x[i]<=v)i++;while(j<y.length&&y[j]<=v)j++;max=Math.max(max,Math.abs(i/x.length-j/y.length))}
+ return max
+}
+export function policyStatus(s,u,id){
+ const d=deployment(s,u,id).data,r=read(s,u.tenant,'mlops_policy',id)
+ return {deploymentRevision:d.revision,policy:policyView(r)}
+}
+export function policyConfigure(s,u,token,b){
+ conf(b);return s.tx(()=>{
+  requireStep(s,u,token);const d=deployment(s,u,b.id).data
+  requireAccess(d.status==='active'&&d.revision===b.expectedRevision,'stale_deployment_revision',409)
+  const old=read(s,u.tenant,'mlops_policy',b.id)
+  if(b.action==='cancel'){
+   requireAccess(old?.data.state==='armed','policy_state',409)
+   const data={...old.data,state:'cancelled',samples:[],training:null};put(s,u.tenant,'mlops_policy',b.id,data);s.audit(u.tenant,u.id,'mlops.policy_cancelled',b.id);return policyView({id:b.id,data})
+  }
+  requireAccess(b.action==='arm'&&old?.data.state!=='armed','policy_state',409)
+  if(!old)cap(s,u.tenant,'mlops_policy',50)
+  requireAccess(b.retainEncryptedFeatures===true&&Number.isInteger(b.minSamples)&&b.minSamples>=20&&b.minSamples<=128&&Number.isInteger(b.minLabels)&&b.minLabels>=10&&b.minLabels<=128&&finite(b.maxKS)&&b.maxKS>=.15&&b.maxKS<=1&&finite(b.minAccuracy)&&b.minAccuracy>=.5&&b.minAccuracy<=1&&typeof b.autoRollback==='boolean','policy_config')
+  requireAccess(d.canaryPercent>0||d.shadow,'policy_challenger_unobserved',409)
+  let training=null
+  if(b.training!==undefined){
+   const t=b.training;requireAccess(t?.authorized===true&&typeof t.name==='string'&&t.name.trim().length>0&&t.name.length<=100&&t.input?.dataset,'policy_training_consent')
+   const base=published(s,u,d.championId)
+   validateAny(t.input)
+   requireAccess(!t.input.engine||t.input.engine==='titan.automl.v1','policy_binary_training_only')
+   const evalRows=get(s,u.tenant,'evaluation_data',d.evaluationId).data.rows
+   const forbidden=new Set(evalRows.map(x=>sha(x.x)))
+   for(const group of ['train','validation','holdout']){requireAccess(Array.isArray(t.input.dataset[group]),'policy_training_split');for(const row of t.input.dataset[group])requireAccess(!forbidden.has(sha(row.x)),'policy_evaluation_leakage',409)}
+   requireAccess(sha(t.input.dataset)!==sha(base.cfg.dataset),'new_training_dataset_required',409)
+   requireAccess(Buffer.byteLength(JSON.stringify(t.input))<=70000,'policy_training_limit',413)
+   training={name:t.name.trim(),input:t.input,digest:sha(t.input),authorized:true}
+  }
+  const data={revision:d.revision,owner:u.id,state:'armed',minSamples:b.minSamples,minLabels:b.minLabels,maxKS:b.maxKS,minAccuracy:b.minAccuracy,autoRollback:b.autoRollback,training,samples:[],last:null,armedAt:Date.now()}
+  requireAccess(data.autoRollback||training,'policy_action_required')
+  put(s,u.tenant,'mlops_policy',b.id,data);s.audit(u.tenant,u.id,'mlops.policy_armed',b.id);return policyView({id:b.id,data})
+ })
+}
+function recordPolicySample(s,t,id,revision,features){
+ const p=read(s,t,'mlops_policy',id)
+ if(p?.data.state!=='armed'||p.data.revision!==revision)return
+ const data={...p.data,samples:[...p.data.samples,features].slice(-128)}
+ put(s,t,'mlops_policy',id,data)
+}
+export function tickMLOps(s,now=Date.now()){
+ if(!s.enterpriseV5)return 0
+ let triggered=0
+ for(const {id:t} of s.all('SELECT id FROM tenants'))for(const record of list(s,t,'mlops_policy',50)){
+  if(record.data.state!=='armed'||(record.data.lastCheck??0)>now-10000)continue
+  s.tx(()=>{
+   const p=read(s,t,'mlops_policy',record.id);if(p?.data.state!=='armed'||(p.data.lastCheck??0)>now-10000)return
+   const v=p.data,u=s.get("SELECT * FROM users WHERE tenant=? AND id=? AND active=1 AND role='manager'",t,v.owner),d=read(s,t,'deployment',record.id)?.data
+   const finish=(state,reason,extra={})=>{put(s,t,'mlops_policy',p.id,{...v,...extra,state,reason,samples:[],training:null,last:now,trainingDigest:v.training?.digest??null});s.audit(t,v.owner,'mlops.policy_'+state,p.id)}
+   if(!u||!d||d.status!=='active'||v.revision!==d.revision){finish('paused','owner_or_revision_changed');return}
+   // Do not act on a revoked or altered artifact.
+   try{const a=published(s,u,d.championId),c=published(s,u,d.challengerId),ev=get(s,u.tenant,'evaluation',d.evaluationId).data;requireAccess(a.row.digest===ev.championDigest&&c.row.digest===ev.challengerDigest,'evaluation_artifact_changed',409)}
+   catch(e){if(!e.status)throw e;finish('paused','model_unavailable');return}
+   const baseline=get(s,t,'evaluation_data',d.evaluationId).data
+   requireAccess(sha(baseline.rows)===baseline.digest,'evaluation_data_integrity',409)
+   const ks=v.samples.length>=v.minSamples?baseline.rows[0].x.map((_,i)=>ksDistance(baseline.rows.map(r=>r.x[i]),v.samples.map(x=>x[i]))):null
+   const feedbacks=list(s,t,'feedback',10000).filter(r=>r.data.deploymentId===p.id&&r.data.revision===v.revision&&r.created>=v.armedAt&&(read(s,t,'prediction',r.id)?.data.recordedAt??0)>=v.armedAt)
+   const outcomes=feedbacks.flatMap(({data:f})=>f.modelId===d.challengerId?[f.correct]:f.shadowCorrect===null?[]:[f.shadowCorrect])
+   const accuracy=outcomes.length>=v.minLabels?outcomes.filter(Boolean).length/outcomes.length:null
+   const drift=ks!==null&&ks.some(x=>x>=v.maxKS),degraded=accuracy!==null&&accuracy<v.minAccuracy
+   if(!degraded&&!drift){put(s,t,'mlops_policy',p.id,{...v,lastCheck:now,measurement:{ks,accuracy,labels:outcomes.length,samples:v.samples.length}});return}
+   // Feature distribution shift alone is not evidence of bad labels; it can trigger only an authorized new training job.
+   const doRollback=degraded&&v.autoRollback
+   let doTrain=Boolean(v.training&&(degraded||drift))
+   if(!doRollback&&!doTrain){put(s,t,'mlops_policy',p.id,{...v,lastCheck:now,measurement:{ks,accuracy,labels:outcomes.length,samples:v.samples.length}});return}
+   let queued=null
+   if(doTrain){
+    requireAccess(v.training.authorized&&sha(v.training.input)===v.training.digest,'policy_training_integrity',409)
+    // Queue within the same database transaction as the trigger record.
+    if(s.get("SELECT count(*) n FROM jobs WHERE tenant=? AND status IN ('queued','running')",t).n>=8){if(!doRollback)return;doTrain=false}
+    if(doTrain)queued=enqueueTraining(s,u,{name:v.training.name,input:v.training.input,previous:d.championId},true)
+   }
+   if(doRollback){
+    const next={...d,canaryPercent:0,shadow:false,revision:d.revision+1,previous:{...d,previous:null},approvedBy:u.id}
+    put(s,t,'deployment',p.id,next);put(s,t,'revision',p.id+':'+next.revision,{...next,previous:null});s.audit(t,u.id,'mlops.auto_rollback',p.id)
+   }
+   finish('triggered',degraded?'challenger_accuracy_below_threshold':'feature_distribution_shift',{measurement:{ks,accuracy,labels:outcomes.length,samples:v.samples.length},rollback:doRollback,queued,trainingDeferred:Boolean(v.training&&!queued)});triggered++
+  })
+ }
+ return triggered
 }
