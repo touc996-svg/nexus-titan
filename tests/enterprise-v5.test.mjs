@@ -243,8 +243,14 @@ test('TITAN-0208 concurrent independent worker processes claim one recurring occ
  await api('agents/'+d.id+'/publish',{})
  const r=await api('v5/schedule',{definitionId:d.id,input:{},intervalMinutes:1,maxRuns:1,confirm:true},manager,201)
  const worker=()=>new Promise((resolve,reject)=>{
-  const p=spawn(process.execPath,['--input-type=module','-e',"import {openStore} from './src/store.mjs';import {tickSchedules} from './src/enterprise-v5.mjs';const s=openStore();try{console.log(tickSchedules(s))}finally{s.close()}"],{env:{...process.env,TITAN_DB:join(dir,'data.sqlite'),TITAN_KEY:key},stdio:['ignore','pipe','pipe']})
-  let out='',error='';p.stdout.on('data',b=>out+=b);p.stderr.on('data',b=>error+=b);p.on('error',reject);p.on('close',code=>code===0?resolve(Number(out.trim())):reject(Error(error)))
+  const env={...process.env,TITAN_DB:join(dir,'data.sqlite'),TITAN_KEY:key}
+  delete env.NODE_TEST_CONTEXT
+  const p=spawn(process.execPath,['--input-type=module','-e',"import {openStore} from './src/store.mjs';import {tickSchedules} from './src/enterprise-v5.mjs';const s=openStore();let n;try{n=tickSchedules(s)}finally{s.close()}process.send({dispatched:n},err=>{if(err)process.exitCode=1;process.disconnect()})"],{env,stdio:['ignore','ignore','pipe','ipc']})
+  let error='',messages=[]
+  p.on('message',m=>messages.push(m))
+  p.stderr.on('data',b=>error+=b)
+  p.on('error',reject)
+  p.on('close',code=>code===0&&messages.length===1&&Number.isInteger(messages[0]?.dispatched)?resolve(messages[0].dispatched):reject(Error('schedule worker failed: '+code+' '+error)))
  })
  const results=await Promise.all([worker(),worker()]);assert.deepEqual(results.sort(),[0,1])
  const x=read(s,'alpha','schedule',r.id).data;assert.equal(x.runs,1);assert.equal(x.status,'completed')
