@@ -54,6 +54,22 @@ REVIEWED_FIXES = {
 }
 
 
+# All seven closeout CVEs stay explicit even if scanner data changes.
+# GnuTLS can be resolved by actual removal of the affected OS component.
+# The SQLite/DTLS issues also require embedded-library review; absence of a
+# distro package alone cannot establish a fix for these runtimes.
+CLOSEOUT = {
+    'CVE-2026-78410': 'util-linux',
+    'CVE-2026-154739': 'sqlite',
+    'CVE-2026-154740': 'sqlite',
+    'CVE-2026-145577': 'sqlite',
+    'CVE-2026-88647': 'gnutls',
+    'CVE-2026-95184': 'gnutls',
+    'CVE-2026-95690': 'openssl',
+}
+REMOVAL_FLAGS = ('aptAndGnutlsPackagesAbsent','aptExecutablesAbsent',
+                 'gnutlsLibraryFilesAbsent','gnutlsLinkerCacheAbsent')
+
 def evaluate(report, inv, old, expected):
     base = runpy.run_path('scripts/vulnerability-gate.py')['evaluate'](report, expected)
     require(re.fullmatch('sha256:[0-9a-f]{64}', expected), 'Invalid image ID')
@@ -69,12 +85,16 @@ def evaluate(report, inv, old, expected):
     require({p['name'] for p in required['node-pkg']} == {'pg','@simplewebauthn/server'}, 'Incomplete Node inventory')
     require({p['name'].lower() for p in required['python-pkg']} == {'numpy','pillow'}, 'Incomplete Python inventory')
     coverage = {}
+    os_detected = set()
     for kind, packages in required.items():
         detected = {scanner_pair(p,kind) for result in report['Results'] if result['Type']==kind for p in result.get('Packages',[])}
         # Every actual installed OS package/version must appear in the scan.
         missing = sorted({pair(p) for p in packages}-detected)
         coverage[kind]={'runtimePackages':len(packages),'scannerPackages':len(detected),'missing':missing}
-    errors = [k for k,v in coverage.items() if v['missing'] or not v['scannerPackages']]
+        if kind == 'ubuntu':
+            os_detected = detected
+            coverage[kind]['unexpected'] = sorted(detected-{pair(p) for p in packages})
+    errors = [k for k,v in coverage.items() if v['missing'] or v.get('unexpected') or not v['scannerPackages']]
     previous = {p['VulnerabilityID'] for p in prior}
     current = collections.defaultdict(list)
     additional = []
@@ -101,13 +121,28 @@ def evaluate(report, inv, old, expected):
     cleared = {f['id'] for f in verified_fixes}
     vendor_holds = [dict(id=cid, **data, installed=sorted(installed.intersection(data['packages'])), advisory='https://ubuntu.com/security/'+cid)
                     for cid,data in HOLDS.items() if installed.intersection(data['packages']) and cid not in cleared]
+    # Both live package inventory and scanner must independently agree.
+    # Actual file/linker checks are captured from the exact candidate image.
+    # Presence of any GnuTLS-named OS package or a CVE in the scan vetoes removal.
+    absence = inv.get('removalEvidence') or {}
+    removed_names = installed | {name for name,_ in os_detected}
+    gnutls_absent = (not errors
+                     and not any('gnutls' in n or n in ('apt','libapt-pkg6.0t64') for n in removed_names)
+                     and all(absence.get(f) is True for f in REMOVAL_FLAGS))
+    verified_removals = []
+    closeout_holds = []
+    for cid, component in CLOSEOUT.items():
+        if component == 'gnutls' and gnutls_absent and not current.get(cid):
+            verified_removals.append({'id':cid,'component':component,'evidence':'affected OS package absent in both inventories; runtime native filename and linker cache checks passed; CVE absent in full scan','scope':'OS component removal, not a statement about unenumerated static library code'})
+        else:
+            closeout_holds.append({'id':cid,'component':component,'advisory':'https://ubuntu.com/security/'+cid,'status':'reviewed vendor fix or verified component removal still required'})
     comparison = [{'id':cid,'priorFindings':sum(v['VulnerabilityID']==cid for v in prior),
                    'candidateFindings':current[cid],
                    'status':'reported' if current[cid] else ('vendor_fixed_version_verified' if cid in cleared else 'not_reported_not_independently_proven_fixed')} for cid in sorted(previous)]
     return {**base,'originalTrivyGatePassed':base['passed'],'coverage':coverage,'coverageErrors':errors,
             'previousHigh':78,'previousUniqueCVEs':26,'baselineImageId':old['summary']['imageId'],
             'historicalComparison':comparison,'additionalSeverityOrHistoricalBlocks':additional,
-            'vendorHolds':vendor_holds,'vendorFixesVerified':verified_fixes,'passed':base['passed'] and not errors and not additional and not vendor_holds,
+            'vendorHolds':vendor_holds,'vendorFixesVerified':verified_fixes,'closeoutHolds':closeout_holds,'componentRemovalsVerified':verified_removals,'passed':base['passed'] and not errors and not additional and not vendor_holds and not closeout_holds,
             'productionReady':False,
             'scope':'Unfiltered actual image scan, runtime coverage, historical CVE continuity and reviewed vendor holds; not independent production acceptance.'}
 
@@ -123,6 +158,10 @@ def main():
         require(sbom.get('bomFormat')=='CycloneDX' and isinstance(sbom.get('components'),list) and len(sbom['components'])>10, 'SBOM missing or incomplete')
         result=evaluate(read(a.report),read(a.inventory),read(a.baseline),a.image_id)
         result['sbomComponents']=len(sbom['components'])
+        if result['componentRemovalsVerified']:
+            names = {str(c.get('name','')).lower() for c in sbom['components']}
+            require(not any('gnutls' in n or n in ('apt','libapt-pkg6.0t64') for n in names),
+                    'SBOM contradicts GnuTLS component removal')
         result['sourceSha256']={k:hashlib.sha256(getattr(a,k).read_bytes()).hexdigest() for k in ('report','inventory','baseline','sbom')}
     except (ValueError, KeyError, TypeError, OSError) as e:
         result={'passed':False,'productionReady':False,'imageId':a.image_id,'validationError':str(e)}

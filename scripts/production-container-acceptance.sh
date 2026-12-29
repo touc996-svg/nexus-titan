@@ -7,7 +7,7 @@ test "$#" -eq 1 || { echo 'Usage: sh scripts/production-container-acceptance.sh 
 command -v docker >/dev/null; command -v trivy >/dev/null
 prior=$(docker image inspect --format '{{.Id}}' "$1")
 candidate="nexus-titan-acceptance:$(git rev-parse --short HEAD)"
-out=evidence/production-security/image
+out=evidence/production-security/cve-closeout-image
 mkdir -p "$out"
 # The old image is needed only for rollback, never deployed.
 TITAN_CONTAINER_SCAN=NO sh scripts/test-container.sh > "$out/container.txt" 2>&1 || { cat "$out/container.txt"; exit 1; }

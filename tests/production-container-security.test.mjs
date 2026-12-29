@@ -110,3 +110,36 @@ print('PASS: real Mac scan projection, 109 exact package versions, dpkg vendor f
  const r=spawnSync(process.env.TITAN_PYTHON||'python3',['-c',code],{encoding:'utf8'})
  assert.equal(r.status,0,r.stderr);console.log(r.stdout.trim())
 })
+
+test('GnuTLS removal requires clean two-way package coverage, live file checks and no reported CVE; other CVEs stay blocked',()=>{
+ const code=`
+import copy,json,runpy
+from pathlib import Path
+m=runpy.run_path('scripts/production-container-gate.py')
+root=Path('evidence/production-security')
+i=json.loads((root/'ubuntu-mac-runtime-inventory.json').read_text())
+r=json.loads((root/'ubuntu-mac-scan-projection.json').read_text())
+old=json.load(open('evidence/priority-closeout/security/trivy-after-inventory.json'))
+run=lambda r,i:m['evaluate'](r,i,old,i['imageId'])
+assert len(run(r,i)['closeoutHolds'])==7
+# Counterfactual mutations exercise gate logic ONLY; not new image evidence.
+rm={'apt','libapt-pkg6.0t64','libgnutls30t64'}
+i['system']=[p for p in i['system'] if p['name'] not in rm]
+os=next(x for x in r['Results'] if x['Type']=='ubuntu')
+os['Packages']=[p for p in os['Packages'] if p['Name'] not in rm]
+os['Vulnerabilities']=[p for p in os['Vulnerabilities'] if p['PkgName'] not in rm]
+assert not run(r,i)['componentRemovalsVerified']
+i['removalEvidence']={key:True for key in m['REMOVAL_FLAGS']}
+out=run(r,i)
+assert len(out['componentRemovalsVerified'])==2 and len(out['closeoutHolds'])==5 and not out['passed']
+fake=copy.deepcopy(i);fake['removalEvidence']['gnutlsLibraryFilesAbsent']=False
+assert not run(r,fake)['componentRemovalsVerified']
+fake=copy.deepcopy(r);next(x for x in fake['Results'] if x['Type']=='ubuntu')['Packages'].append({'Name':'libgnutls30t64','Version':'3.8.3','Release':'1.1ubuntu3.6'})
+assert 'ubuntu' in run(fake,i)['coverageErrors'] and not run(fake,i)['componentRemovalsVerified']
+os['Vulnerabilities'].append({'VulnerabilityID':'CVE-2026-88647','PkgName':'libgnutls30t64','Severity':'MEDIUM'})
+assert len(run(r,i)['componentRemovalsVerified'])==1 and not run(r,i)['passed']
+print('PASS: removal evidence logic only; actual image purge and scan still required')
+`
+ const r=spawnSync(process.env.TITAN_PYTHON||'python3',['-c',code],{encoding:'utf8'})
+ assert.equal(r.status,0,r.stderr);console.log(r.stdout.trim())
+})

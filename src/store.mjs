@@ -1,4 +1,4 @@
-import {DatabaseSync} from 'node:sqlite'
+import {openHardenedSQLite} from './sqlite-hardening.mjs'
 import {readFileSync,mkdirSync} from 'node:fs'
 import {dirname} from 'node:path'
 import {randomBytes,scryptSync,timingSafeEqual} from 'node:crypto'
@@ -8,7 +8,7 @@ import {requireAccess} from './errors.mjs'
 export function openStore(path=process.env.TITAN_DB||'data/titan.sqlite',key=process.env.TITAN_KEY){
  requireAccess(typeof key==='string'&&/^[a-f0-9]{64}$/i.test(key),'TITAN_KEY must be 64 hex characters',500)
  if(path!==':memory:')mkdirSync(dirname(path),{recursive:true,mode:0o700})
- const db=new DatabaseSync(path);db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL')
+ const db=openHardenedSQLite(path);db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL')
  db.exec('BEGIN IMMEDIATE')
  try{const v=db.prepare('PRAGMA user_version').get().user_version;if(v===0)db.exec(readFileSync(new URL('../migrations/001_foundation.sql',import.meta.url),'utf8'));else requireAccess(v===1||v===2||v===3||v===4||v===5,'unsupported_schema',500);if(v<2)db.exec(readFileSync(new URL('../migrations/002_advanced_model.sql',import.meta.url),'utf8'));if(v<3)db.exec(readFileSync(new URL('../migrations/003_knowledge_twin.sql',import.meta.url),'utf8'));if(v<4)db.exec(readFileSync(new URL('../migrations/004_recovery.sql',import.meta.url),'utf8'));if(v<5)db.exec(readFileSync(new URL('../migrations/005_intelligence.sql',import.meta.url),'utf8'));db.exec(readFileSync(new URL('../migrations/006_enterprise_extension.sql',import.meta.url),'utf8'));db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');db.close();throw e}
  const get=(sql,...args)=>db.prepare(sql).get(...args),all=(sql,...args)=>db.prepare(sql).all(...args),run=(sql,...args)=>db.prepare(sql).run(...args)

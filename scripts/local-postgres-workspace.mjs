@@ -1,5 +1,6 @@
 // Dedicated local PostgreSQL cutover. No cloud, existing PostgreSQL cluster, or ΩMEGA access.
-import { DatabaseSync, backup } from 'node:sqlite'
+import {openHardenedSQLite} from '../src/sqlite-hardening.mjs'
+import {backup} from 'node:sqlite'
 import { randomBytes } from 'node:crypto'
 import { homedir, userInfo } from 'node:os'
 import { existsSync, mkdirSync, lstatSync, realpathSync, readFileSync, writeFileSync, chmodSync, unlinkSync, appendFileSync } from 'node:fs'
@@ -62,7 +63,7 @@ function stateRead() {
   return s
 }
 export function inspectSource(path, key, tenant) {
-  const db = new DatabaseSync(path, { readOnly: true })
+  const db = openHardenedSQLite(path, { readOnly: true })
   try {
     check(db.prepare('PRAGMA user_version').get().user_version === 5, 'Source SQLite must be schema 5; no source migration performed')
     check(db.prepare('PRAGMA quick_check').get().quick_check === 'ok' && db.prepare('PRAGMA foreign_key_check').all().length === 0, 'Source database integrity check failed')
@@ -82,7 +83,7 @@ export function inspectSource(path, key, tenant) {
 }
 export async function snapshotSource(source, destination) {
   check(resolve(source) !== resolve(destination) && !existsSync(destination), 'Snapshot destination must be new')
-  const src = new DatabaseSync(source, { readOnly: true })
+  const src = openHardenedSQLite(source, { readOnly: true })
   try { await backup(src, destination) } finally { src.close() }
   chmodSync(destination, privateMode)
 }

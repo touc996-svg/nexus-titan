@@ -1,5 +1,5 @@
 // Explicit, offline staging export. Does not connect to PostgreSQL or mutate SQLite.
-import {DatabaseSync} from 'node:sqlite'
+import {openHardenedSQLite} from '../src/sqlite-hardening.mjs'
 import {openSync,writeSync,closeSync,unlinkSync,existsSync} from 'node:fs'
 import {resolve} from 'node:path'
 const baseTables=['store_meta','tenants','users','sessions','models','jobs','steps','review_tasks','audit','model_checkpoints','dataset_versions','inference_events','knowledge_documents','knowledge_links','consent_memory','twin_states','twin_proposals','admin_mfa','password_recovery','semantic_indexes','agent_definitions','agent_runs','agent_run_steps']
@@ -7,7 +7,7 @@ const name=x=>{if(!/^[a-z_][a-z_0-9]*$/.test(x))throw Error('invalid identifier'
 const esc=v=>v===null?'\\N':String(v).replace(/\\/g,'\\\\').replace(/\t/g,'\\t').replace(/\n/g,'\\n').replace(/\r/g,'\\r')
 export function exportPg(source,destination){
  if(resolve(source)===resolve(destination)||existsSync(destination))throw Error('destination must be new; no overwrite')
- const db=new DatabaseSync(source,{readOnly:true});let fd,success=false;const tables=[...baseTables]
+ const db=openHardenedSQLite(source,{readOnly:true});let fd,success=false;const tables=[...baseTables]
  try{
  db.exec('BEGIN');if(db.prepare('PRAGMA user_version').get().user_version!==5)throw Error('schema 5 required')
  if(db.prepare('PRAGMA quick_check').get().quick_check!=='ok'||db.prepare('PRAGMA foreign_key_check').all().length)throw Error('SQLite integrity check failed')

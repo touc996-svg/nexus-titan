@@ -57,6 +57,8 @@ COPY docs docs
 COPY scripts scripts
 COPY ml ml
 COPY datasets datasets
+COPY scripts/runtime-absence.sh /usr/local/share/titan/runtime-absence.sh
+RUN sh scripts/minimize-production-runtime.sh
 # Keep application dependencies, package metadata and the previous interface.
 # Test the actual Python and Node runtimes in their final filesystem.
 RUN test ! -e /usr/local/bin/npm && test ! -d /usr/local/lib/node_modules/npm \

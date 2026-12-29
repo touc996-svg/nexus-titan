@@ -70,3 +70,37 @@ python3 scripts/production-container-gate.py \
 ```
 
 Exit 1 is expected for the unresolved findings; do not bypass or alter the raw scan. Keep the 350 local evidence links and 650 backlog unchanged.
+
+## Seven-CVE closeout candidate — 2026-12-28
+
+Review of the exact seven remaining blockers, with evidence frozen from the actual Mac Ubuntu scan. Candidate source does not alter registry counts, suppress findings, or recategorize severities. **No new Docker scan has been performed by the executor.** The prior 0 HIGH/CRITICAL scan remains valid only for its recorded image digest. This candidate is not a production release.
+
+| CVE | Reviewed source / current status | Actual change or remaining blocker |
+|---|---|---|
+| CVE-2026-88647 | https://ubuntu.com/security/CVE-2026-88647 — still vulnerable/deferred; dispute is not used as a waiver | Remove unused OS GnuTLS via package purge; new runtime receipt and scan required |
+| CVE-2026-95184 | https://ubuntu.com/security/CVE-2026-95184 — deferred on Noble | Same actual component-removal path; no TLS verification disabled |
+| CVE-2026-78410 | https://ubuntu.com/security/CVE-2026-78410 — Noble fix ignored as too intrusive | Remains blocked. Nonroot, no SUID/SGID and no added privileges reduce exposure; not a fix |
+| CVE-2026-145577 | https://ubuntu.com/security/CVE-2026-145577 — Noble fix work in progress, no released fixed binary verified | SQLite authorizer bypass issue; hardened ordinary-table application connections; remains blocked |
+| CVE-2026-154739 | https://ubuntu.com/security/CVE-2026-154739 — Noble vulnerable | FTS5 virtual-table exposure reduced at application boundary; remains blocked including embedded SQLite review |
+| CVE-2026-154740 | https://ubuntu.com/security/CVE-2026-154740 — Noble vulnerable | Same boundary hardening, not a library fix |
+| CVE-2026-95690 | https://ubuntu.com/security/CVE-2026-95690 — Noble fix deferred. OpenSSL's Dec 22 advisory (https://www.openwall.com/lists/oss-security/2026/12/22/22) describes public-source fixes with releases scheduled for Jan 26 2027 | DTLS-specific issue; not a reason to waive the gate. Remains blocked pending trusted patched package and native runtime review |
+
+### Implemented removal, not a scanner workaround
+Ubuntu lists GnuTLS as an apt dependency (https://packages.ubuntu.com/noble/apt). The earlier exact inventory contains apt, libapt-pkg6.0t64, unminimize and libgnutls30t64; TITAN uses Node/Python and does not run apt in the serving container. The final stage performs a normal dpkg purge of these unused packages, including optional unminimize. Dependency checks are not forced; any incompatible reverse dependency or incomplete purge aborts the build. Builders retain apt for signed package installations. Keep /var/lib/dpkg, all remaining packages and their metadata. Refresh linker cache, assert a clean dpkg audit, and validate package database, executable absence, named GnuTLS library files and linker cache. Run those assertions again from the actual scanned container. The removal receipt cannot be accepted if either scanner or runtime still contains GnuTLS, if their OS package inventories differ, if the SBOM contradicts removal, or if the CVE is still reported. No claim is made about unenumerated statically linked code. Actual image build/scan remains required.
+
+### Implemented SQLite defense in depth
+All application SQLite open paths (serving, backup/restore, root-key copy, PostgreSQL staging and migration source inspection) share a connection initializer. It explicitly enables defensive mode, disables extension loading and trusted schema, rejects unexpected pre-existing virtual/shadow tables before application reads, and rejects CREATE/DROP VIRTUAL TABLE, unsafe PRAGMA changes and load_extension through the actual SQLite authorizer. The app uses ordinary tables. Backup's trusted VACUUM INTO remains operational. Node >=24.14.0 is required; maintain current 24 LTS update. No runtime SQLite version is disguised. A hostile database file is not proven safe by these checks: accept only authorized, authenticated backups, never arbitrary externally supplied SQL or untrusted database files. The original SQLite CVEs remain real open gate items until official fixes are verified for the OS and embedded Node/Python runtimes.
+
+### Reproduce on Mac (new image required)
+The previous report directory is retained; this invocation writes to evidence/production-security/cve-closeout-image. It builds using the existing mandatory no-bypass scripts and performs the actual in-container ML/health/UID checks, isolated synthetic model rollback and all-severity vulnerability/SBOM scan. No existing production volume is touched.
+
+```sh
+npm test
+npm run test:ml
+npm run registry
+TITAN_FINAL_CONTAINER_CONFIRM=YES_DISPOSABLE_LOCAL_ONLY \
+  sh scripts/production-container-acceptance.sh \
+  sha256:fe79dcf7352ff2e64dc25a6e4df6f4c2f95de674ae334172b0780d43faf10d72
+```
+
+If the build or removal is rejected, do not force package removal or edit the scan. If the new scan proves removal of the two GnuTLS OS findings, the five remaining issues are still explicit blockers even if a scanner no longer lists them; a later reviewed fix is required. The original strict gate is strengthened, not relaxed. No paid infrastructure, production or independent assessor acceptance.

@@ -1,5 +1,5 @@
 // Copy-only offline root rotation. The old database is never rewritten.
-import {DatabaseSync} from 'node:sqlite'
+import {openHardenedSQLite} from './sqlite-hardening.mjs'
 import {existsSync,rmSync} from 'node:fs'
 import {openStore} from './store.mjs'
 import {storePrimitives,sentinelHistory,sha} from './store-crypto.mjs'
@@ -13,7 +13,7 @@ export function rotateRootCopy(source,destination,oldKey,newKey){
  oldKey=oldKey.toLowerCase();newKey=newKey.toLowerCase()
  let s,copy,created=false,changed=0
  try{
-  s=new DatabaseSync(source,{readOnly:true})
+  s=openHardenedSQLite(source,{readOnly:true})
   requireAccess(s.prepare('PRAGMA user_version').get().user_version===5,'source_schema_required',409)
   backupStore({db:s},destination);created=true;s.close();s=null
   copy=openStore(destination,oldKey)
