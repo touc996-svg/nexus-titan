@@ -3,6 +3,7 @@ import {isAbsolute} from 'node:path'
 import {readFileSync,statSync} from 'node:fs'
 import {X509Certificate} from 'node:crypto'
 import {storePrimitives,sentinelHistory,sha} from './store-crypto.mjs'
+import {NEON_STAGING,neonStageGuard} from './neon-staging-config.mjs'
 import {requireAccess} from './errors.mjs'
 export function pgConfig(env=process.env){
  const config={host:env.TITAN_PG_HOST,port:Number(env.TITAN_PG_PORT||5432),database:env.TITAN_PG_DATABASE,user:env.TITAN_PG_USER,password:env.TITAN_PG_PASSWORD,tenant:env.TITAN_PG_TENANT}
@@ -27,6 +28,9 @@ export function pgTLSConfig(env=process.env){
  return config
 }
 function validateConfig(config){
+ if(config?.neonStaging===true){
+  neonStageGuard();requireAccess(config.remoteTLS===true&&['host','port','database','user','tenant'].every(k=>config[k]===NEON_STAGING[k]),'postgres_neon_scope_rejected',500)
+ }
  if(config?.remoteTLS===true){
   requireAccess(typeof config.host==='string'&&config.host.length<=253&&/^(?=.+[a-zA-Z])(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z][a-zA-Z0-9-]{0,62}$/.test(config.host)&&typeof config.password==='string'&&config.password.length>=12&&typeof config.ca==='string'&&config.ca.length>0,'postgres_tls_configuration_required',500)
  }else requireAccess(config&&typeof config.host==='string'&&isAbsolute(config.host),'postgres_local_unix_socket_required',500)

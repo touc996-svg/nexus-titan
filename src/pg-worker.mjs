@@ -1,3 +1,4 @@
+import {neonTLSOptions,neonBoundClient,verifyNeonClient} from './neon-staging-config.mjs'
 import {workerData} from 'node:worker_threads'
 import {pgRow,pgQuery} from './pg-sql.mjs'
 const {port,config}=workerData
@@ -7,11 +8,12 @@ async function initialize(){
  const pg=await import('pg')
  const {Pool,types}=pg.default
  types.setTypeParser(20,x=>{const n=Number(x);if(!Number.isSafeInteger(n))throw Error('database_integer_out_of_range');return n})
- pool=new Pool({host:config.host,port:config.port,database:config.database,user:config.user,password:config.password||undefined,ssl:config.remoteTLS===true?{ca:config.ca,rejectUnauthorized:true,servername:config.host}:false,max:1,connectionTimeoutMillis:4000,statement_timeout:5000,query_timeout:6000,application_name:'nexus-titan-tenant',options:'-c search_path=titan,pg_catalog -c lock_timeout=4000 -c idle_in_transaction_session_timeout=10000'})
+ pool=new Pool({...(config.neonStaging===true?{Client:neonBoundClient(pg.default.Client)}:{}),host:config.host,port:config.port,database:config.database,user:config.user,password:config.password||undefined,ssl:config.neonStaging===true?neonTLSOptions(config.host):config.remoteTLS===true?{ca:config.ca,rejectUnauthorized:true,servername:config.host}:false,max:1,connectionTimeoutMillis:config.neonStaging===true?7000:4000,statement_timeout:5000,query_timeout:6000,application_name:'nexus-titan-tenant',options:'-c search_path=titan,pg_catalog -c lock_timeout=4000 -c idle_in_transaction_session_timeout=10000'})
  pool.on('error',()=>{poisoned=true})
  // Hold one session per application process so its immutable session_user never varies.
  client=await pool.connect();client.on('error',()=>{poisoned=true})
- if(config.remoteTLS===true){const tls=(await client.query('SELECT ssl FROM pg_stat_ssl WHERE pid=pg_backend_pid()')).rows[0];if(tls?.ssl!==true)throw Error('postgres_tls_required')}
+ if(config.neonStaging===true)verifyNeonClient(client,config.host)
+ else if(config.remoteTLS===true){const tls=(await client.query('SELECT ssl FROM pg_stat_ssl WHERE pid=pg_backend_pid()')).rows[0];if(tls?.ssl!==true)throw Error('postgres_tls_required')}
  const role=(await client.query(`SELECT current_user AS current_role,session_user AS login_role,titan.current_tenant() AS tenant,r.rolsuper,r.rolbypassrls,r.rolcreatedb,r.rolcreaterole,r.rolreplication
  FROM pg_roles r WHERE r.rolname=session_user`)).rows[0]
  if(!role||role.tenant!==config.tenant||role.current_role!==config.user||role.login_role!==config.user||role.rolsuper||role.rolbypassrls||role.rolcreatedb||role.rolcreaterole||role.rolreplication)throw Error('postgres_role_scope_rejected')

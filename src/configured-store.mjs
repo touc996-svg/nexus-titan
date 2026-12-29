@@ -1,3 +1,4 @@
+import {neonStageConfig} from './neon-staging-config.mjs'
 import {openStore} from './store.mjs'
 import {openPostgresStore,pgConfig,pgTLSConfig} from './postgres-store.mjs'
 export function openConfiguredStore(){
@@ -7,6 +8,7 @@ export function openConfiguredStore(){
   if(process.env.NODE_ENV==='production'||(process.env.TITAN_HOST&&process.env.TITAN_HOST!=='127.0.0.1'))throw Error('postgresql_pilot_loopback_only')
   return openPostgresStore(pgConfig())
  }
+ if(backend==='postgresql-neon-staging')return openPostgresStore(neonStageConfig())
  if(backend==='postgresql-tls'){
   if(process.env.NODE_ENV==='production'||(process.env.TITAN_HOST&&process.env.TITAN_HOST!=='127.0.0.1')||process.env.TITAN_REQUIRE_MFA!=='1')throw Error('postgresql_tls_private_staging_only')
   return openPostgresStore(pgTLSConfig())
