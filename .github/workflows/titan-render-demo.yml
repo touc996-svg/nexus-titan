@@ -71,7 +71,34 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Dedicated GitHub-hosted runner only. SQLite's crash tests intentionally
+          # terminate children. Avoid host Apport/systemd core collection in this
+          # isolated synthetic build. Do not change any application/test assertion.
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          original_core_pattern=$(cat /proc/sys/kernel/core_pattern)
+          pulse=''
+          cleanup_ci() {
+            if [[ -n "$pulse" ]]; then kill "$pulse" 2>/dev/null || true; wait "$pulse" 2>/dev/null || true; fi
+            sudo sysctl -w "kernel.core_pattern=$original_core_pattern" >/dev/null
+          }
+          trap cleanup_ci EXIT
+          sudo sysctl -w kernel.core_pattern=core
+          test "$(cat /proc/sys/kernel/core_pattern)" = core
+          ulimit -c 0
+          # Report process state and CPU/I/O resources, not arguments or env.
+          # This makes a stalled crash test distinguishable from a slow compiler.
+          (
+            while sleep 60; do
+              echo "=== AMD64 heartbeat $(date -u +%FT%TZ) ==="
+              ps -eo pid,ppid,stat,etime,pcpu,rss,wchan:24,comm --sort=-pcpu | head -25 || true
+              free -m
+              df -h /
+            done
+          ) &
+          pulse=$!
           TITAN_FINAL_CONTAINER_CONFIRM=YES_DISPOSABLE_LOCAL_ONLY bash scripts/cve-rocky-acceptance.sh titan-rollback-baseline:local
+          cleanup_ci
+          trap - EXIT
           tag="nexus-titan-cve-rocky:$(git rev-parse --short HEAD)"
           test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$tag")" = linux/amd64
           out=$(find evidence/production-security/rocky-candidate -maxdepth 1 -type d -name "$(git rev-parse --short HEAD).*")

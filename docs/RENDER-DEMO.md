@@ -99,3 +99,25 @@ Official references: https://render.com/docs/deploying-an-image ,
 https://render.com/docs/environment-variables , https://render.com/docs/health-checks ,
 https://render.com/docs/free , https://docs.github.com/en/billing/concepts/product-billing/github-actions ,
 https://docs.github.com/en/billing/concepts/product-billing/github-packages .
+
+## AMD64 failure 143 — bounded diagnostic retry
+
+The first native runner was terminated with exit 143 (SIGTERM): last visible
+SQLite test `without_rowid7.test` at 09:51:05 UTC and termination at 10:28:15
+UTC. This does not prove which process was blocked or why the outer job
+terminated. SQLite's next alphabetical tests include a deliberate write-crash
+regression. Ubuntu's external crash collector can intercept a child even with
+a zero core-file limit. The retry sets a zero core-file limit inside the RPM
+build and temporarily uses a conventional core filename on the disposable
+GitHub-hosted runner, restoring its previous core pattern at step exit.
+No application security policy is changed. All original vendor RPM `%check`
+tests, application regressions, Trivy and strict historical CVE checks still
+must succeed. A 60-second heartbeat records process state, memory and disk
+without process arguments or environment secrets so a stall is diagnosable.
+This is a proposed environmental mitigation, not proof the first failure was
+caused by crash collection. The retry has not been executed locally; the
+workspace has no Docker runner. Check the remaining free quota before pushing
+a new `[free-amd64]` commit. Do not deploy if any gate fails.
+
+References: https://ubuntu.com/project/docs/contributors/debugging/apport/ ;
+https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-cancellation .
