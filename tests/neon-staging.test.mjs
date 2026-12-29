@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {EventEmitter} from 'node:events'
-import {NEON_STAGING as stage,neonStageConfig,neonTLSOptions,verifyNeonSocket,parseNeonURL,neonBoundClient,verifyNeonClient} from '../src/neon-staging-config.mjs'
+import {NEON_STAGING as stage,neonStageConfig,neonTLSOptions,verifyNeonSocket,parseNeonURL,neonBoundClient,verifyNeonClient,neonRuntimeClientConfig,configureNeonSession} from '../src/neon-staging-config.mjs'
 const env={TITAN_NEON_STAGING_CONFIRM:'YES_SYNTHETIC_NEON_STAGING',TITAN_REQUIRE_MFA:'1',TITAN_NEON_RUNTIME_PASSWORD:'test-only-password'}
 const url=(host=stage.host,user=stage.user,db=stage.database,params='sslmode=require&channel_binding=require')=>'postgresql://'+user+':test-only-password@'+host+'/'+db+'?'+params
 test('Neon profile is dedicated, explicit, loopback and MFA-required',()=>{
@@ -30,4 +30,28 @@ test('Channel binding must actually negotiate SCRAM-SHA-256-PLUS',()=>{
  assert.throws(()=>verifyNeonClient(c,stage.host))
  c.saslSession={mechanism:'SCRAM-SHA-256-PLUS'};c.connection.emit('authenticationSASLFinal')
  assert.equal(verifyNeonClient(c,stage.host),'TLSv1.3')
+})
+
+
+test('Neon runtime uses direct verified connection without proxy startup options',()=>{
+ const cfg=neonStageConfig(env),opts=neonRuntimeClientConfig(cfg)
+ assert.equal(opts.host,stage.host);assert.equal(opts.user,stage.user)
+ assert.equal(opts.ssl.rejectUnauthorized,true)
+ assert.equal(opts.connectionTimeoutMillis,15000)
+ assert.equal(Object.hasOwn(opts,'options'),false)
+ assert.throws(()=>neonRuntimeClientConfig({...cfg,user:stage.admin}))
+ assert.throws(()=>neonRuntimeClientConfig({...cfg,host:'other.neon.tech'}))
+})
+test('Verified TLS precedes fixed session setup and setting readback fails closed',async()=>{
+ const settings={db:stage.database,login:stage.user,role:stage.user,schemas:['titan','pg_catalog'],lock_ms:'4000',idle_ms:'10000',statement_ms:'5000'}
+ const queries=[]
+ const c={neonChannelBound:true,connection:{stream:{encrypted:true,authorized:true,getProtocol:()=>'TLSv1.3',getPeerCertificate:()=>({subjectaltname:'DNS:'+stage.host})}},query:async sql=>{queries.push(sql);return {rows:[settings]}}}
+ assert.equal(await configureNeonSession(c),'TLSv1.3')
+ assert.deepEqual(queries.slice(0,5),["SET search_path = titan, pg_catalog","SET lock_timeout = '4000ms'","SET idle_in_transaction_session_timeout = '10000ms'","SET statement_timeout = '5000ms'","SET application_name = 'nexus-titan-tenant'"])
+ assert.equal(queries.length,6)
+ settings.schemas=['public','pg_catalog'];await assert.rejects(()=>configureNeonSession(c),/session_settings_rejected/)
+ settings.schemas=['titan','pg_catalog'];settings.lock_ms='0';await assert.rejects(()=>configureNeonSession(c),/session_settings_rejected/)
+ settings.lock_ms='4000';settings.login=stage.admin;await assert.rejects(()=>configureNeonSession(c),/session_settings_rejected/)
+ const before=queries.length;c.neonChannelBound=false
+ await assert.rejects(()=>configureNeonSession(c),/channel_binding_required/);assert.equal(queries.length,before)
 })

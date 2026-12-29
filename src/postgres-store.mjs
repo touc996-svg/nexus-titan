@@ -47,7 +47,7 @@ export function openPostgresStore(config=pgConfig(),key=process.env.TITAN_KEY){
   if(closed||poisoned)throw Error('postgres_connection_closed')
   const state=new Int32Array(new SharedArrayBuffer(4))
   port1.postMessage({op,sql,args,state:state.buffer})
-  if(Atomics.wait(state,0,0,12000)==='timed-out'){poisoned=true;worker.terminate();throw Error('postgres_operation_timeout')}
+  if(Atomics.wait(state,0,0,config.neonStaging===true&&op==='init'?30000:12000)==='timed-out'){poisoned=true;worker.terminate();throw Error('postgres_operation_timeout')}
   const reply=receiveMessageOnPort(port1)?.message
   if(!reply){poisoned=true;worker.terminate();throw Error('postgres_rpc_missing')}
   if(!reply.ok)throw Error(reply.code)

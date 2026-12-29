@@ -91,18 +91,25 @@ function checkStore(s){
 }
 async function run(){
  const action=process.argv[2]
- safe(['setup','verify','start'].includes(action),'usage: neon-staging setup|verify|start')
+ safe(['setup','resume','verify','start'].includes(action),'usage: neon-staging setup|resume|verify|start')
  safe(process.env.NODE_ENV!=='production'&&process.env.NODE_TLS_REJECT_UNAUTHORIZED!=='0','staging_environment_rejected')
- if(action==='setup'){
+ if(action==='setup'||action==='resume'){
   safe(process.env.TITAN_NEON_SETUP_CONFIRM==='YES_SYNTHETIC_DATA_ONLY','staging_confirmation_required')
-  const admin=parseNeonURL(process.env.TITAN_NEON_ADMIN_URL,spec.admin)
-  const runtime=parseNeonURL(process.env.TITAN_NEON_RUNTIME_URL,spec.user)
   const password=process.env.TITAN_NEON_TEST_PASSWORD
   safe(typeof password==='string'&&password.length>=14&&password.length<=128,'staging_password_length')
-  const state=existsSync(dir)?readState():makeState(runtime)
-  safe(state.password===runtime,'staging_runtime_password_changed')
-  setRuntime(state)
-  await adminSetup(admin,state)
+  let state
+  if(action==='setup'){
+   const admin=parseNeonURL(process.env.TITAN_NEON_ADMIN_URL,spec.admin)
+   const runtime=parseNeonURL(process.env.TITAN_NEON_RUNTIME_URL,spec.user)
+   state=existsSync(dir)?readState():makeState(runtime)
+   safe(state.password===runtime,'staging_runtime_password_changed')
+   setRuntime(state)
+   await adminSetup(admin,state)
+  }else{
+   // Reuse exactly the locally retained credential and key. No admin access and
+   // no replacement of any database encryption sentinel is possible here.
+   state=readState();setRuntime(state)
+  }
   await warmRuntime(state.password)
   const s=openPostgresStore(neonStageConfig(),state.key)
   try{

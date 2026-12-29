@@ -66,3 +66,26 @@ export function verifyNeonClient(client,host){
  if(client.neonChannelBound!==true)throw Error('postgres_neon_channel_binding_required')
  return protocol
 }
+
+// Keep Neon startup identical to the successful direct TLS probe, then apply
+// the required fixed session settings over the authenticated connection.
+// No caller-provided SQL or startup options are accepted.
+export function neonRuntimeClientConfig(config){
+ if(!config||['host','port','database','user','tenant'].some(k=>config[k]!==NEON_STAGING[k])||
+    typeof config.password!=='string'||config.password.length<12)throw Error('postgres_neon_scope_rejected')
+ return {host:config.host,port:config.port,database:config.database,user:config.user,password:config.password,
+  ssl:neonTLSOptions(config.host),connectionTimeoutMillis:15000,statement_timeout:5000,query_timeout:6000}
+}
+export async function configureNeonSession(client){
+ const protocol=verifyNeonClient(client,NEON_STAGING.host)
+ await client.query("SET search_path = titan, pg_catalog")
+ await client.query("SET lock_timeout = '4000ms'")
+ await client.query("SET idle_in_transaction_session_timeout = '10000ms'")
+ await client.query("SET statement_timeout = '5000ms'")
+ await client.query("SET application_name = 'nexus-titan-tenant'")
+ const settings=(await client.query("SELECT current_database() AS db, session_user AS login, current_user AS role, current_schemas(false) AS schemas, (SELECT setting FROM pg_settings WHERE name='lock_timeout') AS lock_ms, (SELECT setting FROM pg_settings WHERE name='idle_in_transaction_session_timeout') AS idle_ms, (SELECT setting FROM pg_settings WHERE name='statement_timeout') AS statement_ms")).rows[0]
+ if(!settings||settings.db!==NEON_STAGING.database||settings.login!==NEON_STAGING.user||settings.role!==NEON_STAGING.user||
+    !Array.isArray(settings.schemas)||settings.schemas.join(',')!=='titan,pg_catalog'||Number(settings.lock_ms)!==4000||
+    Number(settings.idle_ms)!==10000||Number(settings.statement_ms)!==5000)throw Error('postgres_neon_session_settings_rejected')
+ return protocol
+}
