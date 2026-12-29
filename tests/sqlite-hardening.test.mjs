@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
-import {mkdtempSync,rmSync,readFileSync} from 'node:fs'
+import {mkdtempSync,rmSync,readFileSync,symlinkSync,writeFileSync,existsSync} from 'node:fs'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {openHardenedSQLite} from '../src/sqlite-hardening.mjs'
@@ -30,4 +30,29 @@ test('real SQLite hardening rejects virtual tables and unsafe PRAGMA changes, pr
   assert.throws(()=>openHardenedSQLite(foreign,{readOnly:true}),/sqlite_virtual_schema_denied/)
   assert.deepEqual(readFileSync(foreign),original)
  }finally{s?.close();rmSync(dir,{recursive:true,force:true})}
+})
+
+test('SQLite external attach and direct vacuum export are denied; authorized restore pins digest-checked regular files',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'titan-restore-guard-')),key='b'.repeat(64)
+ const s=openStore(join(dir,'source.sqlite'),key)
+ try{
+  const foreign=join(dir,'foreign.sqlite'),direct=join(dir,'unexpected.sqlite')
+  const d=new DatabaseSync(foreign);d.exec('CREATE TABLE harmless(x)');d.close()
+  assert.throws(()=>s.db.prepare('ATTACH DATABASE ? AS external').run(foreign))
+  assert.throws(()=>s.db.prepare('VACUUM INTO ?').run(direct))
+  assert.equal(existsSync(direct),false)
+  const snapshot=join(dir,'snapshot.sqlite'),r=backupStore(s,snapshot)
+  const link=join(dir,'alias.sqlite'),dest=join(dir,'restored.sqlite')
+  symlinkSync(snapshot,link)
+  assert.throws(()=>restoreStore(link,dest,key,r.sha256),e=>e.code==='ELOOP'||e.code==='EMLINK')
+  assert.equal(existsSync(dest),false)
+  writeFileSync(dest+'-wal','sentinel')
+  assert.throws(()=>restoreStore(snapshot,dest,key,r.sha256),/backup_destination_exists/)
+  assert.equal(readFileSync(dest+'-wal','utf8'),'sentinel')
+  rmSync(dest+'-wal')
+  assert.throws(()=>restoreStore(snapshot,dest,key,'0'.repeat(64)),/backup_digest_mismatch/)
+  assert.equal(existsSync(dest),false)
+  assert.equal(restoreStore(snapshot,dest,key,r.sha256).integrity,'ok')
+  assert.throws(()=>s.db.prepare('ATTACH DATABASE ? AS external').run(foreign))
+ }finally{s.close();rmSync(dir,{recursive:true,force:true})}
 })

@@ -104,3 +104,58 @@ TITAN_FINAL_CONTAINER_CONFIRM=YES_DISPOSABLE_LOCAL_ONLY \
 ```
 
 If the build or removal is rejected, do not force package removal or edit the scan. If the new scan proves removal of the two GnuTLS OS findings, the five remaining issues are still explicit blockers even if a scanner no longer lists them; a later reviewed fix is required. The original strict gate is strengthened, not relaxed. No paid infrastructure, production or independent assessor acceptance.
+
+## Five-CVE containment and verified removal checkpoint
+
+The operator's subsequent Mac report identifies actual candidate
+`sha256:e5a319c1575e163caa2c8028b24f495a67af0b8fb4817003eaa0dde2983eb73b`,
+with 12 in-container ML tests, nonroot smoke success, 146 SBOM components,
+and verified removal of CVE-2026-88647/CVE-2026-95184 (affected OS package
+absent from both inventories, native-file/linker checks passed, no findings).
+Operator-reported raw report SHA-256
+`69df542c680c8013efcfdc6ea17f51d5dd6f3e047f5d009bffa7a9961acc5036`,
+inventory SHA-256 `22385caf85077119ac20315257f2855e2ae737abab73d750dfc912a9fd5e8644`,
+SBOM SHA-256 `77144506b16be33cf0e5c32f215a4e018d7ceb82bfd0c88236dc9dcc7114ef3e`.
+These are operator report excerpts, not independently verified raw bytes.
+The five remaining distinct blockers are unchanged; no new image scan is
+claimed for this patch.
+
+Official status reviewed again:
+- https://ubuntu.com/security/CVE-2026-78410: Noble backport ignored as too intrusive.
+- https://ubuntu.com/security/CVE-2026-145577: Noble 3.45.1-1ubuntu2.13~surge1 is work in progress, not a released fixed package. Upstream fix is in SQLite 3.54.0; the system Python still loads Noble's older SQLite.
+- https://ubuntu.com/security/CVE-2026-154739 and https://ubuntu.com/security/CVE-2026-154740: Canonical notes the Dec 16 upstream fixes are trunk-only, not in a release. Node's 3.54.1 SQLite also requires independent review.
+- https://ubuntu.com/security/CVE-2026-95690: Noble deferred. OpenSSL's Dec 22 advisory announces source fixes and a release scheduled Jan 26, 2027 (https://www.openwall.com/lists/oss-security/2026/12/22/22). No released fixed Noble binary verified.
+
+Do not exchange the supported base image for an unreviewed distro, fake a
+package version, remove scanner metadata, or suppress a reported CVE.
+No vetted binary upgrades resolving these five were found. The strict gate
+and its exact seven-CVE continuity list are unchanged.
+
+Actual additional containment in this increment: ordinary SQL cannot attach
+another database (including direct VACUUM INTO), or detach databases. An
+explicit internal synchronous backup operation permits only the single
+SQLite internal ATTACH to its newly generated private snapshot path; the
+permission is revoked even on failure. Restore reads a pinned regular-file
+descriptor with bounded reads, rejecting symlinks, changes during reading
+and pre-existing destination sidecars. The digest-checked byte buffer is
+verified in a private staging file instead of reopening the original path.
+The restored TITAN file still needs the correct existing root key;
+restore creates audit receipts and revokes sessions. A digest is not a signature: supply only operator-authorized
+trusted backups and a trusted destination directory. This does not
+certify arbitrary hostile SQLite files safe. The native SQLite CVEs remain
+blocked pending package and embedded runtime fixes.
+
+The real container smoke now also checks Linux PID 1 and the diagnostic
+process for NoNewPrivs and zero inheritable, permitted, effective, bounding
+and ambient capability sets. The runtime requires no privileged mount
+operations. This is exposure reduction, not a util-linux package fix. The
+existing TCP-only infrastructure rules and strict gate remain intact.
+
+Apply this incremental patch; run the complete regression suite. No
+immediate Docker rebuild is required merely to discover whether these
+vendor packages have been fixed: the reviewed status is unchanged. When
+an actual reviewed fix becomes available, run a fresh image build,
+full rollback and all-severity scan using the prior candidate above as
+rollback baseline. Any new image must independently pass the privilege
+checks. The five remaining CVEs stay open, and independent production
+acceptance is not claimed. No AWS infrastructure or paid resources used.

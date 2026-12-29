@@ -25,6 +25,9 @@ printf '{"capabilityId":"TITAN-0253","uid":1000,"rootWriteDenied":true,"dataWrit
 test "$(docker inspect --format '{{.HostConfig.ReadonlyRootfs}}' "$container")" = true
 test "$(docker inspect --format '{{.HostConfig.NetworkMode}}' "$container")" = none
 test "$(docker exec "$container" id -g)" = 1000
+# Real runtime privilege check, not only Docker configuration declarations.
+docker exec "$container" node --input-type=module -e 'import assert from "node:assert/strict";import {readFileSync} from "node:fs";for(const p of ["/proc/1/status","/proc/self/status"]){const s=readFileSync(p,"utf8");assert.match(s,/^NoNewPrivs:\s+1$/m);for(const k of ["CapInh","CapPrm","CapEff","CapBnd","CapAmb"])assert.match(s,new RegExp("^"+k+":\\s+0+$","m"));}console.log(JSON.stringify({noNewPrivileges:true,allCapabilitySetsZero:true,scope:"actual PID 1 and diagnostic process; not a util-linux library fix"}))'
+
 docker exec "$container" sh /usr/local/share/titan/ubuntu-security-floors.sh
 docker exec -e OPENBLAS_NUM_THREADS=1 "$container" /opt/titan-venv/bin/python -m unittest ml.test_engine -v
 docker exec "$container" node scripts/container-runtime-inventory.mjs
