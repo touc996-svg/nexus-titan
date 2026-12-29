@@ -1,0 +1,1883 @@
+{
+  "ArtifactType": "container_image",
+  "ArtifactName": "sha256:fe79dcf7352ff2e64dc25a6e4df6f4c2f95de674ae334172b0780d43faf10d72",
+  "CreatedAt": "2026-12-28T15:01:01.032207-05:00",
+  "Trivy": {
+    "Version": "0.77.0"
+  },
+  "Metadata": {
+    "ImageID": "sha256:fe79dcf7352ff2e64dc25a6e4df6f4c2f95de674ae334172b0780d43faf10d72",
+    "OS": {
+      "Family": "ubuntu",
+      "Name": "24.04"
+    }
+  },
+  "Results": [
+    {
+      "Class": "os-pkgs",
+      "Type": "ubuntu",
+      "Target": "sha256:fe79dcf7352ff2e64dc25a6e4df6f4c2f95de674ae334172b0780d43faf10d72 (ubuntu 24.04)",
+      "Packages": [
+        {
+          "Name": "apt",
+          "Version": "2.8.4ubuntu0.1",
+          "SrcName": "apt",
+          "SrcVersion": "2.8.4ubuntu0.1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "base-files",
+          "Version": "13ubuntu10.5",
+          "SrcName": "base-files",
+          "SrcVersion": "13ubuntu10.5",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "base-passwd",
+          "Version": "3.6.3build1",
+          "SrcName": "base-passwd",
+          "SrcVersion": "3.6.3build1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "bash",
+          "Version": "5.2.21",
+          "Release": "2ubuntu4",
+          "SrcName": "bash",
+          "SrcVersion": "5.2.21",
+          "SrcRelease": "2ubuntu4",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "bsdutils",
+          "Version": "2.39.3",
+          "Epoch": 1,
+          "Release": "9ubuntu6.7",
+          "SrcName": "util-linux",
+          "SrcVersion": "2.39.3",
+          "SrcRelease": "9ubuntu6.7",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "ca-certificates",
+          "Version": "20261130ubuntu0.24.04.1",
+          "SrcName": "ca-certificates",
+          "SrcVersion": "20261130ubuntu0.24.04.1",
+          "Arch": "all"
+        },
+        {
+          "Name": "coreutils",
+          "Version": "9.4",
+          "Release": "3ubuntu6.3",
+          "SrcName": "coreutils",
+          "SrcVersion": "9.4",
+          "SrcRelease": "3ubuntu6.3",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "dash",
+          "Version": "0.5.12",
+          "Release": "6ubuntu5",
+          "SrcName": "dash",
+          "SrcVersion": "0.5.12",
+          "SrcRelease": "6ubuntu5",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "debconf",
+          "Version": "1.5.86ubuntu1",
+          "SrcName": "debconf",
+          "SrcVersion": "1.5.86ubuntu1",
+          "Arch": "all"
+        },
+        {
+          "Name": "debianutils",
+          "Version": "5.17build1",
+          "SrcName": "debianutils",
+          "SrcVersion": "5.17build1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "diffutils",
+          "Version": "3.10",
+          "Epoch": 1,
+          "Release": "1ubuntu0.1",
+          "SrcName": "diffutils",
+          "SrcVersion": "3.10",
+          "SrcEpoch": 1,
+          "SrcRelease": "1ubuntu0.1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "dpkg",
+          "Version": "1.22.6ubuntu6.7",
+          "SrcName": "dpkg",
+          "SrcVersion": "1.22.6ubuntu6.7",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "e2fsprogs",
+          "Version": "1.47.0",
+          "Release": "2.4~exp1ubuntu4.1",
+          "SrcName": "e2fsprogs",
+          "SrcVersion": "1.47.0",
+          "SrcRelease": "2.4~exp1ubuntu4.1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "findutils",
+          "Version": "4.9.0",
+          "Release": "5build1",
+          "SrcName": "findutils",
+          "SrcVersion": "4.9.0",
+          "SrcRelease": "5build1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "gcc-14-base",
+          "Version": "14.2.0",
+          "Release": "4ubuntu2~24.04.2",
+          "SrcName": "gcc-14",
+          "SrcVersion": "14.2.0",
+          "SrcRelease": "4ubuntu2~24.04.2",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "gpgv",
+          "Version": "2.4.4",
+          "Release": "2ubuntu17.7",
+          "SrcName": "gnupg2",
+          "SrcVersion": "2.4.4",
+          "SrcRelease": "2ubuntu17.7",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "grep",
+          "Version": "3.11",
+          "Release": "4build1",
+          "SrcName": "grep",
+          "SrcVersion": "3.11",
+          "SrcRelease": "4build1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "gzip",
+          "Version": "1.12",
+          "Release": "1ubuntu3.2",
+          "SrcName": "gzip",
+          "SrcVersion": "1.12",
+          "SrcRelease": "1ubuntu3.2",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "hostname",
+          "Version": "3.23+nmu2ubuntu2",
+          "SrcName": "hostname",
+          "SrcVersion": "3.23+nmu2ubuntu2",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "init-system-helpers",
+          "Version": "1.66ubuntu1",
+          "SrcName": "init-system-helpers",
+          "SrcVersion": "1.66ubuntu1",
+          "Arch": "all"
+        },
+        {
+          "Name": "libacl1",
+          "Version": "2.3.2",
+          "Release": "1build1.1",
+          "SrcName": "acl",
+          "SrcVersion": "2.3.2",
+          "SrcRelease": "1build1.1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libapt-pkg6.0t64",
+          "Version": "2.8.4ubuntu0.1",
+          "SrcName": "apt",
+          "SrcVersion": "2.8.4ubuntu0.1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libassuan0",
+          "Version": "2.5.6",
+          "Release": "1build1",
+          "SrcName": "libassuan",
+          "SrcVersion": "2.5.6",
+          "SrcRelease": "1build1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libatomic1",
+          "Version": "14.2.0",
+          "Release": "4ubuntu2~24.04.2",
+          "SrcName": "gcc-14",
+          "SrcVersion": "14.2.0",
+          "SrcRelease": "4ubuntu2~24.04.2",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libattr1",
+          "Version": "2.5.2",
+          "Epoch": 1,
+          "Release": "1ubuntu0.1",
+          "SrcName": "attr",
+          "SrcVersion": "2.5.2",
+          "SrcEpoch": 1,
+          "SrcRelease": "1ubuntu0.1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libaudit-common",
+          "Version": "3.1.2",
+          "Epoch": 1,
+          "Release": "2.1ubuntu0.1",
+          "SrcName": "audit",
+          "SrcVersion": "3.1.2",
+          "SrcEpoch": 1,
+          "SrcRelease": "2.1ubuntu0.1",
+          "Arch": "all"
+        },
+        {
+          "Name": "libaudit1",
+          "Version": "3.1.2",
+          "Epoch": 1,
+          "Release": "2.1ubuntu0.1",
+          "SrcName": "audit",
+          "SrcVersion": "3.1.2",
+          "SrcEpoch": 1,
+          "SrcRelease": "2.1ubuntu0.1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libblkid1",
+          "Version": "2.39.3",
+          "Release": "9ubuntu6.7",
+          "SrcName": "util-linux",
+          "SrcVersion": "2.39.3",
+          "SrcRelease": "9ubuntu6.7",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libbz2-1.0",
+          "Version": "1.0.8",
+          "Release": "5.1ubuntu0.1",
+          "SrcName": "bzip2",
+          "SrcVersion": "1.0.8",
+          "SrcRelease": "5.1ubuntu0.1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libc-bin",
+          "Version": "2.39",
+          "Release": "0ubuntu8.14",
+          "SrcName": "glibc",
+          "SrcVersion": "2.39",
+          "SrcRelease": "0ubuntu8.14",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libc6",
+          "Version": "2.39",
+          "Release": "0ubuntu8.14",
+          "SrcName": "glibc",
+          "SrcVersion": "2.39",
+          "SrcRelease": "0ubuntu8.14",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libcap-ng0",
+          "Version": "0.8.4",
+          "Release": "2build2",
+          "SrcName": "libcap-ng",
+          "SrcVersion": "0.8.4",
+          "SrcRelease": "2build2",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libcap2",
+          "Version": "2.66",
+          "Epoch": 1,
+          "Release": "5ubuntu2.4",
+          "SrcName": "libcap2",
+          "SrcVersion": "2.66",
+          "SrcEpoch": 1,
+          "SrcRelease": "5ubuntu2.4",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libcom-err2",
+          "Version": "1.47.0",
+          "Release": "2.4~exp1ubuntu4.1",
+          "SrcName": "e2fsprogs",
+          "SrcVersion": "1.47.0",
+          "SrcRelease": "2.4~exp1ubuntu4.1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libcrypt1",
+          "Version": "4.4.36",
+          "Epoch": 1,
+          "Release": "4build1",
+          "SrcName": "libxcrypt",
+          "SrcVersion": "4.4.36",
+          "SrcEpoch": 1,
+          "SrcRelease": "4build1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libdb5.3t64",
+          "Version": "5.3.28+dfsg2",
+          "Release": "7",
+          "SrcName": "db5.3",
+          "SrcVersion": "5.3.28+dfsg2",
+          "SrcRelease": "7",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libdebconfclient0",
+          "Version": "0.271ubuntu3",
+          "SrcName": "cdebconf",
+          "SrcVersion": "0.271ubuntu3",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libexpat1",
+          "Version": "2.6.1",
+          "Release": "2ubuntu0.10",
+          "SrcName": "expat",
+          "SrcVersion": "2.6.1",
+          "SrcRelease": "2ubuntu0.10",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libext2fs2t64",
+          "Version": "1.47.0",
+          "Release": "2.4~exp1ubuntu4.1",
+          "SrcName": "e2fsprogs",
+          "SrcVersion": "1.47.0",
+          "SrcRelease": "2.4~exp1ubuntu4.1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libffi8",
+          "Version": "3.4.6",
+          "Release": "1build1",
+          "SrcName": "libffi",
+          "SrcVersion": "3.4.6",
+          "SrcRelease": "1build1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libgcc-s1",
+          "Version": "14.2.0",
+          "Release": "4ubuntu2~24.04.2",
+          "SrcName": "gcc-14",
+          "SrcVersion": "14.2.0",
+          "SrcRelease": "4ubuntu2~24.04.2",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libgcrypt20",
+          "Version": "1.10.3",
+          "Release": "2ubuntu0.2",
+          "SrcName": "libgcrypt20",
+          "SrcVersion": "1.10.3",
+          "SrcRelease": "2ubuntu0.2",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libgmp10",
+          "Version": "6.3.0+dfsg",
+          "Epoch": 2,
+          "Release": "2ubuntu6.1",
+          "SrcName": "gmp",
+          "SrcVersion": "6.3.0+dfsg",
+          "SrcEpoch": 2,
+          "SrcRelease": "2ubuntu6.1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libgnutls30t64",
+          "Version": "3.8.3",
+          "Release": "1.1ubuntu3.6",
+          "SrcName": "gnutls28",
+          "SrcVersion": "3.8.3",
+          "SrcRelease": "1.1ubuntu3.6",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libgpg-error0",
+          "Version": "1.47",
+          "Release": "3build2.1",
+          "SrcName": "libgpg-error",
+          "SrcVersion": "1.47",
+          "SrcRelease": "3build2.1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libhogweed6t64",
+          "Version": "3.9.1",
+          "Release": "2.2build1.1",
+          "SrcName": "nettle",
+          "SrcVersion": "3.9.1",
+          "SrcRelease": "2.2build1.1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libidn2-0",
+          "Version": "2.3.7",
+          "Release": "2build1.1",
+          "SrcName": "libidn2",
+          "SrcVersion": "2.3.7",
+          "SrcRelease": "2build1.1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "liblz4-1",
+          "Version": "1.9.4",
+          "Release": "1build1.1",
+          "SrcName": "lz4",
+          "SrcVersion": "1.9.4",
+          "SrcRelease": "1build1.1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "liblzma5",
+          "Version": "5.6.1+really5.4.5",
+          "Release": "1ubuntu0.4",
+          "SrcName": "xz-utils",
+          "SrcVersion": "5.6.1+really5.4.5",
+          "SrcRelease": "1ubuntu0.4",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libmd0",
+          "Version": "1.1.0",
+          "Release": "2build1.1",
+          "SrcName": "libmd",
+          "SrcVersion": "1.1.0",
+          "SrcRelease": "2build1.1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libmount1",
+          "Version": "2.39.3",
+          "Release": "9ubuntu6.7",
+          "SrcName": "util-linux",
+          "SrcVersion": "2.39.3",
+          "SrcRelease": "9ubuntu6.7",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libncursesw6",
+          "Version": "6.4+20240113",
+          "Release": "1ubuntu2.2",
+          "SrcName": "ncurses",
+          "SrcVersion": "6.4+20240113",
+          "SrcRelease": "1ubuntu2.2",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libnettle8t64",
+          "Version": "3.9.1",
+          "Release": "2.2build1.1",
+          "SrcName": "nettle",
+          "SrcVersion": "3.9.1",
+          "SrcRelease": "2.2build1.1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libnpth0t64",
+          "Version": "1.6",
+          "Release": "3.1build1",
+          "SrcName": "npth",
+          "SrcVersion": "1.6",
+          "SrcRelease": "3.1build1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libp11-kit0",
+          "Version": "0.25.3",
+          "Release": "4ubuntu2.2",
+          "SrcName": "p11-kit",
+          "SrcVersion": "0.25.3",
+          "SrcRelease": "4ubuntu2.2",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libpam-modules",
+          "Version": "1.5.3",
+          "Release": "5ubuntu5.7",
+          "SrcName": "pam",
+          "SrcVersion": "1.5.3",
+          "SrcRelease": "5ubuntu5.7",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libpam-modules-bin",
+          "Version": "1.5.3",
+          "Release": "5ubuntu5.7",
+          "SrcName": "pam",
+          "SrcVersion": "1.5.3",
+          "SrcRelease": "5ubuntu5.7",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libpam-runtime",
+          "Version": "1.5.3",
+          "Release": "5ubuntu5.7",
+          "SrcName": "pam",
+          "SrcVersion": "1.5.3",
+          "SrcRelease": "5ubuntu5.7",
+          "Arch": "all"
+        },
+        {
+          "Name": "libpam0g",
+          "Version": "1.5.3",
+          "Release": "5ubuntu5.7",
+          "SrcName": "pam",
+          "SrcVersion": "1.5.3",
+          "SrcRelease": "5ubuntu5.7",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libpcre2-8-0",
+          "Version": "10.42",
+          "Release": "4ubuntu2.2",
+          "SrcName": "pcre2",
+          "SrcVersion": "10.42",
+          "SrcRelease": "4ubuntu2.2",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libproc2-0",
+          "Version": "4.0.4",
+          "Epoch": 2,
+          "Release": "4ubuntu3.3",
+          "SrcName": "procps",
+          "SrcVersion": "4.0.4",
+          "SrcEpoch": 2,
+          "SrcRelease": "4ubuntu3.3",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libpython3-stdlib",
+          "Version": "3.12.3",
+          "Release": "0ubuntu2.1",
+          "SrcName": "python3-defaults",
+          "SrcVersion": "3.12.3",
+          "SrcRelease": "0ubuntu2.1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libpython3.12-minimal",
+          "Version": "3.12.3",
+          "Release": "1ubuntu0.19",
+          "SrcName": "python3.12",
+          "SrcVersion": "3.12.3",
+          "SrcRelease": "1ubuntu0.19",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libpython3.12-stdlib",
+          "Version": "3.12.3",
+          "Release": "1ubuntu0.19",
+          "SrcName": "python3.12",
+          "SrcVersion": "3.12.3",
+          "SrcRelease": "1ubuntu0.19",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libreadline8t64",
+          "Version": "8.2",
+          "Release": "4build1",
+          "SrcName": "readline",
+          "SrcVersion": "8.2",
+          "SrcRelease": "4build1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libseccomp2",
+          "Version": "2.5.5",
+          "Release": "1ubuntu3.1",
+          "SrcName": "libseccomp",
+          "SrcVersion": "2.5.5",
+          "SrcRelease": "1ubuntu3.1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libselinux1",
+          "Version": "3.5",
+          "Release": "2ubuntu2.1",
+          "SrcName": "libselinux",
+          "SrcVersion": "3.5",
+          "SrcRelease": "2ubuntu2.1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libsemanage-common",
+          "Version": "3.5",
+          "Release": "1build5",
+          "SrcName": "libsemanage",
+          "SrcVersion": "3.5",
+          "SrcRelease": "1build5",
+          "Arch": "all"
+        },
+        {
+          "Name": "libsemanage2",
+          "Version": "3.5",
+          "Release": "1build5",
+          "SrcName": "libsemanage",
+          "SrcVersion": "3.5",
+          "SrcRelease": "1build5",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libsepol2",
+          "Version": "3.5",
+          "Release": "2build1",
+          "SrcName": "libsepol",
+          "SrcVersion": "3.5",
+          "SrcRelease": "2build1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libsmartcols1",
+          "Version": "2.39.3",
+          "Release": "9ubuntu6.7",
+          "SrcName": "util-linux",
+          "SrcVersion": "2.39.3",
+          "SrcRelease": "9ubuntu6.7",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libsqlite3-0",
+          "Version": "3.45.1",
+          "Release": "1ubuntu2.12",
+          "SrcName": "sqlite3",
+          "SrcVersion": "3.45.1",
+          "SrcRelease": "1ubuntu2.12",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libss2",
+          "Version": "1.47.0",
+          "Release": "2.4~exp1ubuntu4.1",
+          "SrcName": "e2fsprogs",
+          "SrcVersion": "1.47.0",
+          "SrcRelease": "2.4~exp1ubuntu4.1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libssl3t64",
+          "Version": "3.0.13",
+          "Release": "0ubuntu3.18",
+          "SrcName": "openssl",
+          "SrcVersion": "3.0.13",
+          "SrcRelease": "0ubuntu3.18",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libstdc++6",
+          "Version": "14.2.0",
+          "Release": "4ubuntu2~24.04.2",
+          "SrcName": "gcc-14",
+          "SrcVersion": "14.2.0",
+          "SrcRelease": "4ubuntu2~24.04.2",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libsystemd0",
+          "Version": "255.4",
+          "Release": "1ubuntu8.19",
+          "SrcName": "systemd",
+          "SrcVersion": "255.4",
+          "SrcRelease": "1ubuntu8.19",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libtasn1-6",
+          "Version": "4.19.0",
+          "Release": "3ubuntu0.24.04.2",
+          "SrcName": "libtasn1-6",
+          "SrcVersion": "4.19.0",
+          "SrcRelease": "3ubuntu0.24.04.2",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libtinfo6",
+          "Version": "6.4+20240113",
+          "Release": "1ubuntu2.2",
+          "SrcName": "ncurses",
+          "SrcVersion": "6.4+20240113",
+          "SrcRelease": "1ubuntu2.2",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libudev1",
+          "Version": "255.4",
+          "Release": "1ubuntu8.19",
+          "SrcName": "systemd",
+          "SrcVersion": "255.4",
+          "SrcRelease": "1ubuntu8.19",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libunistring5",
+          "Version": "1.1",
+          "Release": "2build1.1",
+          "SrcName": "libunistring",
+          "SrcVersion": "1.1",
+          "SrcRelease": "2build1.1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libuuid1",
+          "Version": "2.39.3",
+          "Release": "9ubuntu6.7",
+          "SrcName": "util-linux",
+          "SrcVersion": "2.39.3",
+          "SrcRelease": "9ubuntu6.7",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libxxhash0",
+          "Version": "0.8.2",
+          "Release": "2build1",
+          "SrcName": "xxhash",
+          "SrcVersion": "0.8.2",
+          "SrcRelease": "2build1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "libzstd1",
+          "Version": "1.5.5+dfsg2",
+          "Release": "2ubuntu0.1",
+          "SrcName": "libzstd",
+          "SrcVersion": "1.5.5+dfsg2",
+          "SrcRelease": "2ubuntu0.1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "login",
+          "Version": "4.13+dfsg1",
+          "Epoch": 1,
+          "Release": "4ubuntu3.4",
+          "SrcName": "shadow",
+          "SrcVersion": "4.13+dfsg1",
+          "SrcEpoch": 1,
+          "SrcRelease": "4ubuntu3.4",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "logsave",
+          "Version": "1.47.0",
+          "Release": "2.4~exp1ubuntu4.1",
+          "SrcName": "e2fsprogs",
+          "SrcVersion": "1.47.0",
+          "SrcRelease": "2.4~exp1ubuntu4.1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "mawk",
+          "Version": "1.3.4.20240123",
+          "Release": "1build1",
+          "SrcName": "mawk",
+          "SrcVersion": "1.3.4.20240123",
+          "SrcRelease": "1build1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "media-types",
+          "Version": "10.1.0",
+          "SrcName": "media-types",
+          "SrcVersion": "10.1.0",
+          "Arch": "all"
+        },
+        {
+          "Name": "mount",
+          "Version": "2.39.3",
+          "Release": "9ubuntu6.7",
+          "SrcName": "util-linux",
+          "SrcVersion": "2.39.3",
+          "SrcRelease": "9ubuntu6.7",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "ncurses-base",
+          "Version": "6.4+20240113",
+          "Release": "1ubuntu2.2",
+          "SrcName": "ncurses",
+          "SrcVersion": "6.4+20240113",
+          "SrcRelease": "1ubuntu2.2",
+          "Arch": "all"
+        },
+        {
+          "Name": "ncurses-bin",
+          "Version": "6.4+20240113",
+          "Release": "1ubuntu2.2",
+          "SrcName": "ncurses",
+          "SrcVersion": "6.4+20240113",
+          "SrcRelease": "1ubuntu2.2",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "netbase",
+          "Version": "6.4",
+          "SrcName": "netbase",
+          "SrcVersion": "6.4",
+          "Arch": "all"
+        },
+        {
+          "Name": "openssl",
+          "Version": "3.0.13",
+          "Release": "0ubuntu3.18",
+          "SrcName": "openssl",
+          "SrcVersion": "3.0.13",
+          "SrcRelease": "0ubuntu3.18",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "passwd",
+          "Version": "4.13+dfsg1",
+          "Epoch": 1,
+          "Release": "4ubuntu3.4",
+          "SrcName": "shadow",
+          "SrcVersion": "4.13+dfsg1",
+          "SrcEpoch": 1,
+          "SrcRelease": "4ubuntu3.4",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "perl-base",
+          "Version": "5.38.2",
+          "Release": "3.2ubuntu0.9",
+          "SrcName": "perl",
+          "SrcVersion": "5.38.2",
+          "SrcRelease": "3.2ubuntu0.9",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "procps",
+          "Version": "4.0.4",
+          "Epoch": 2,
+          "Release": "4ubuntu3.3",
+          "SrcName": "procps",
+          "SrcVersion": "4.0.4",
+          "SrcEpoch": 2,
+          "SrcRelease": "4ubuntu3.3",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "python3",
+          "Version": "3.12.3",
+          "Release": "0ubuntu2.1",
+          "SrcName": "python3-defaults",
+          "SrcVersion": "3.12.3",
+          "SrcRelease": "0ubuntu2.1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "python3-minimal",
+          "Version": "3.12.3",
+          "Release": "0ubuntu2.1",
+          "SrcName": "python3-defaults",
+          "SrcVersion": "3.12.3",
+          "SrcRelease": "0ubuntu2.1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "python3.12",
+          "Version": "3.12.3",
+          "Release": "1ubuntu0.19",
+          "SrcName": "python3.12",
+          "SrcVersion": "3.12.3",
+          "SrcRelease": "1ubuntu0.19",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "python3.12-minimal",
+          "Version": "3.12.3",
+          "Release": "1ubuntu0.19",
+          "SrcName": "python3.12",
+          "SrcVersion": "3.12.3",
+          "SrcRelease": "1ubuntu0.19",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "readline-common",
+          "Version": "8.2",
+          "Release": "4build1",
+          "SrcName": "readline",
+          "SrcVersion": "8.2",
+          "SrcRelease": "4build1",
+          "Arch": "all"
+        },
+        {
+          "Name": "sed",
+          "Version": "4.9",
+          "Release": "2ubuntu0.24.04.1",
+          "SrcName": "sed",
+          "SrcVersion": "4.9",
+          "SrcRelease": "2ubuntu0.24.04.1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "sensible-utils",
+          "Version": "0.0.22",
+          "SrcName": "sensible-utils",
+          "SrcVersion": "0.0.22",
+          "Arch": "all"
+        },
+        {
+          "Name": "sysvinit-utils",
+          "Version": "3.08",
+          "Release": "6ubuntu3",
+          "SrcName": "sysvinit",
+          "SrcVersion": "3.08",
+          "SrcRelease": "6ubuntu3",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "tar",
+          "Version": "1.35+dfsg",
+          "Release": "3ubuntu0.5",
+          "SrcName": "tar",
+          "SrcVersion": "1.35+dfsg",
+          "SrcRelease": "3ubuntu0.5",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "tzdata",
+          "Version": "2026f",
+          "Release": "0ubuntu0.24.04.1",
+          "SrcName": "tzdata",
+          "SrcVersion": "2026f",
+          "SrcRelease": "0ubuntu0.24.04.1",
+          "Arch": "all"
+        },
+        {
+          "Name": "ubuntu-keyring",
+          "Version": "2023.11.28.1",
+          "SrcName": "ubuntu-keyring",
+          "SrcVersion": "2023.11.28.1",
+          "Arch": "all"
+        },
+        {
+          "Name": "unminimize",
+          "Version": "0.2.1",
+          "SrcName": "unminimize",
+          "SrcVersion": "0.2.1",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "util-linux",
+          "Version": "2.39.3",
+          "Release": "9ubuntu6.7",
+          "SrcName": "util-linux",
+          "SrcVersion": "2.39.3",
+          "SrcRelease": "9ubuntu6.7",
+          "Arch": "arm64"
+        },
+        {
+          "Name": "zlib1g",
+          "Version": "1.3.dfsg",
+          "Epoch": 1,
+          "Release": "3.1ubuntu2.3",
+          "SrcName": "zlib",
+          "SrcVersion": "1.3.dfsg",
+          "SrcEpoch": 1,
+          "SrcRelease": "3.1ubuntu2.3",
+          "Arch": "arm64"
+        }
+      ],
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2026-102473",
+          "PkgName": "dash",
+          "InstalledVersion": "0.5.12-6ubuntu5",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "redhat": 2,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-102473"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-102474",
+          "PkgName": "dash",
+          "InstalledVersion": "0.5.12-6ubuntu5",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "redhat": 2,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-102474"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-114690",
+          "PkgName": "gcc-14-base",
+          "InstalledVersion": "14.2.0-4ubuntu2~24.04.2",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "alma": 2,
+            "azure": 2,
+            "oracle-oval": 2,
+            "redhat": 2,
+            "rocky": 2,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-114690"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-114691",
+          "PkgName": "gcc-14-base",
+          "InstalledVersion": "14.2.0-4ubuntu2~24.04.2",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "alma": 2,
+            "azure": 2,
+            "oracle-oval": 2,
+            "redhat": 2,
+            "rocky": 2,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-114691"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-115455",
+          "PkgName": "gcc-14-base",
+          "InstalledVersion": "14.2.0-4ubuntu2~24.04.2",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "alma": 2,
+            "azure": 2,
+            "oracle-oval": 2,
+            "redhat": 2,
+            "rocky": 2,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-115455"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-115456",
+          "PkgName": "gcc-14-base",
+          "InstalledVersion": "14.2.0-4ubuntu2~24.04.2",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "alma": 2,
+            "azure": 1,
+            "oracle-oval": 2,
+            "redhat": 1,
+            "rocky": 2,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-115456"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-125709",
+          "PkgName": "gcc-14-base",
+          "InstalledVersion": "14.2.0-4ubuntu2~24.04.2",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "redhat": 2,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-125709"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-105712",
+          "PkgName": "gpgv",
+          "InstalledVersion": "2.4.4-2ubuntu17.7",
+          "Severity": "LOW",
+          "Status": "affected",
+          "VendorSeverity": {
+            "alma": 1,
+            "julia": 1,
+            "oracle-oval": 1,
+            "redhat": 1,
+            "rocky": 1,
+            "ubuntu": 1
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-105712"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-114690",
+          "PkgName": "libatomic1",
+          "InstalledVersion": "14.2.0-4ubuntu2~24.04.2",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "alma": 2,
+            "azure": 2,
+            "oracle-oval": 2,
+            "redhat": 2,
+            "rocky": 2,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-114690"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-114691",
+          "PkgName": "libatomic1",
+          "InstalledVersion": "14.2.0-4ubuntu2~24.04.2",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "alma": 2,
+            "azure": 2,
+            "oracle-oval": 2,
+            "redhat": 2,
+            "rocky": 2,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-114691"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-115455",
+          "PkgName": "libatomic1",
+          "InstalledVersion": "14.2.0-4ubuntu2~24.04.2",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "alma": 2,
+            "azure": 2,
+            "oracle-oval": 2,
+            "redhat": 2,
+            "rocky": 2,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-115455"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-115456",
+          "PkgName": "libatomic1",
+          "InstalledVersion": "14.2.0-4ubuntu2~24.04.2",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "alma": 2,
+            "azure": 1,
+            "oracle-oval": 2,
+            "redhat": 1,
+            "rocky": 2,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-115456"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-125709",
+          "PkgName": "libatomic1",
+          "InstalledVersion": "14.2.0-4ubuntu2~24.04.2",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "redhat": 2,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-125709"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-121757",
+          "PkgName": "libc-bin",
+          "InstalledVersion": "2.39-0ubuntu8.14",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "redhat": 2,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-121757"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-145112",
+          "PkgName": "libc-bin",
+          "InstalledVersion": "2.39-0ubuntu8.14",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-145112"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-121757",
+          "PkgName": "libc6",
+          "InstalledVersion": "2.39-0ubuntu8.14",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "redhat": 2,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-121757"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-145112",
+          "PkgName": "libc6",
+          "InstalledVersion": "2.39-0ubuntu8.14",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-145112"
+        },
+        {
+          "VulnerabilityID": "CVE-2025-66382",
+          "PkgName": "libexpat1",
+          "InstalledVersion": "2.6.1-2ubuntu0.10",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "azure": 1,
+            "julia": 2,
+            "nvd": 2,
+            "redhat": 1,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2025-66382"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-114690",
+          "PkgName": "libgcc-s1",
+          "InstalledVersion": "14.2.0-4ubuntu2~24.04.2",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "alma": 2,
+            "azure": 2,
+            "oracle-oval": 2,
+            "redhat": 2,
+            "rocky": 2,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-114690"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-114691",
+          "PkgName": "libgcc-s1",
+          "InstalledVersion": "14.2.0-4ubuntu2~24.04.2",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "alma": 2,
+            "azure": 2,
+            "oracle-oval": 2,
+            "redhat": 2,
+            "rocky": 2,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-114691"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-115455",
+          "PkgName": "libgcc-s1",
+          "InstalledVersion": "14.2.0-4ubuntu2~24.04.2",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "alma": 2,
+            "azure": 2,
+            "oracle-oval": 2,
+            "redhat": 2,
+            "rocky": 2,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-115455"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-115456",
+          "PkgName": "libgcc-s1",
+          "InstalledVersion": "14.2.0-4ubuntu2~24.04.2",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "alma": 2,
+            "azure": 1,
+            "oracle-oval": 2,
+            "redhat": 1,
+            "rocky": 2,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-115456"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-125709",
+          "PkgName": "libgcc-s1",
+          "InstalledVersion": "14.2.0-4ubuntu2~24.04.2",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "redhat": 2,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-125709"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-127039",
+          "PkgName": "libgnutls30t64",
+          "InstalledVersion": "3.8.3-1.1ubuntu3.6",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "azure": 2,
+            "oracle-oval": 2,
+            "photon": 2,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-127039"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-127040",
+          "PkgName": "libgnutls30t64",
+          "InstalledVersion": "3.8.3-1.1ubuntu3.6",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "azure": 2,
+            "oracle-oval": 2,
+            "photon": 2,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-127040"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-67693",
+          "PkgName": "libgnutls30t64",
+          "InstalledVersion": "3.8.3-1.1ubuntu3.6",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "redhat": 1,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-67693"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-88647",
+          "PkgName": "libgnutls30t64",
+          "InstalledVersion": "3.8.3-1.1ubuntu3.6",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "azure": 3,
+            "redhat": 2,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-88647"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-88648",
+          "PkgName": "libgnutls30t64",
+          "InstalledVersion": "3.8.3-1.1ubuntu3.6",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "azure": 2,
+            "redhat": 1,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-88648"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-95184",
+          "PkgName": "libgnutls30t64",
+          "InstalledVersion": "3.8.3-1.1ubuntu3.6",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "azure": 3,
+            "redhat": 2,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-95184"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-95210",
+          "PkgName": "libgnutls30t64",
+          "InstalledVersion": "3.8.3-1.1ubuntu3.6",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "azure": 1,
+            "redhat": 2,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-95210"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-145576",
+          "PkgName": "libsqlite3-0",
+          "InstalledVersion": "3.45.1-1ubuntu2.12",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "bitnami": 2,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-145576"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-145577",
+          "PkgName": "libsqlite3-0",
+          "InstalledVersion": "3.45.1-1ubuntu2.12",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "amazon": 3,
+            "bitnami": 1,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-145577"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-154739",
+          "PkgName": "libsqlite3-0",
+          "InstalledVersion": "3.45.1-1ubuntu2.12",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "alma": 3,
+            "bitnami": 3,
+            "oracle-oval": 3,
+            "redhat": 3,
+            "rocky": 3,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-154739"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-154740",
+          "PkgName": "libsqlite3-0",
+          "InstalledVersion": "3.45.1-1ubuntu2.12",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "alma": 3,
+            "bitnami": 3,
+            "oracle-oval": 3,
+            "redhat": 3,
+            "rocky": 3,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-154740"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-120666",
+          "PkgName": "libssl3t64",
+          "InstalledVersion": "3.0.13-0ubuntu3.18",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "redhat": 1,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-120666"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-121481",
+          "PkgName": "libssl3t64",
+          "InstalledVersion": "3.0.13-0ubuntu3.18",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "redhat": 1,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-121481"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-95690",
+          "PkgName": "libssl3t64",
+          "InstalledVersion": "3.0.13-0ubuntu3.18",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "alma": 3,
+            "julia": 2,
+            "oracle-oval": 3,
+            "redhat": 2,
+            "rocky": 3,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-95690"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-114690",
+          "PkgName": "libstdc++6",
+          "InstalledVersion": "14.2.0-4ubuntu2~24.04.2",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "alma": 2,
+            "azure": 2,
+            "oracle-oval": 2,
+            "redhat": 2,
+            "rocky": 2,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-114690"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-114691",
+          "PkgName": "libstdc++6",
+          "InstalledVersion": "14.2.0-4ubuntu2~24.04.2",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "alma": 2,
+            "azure": 2,
+            "oracle-oval": 2,
+            "redhat": 2,
+            "rocky": 2,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-114691"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-115455",
+          "PkgName": "libstdc++6",
+          "InstalledVersion": "14.2.0-4ubuntu2~24.04.2",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "alma": 2,
+            "azure": 2,
+            "oracle-oval": 2,
+            "redhat": 2,
+            "rocky": 2,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-115455"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-115456",
+          "PkgName": "libstdc++6",
+          "InstalledVersion": "14.2.0-4ubuntu2~24.04.2",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "alma": 2,
+            "azure": 1,
+            "oracle-oval": 2,
+            "redhat": 1,
+            "rocky": 2,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-115456"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-125709",
+          "PkgName": "libstdc++6",
+          "InstalledVersion": "14.2.0-4ubuntu2~24.04.2",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "redhat": 2,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-125709"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-40228",
+          "PkgName": "libsystemd0",
+          "InstalledVersion": "255.4-1ubuntu8.19",
+          "Severity": "LOW",
+          "Status": "affected",
+          "VendorSeverity": {
+            "nvd": 1,
+            "redhat": 1,
+            "ubuntu": 1
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-40228"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-40228",
+          "PkgName": "libudev1",
+          "InstalledVersion": "255.4-1ubuntu8.19",
+          "Severity": "LOW",
+          "Status": "affected",
+          "VendorSeverity": {
+            "nvd": 1,
+            "redhat": 1,
+            "ubuntu": 1
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-40228"
+        },
+        {
+          "VulnerabilityID": "CVE-2024-56433",
+          "PkgName": "login",
+          "InstalledVersion": "1:4.13+dfsg1-4ubuntu3.4",
+          "Severity": "LOW",
+          "Status": "affected",
+          "VendorSeverity": {
+            "alma": 1,
+            "azure": 1,
+            "oracle-oval": 1,
+            "redhat": 1,
+            "rocky": 1,
+            "ubuntu": 1
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2024-56433"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-120666",
+          "PkgName": "openssl",
+          "InstalledVersion": "3.0.13-0ubuntu3.18",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "redhat": 1,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-120666"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-121481",
+          "PkgName": "openssl",
+          "InstalledVersion": "3.0.13-0ubuntu3.18",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "redhat": 1,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-121481"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-95690",
+          "PkgName": "openssl",
+          "InstalledVersion": "3.0.13-0ubuntu3.18",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "alma": 3,
+            "julia": 2,
+            "oracle-oval": 3,
+            "redhat": 2,
+            "rocky": 3,
+            "ubuntu": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-95690"
+        },
+        {
+          "VulnerabilityID": "CVE-2024-56433",
+          "PkgName": "passwd",
+          "InstalledVersion": "1:4.13+dfsg1-4ubuntu3.4",
+          "Severity": "LOW",
+          "Status": "affected",
+          "VendorSeverity": {
+            "alma": 1,
+            "azure": 1,
+            "oracle-oval": 1,
+            "redhat": 1,
+            "rocky": 1,
+            "ubuntu": 1
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2024-56433"
+        }
+      ]
+    },
+    {
+      "Class": "lang-pkgs",
+      "Type": "node-pkg",
+      "Target": "Node.js",
+      "Packages": [
+        {
+          "Name": "@hexagon/base64",
+          "Version": "1.1.28"
+        },
+        {
+          "Name": "@levischuck/tiny-cbor",
+          "Version": "0.2.13"
+        },
+        {
+          "Name": "@peculiar/asn1-android",
+          "Version": "2.11.1"
+        },
+        {
+          "Name": "@peculiar/asn1-cms",
+          "Version": "2.11.1"
+        },
+        {
+          "Name": "@peculiar/asn1-csr",
+          "Version": "2.11.1"
+        },
+        {
+          "Name": "@peculiar/asn1-ecc",
+          "Version": "2.11.1"
+        },
+        {
+          "Name": "@peculiar/asn1-pfx",
+          "Version": "2.11.1"
+        },
+        {
+          "Name": "@peculiar/asn1-pkcs8",
+          "Version": "2.11.1"
+        },
+        {
+          "Name": "@peculiar/asn1-pkcs9",
+          "Version": "2.11.1"
+        },
+        {
+          "Name": "@peculiar/asn1-rsa",
+          "Version": "2.11.1"
+        },
+        {
+          "Name": "@peculiar/asn1-schema",
+          "Version": "2.11.1"
+        },
+        {
+          "Name": "@peculiar/asn1-x509",
+          "Version": "2.11.1"
+        },
+        {
+          "Name": "@peculiar/asn1-x509-attr",
+          "Version": "2.11.1"
+        },
+        {
+          "Name": "@peculiar/utils",
+          "Version": "2.0.3"
+        },
+        {
+          "Name": "@peculiar/x509",
+          "Version": "1.14.3"
+        },
+        {
+          "Name": "@simplewebauthn/server",
+          "Version": "13.3.3"
+        },
+        {
+          "Name": "asn1js",
+          "Version": "3.1.0"
+        },
+        {
+          "Name": "nexus-titan",
+          "Version": "0.3.0-alpha.7"
+        },
+        {
+          "Name": "pg",
+          "Version": "8.16.3"
+        },
+        {
+          "Name": "pg-cloudflare",
+          "Version": "1.4.1"
+        },
+        {
+          "Name": "pg-connection-string",
+          "Version": "2.14.1"
+        },
+        {
+          "Name": "pg-int8",
+          "Version": "1.0.1"
+        },
+        {
+          "Name": "pg-pool",
+          "Version": "3.14.0"
+        },
+        {
+          "Name": "pg-protocol",
+          "Version": "1.16.1"
+        },
+        {
+          "Name": "pg-types",
+          "Version": "2.2.0"
+        },
+        {
+          "Name": "pgpass",
+          "Version": "1.0.5"
+        },
+        {
+          "Name": "postgres-array",
+          "Version": "2.0.0"
+        },
+        {
+          "Name": "postgres-bytea",
+          "Version": "1.0.1"
+        },
+        {
+          "Name": "postgres-date",
+          "Version": "1.0.7"
+        },
+        {
+          "Name": "postgres-interval",
+          "Version": "1.2.0"
+        },
+        {
+          "Name": "pvtsutils",
+          "Version": "1.3.6"
+        },
+        {
+          "Name": "pvutils",
+          "Version": "1.2.0"
+        },
+        {
+          "Name": "reflect-metadata",
+          "Version": "0.2.2"
+        },
+        {
+          "Name": "split2",
+          "Version": "4.2.0"
+        },
+        {
+          "Name": "tslib",
+          "Version": "1.14.1"
+        },
+        {
+          "Name": "tslib",
+          "Version": "2.9.1"
+        },
+        {
+          "Name": "tsyringe",
+          "Version": "4.10.0"
+        },
+        {
+          "Name": "xtend",
+          "Version": "4.0.2"
+        }
+      ],
+      "Vulnerabilities": []
+    },
+    {
+      "Class": "lang-pkgs",
+      "Type": "python-pkg",
+      "Target": "Python",
+      "Packages": [
+        {
+          "Name": "numpy",
+          "Version": "2.3.5"
+        },
+        {
+          "Name": "pillow",
+          "Version": "13.0.0"
+        }
+      ],
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2026-137940",
+          "PkgName": "pillow",
+          "InstalledVersion": "13.0.0",
+          "Severity": "MEDIUM",
+          "Status": "affected",
+          "VendorSeverity": {
+            "ghsa": 2,
+            "redhat": 2
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-137940"
+        }
+      ]
+    }
+  ],
+  "sourceSha256": "84e3086b24df392ece00dcc27ae841dd301a4d7cb12ca17c49359119dc7cd34c",
+  "scope": "Safe projection of supplied raw Mac report; all packages and findings retained in gate-relevant fields. Raw report remains with operator."
+}

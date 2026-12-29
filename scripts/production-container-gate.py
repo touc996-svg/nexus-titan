@@ -25,6 +25,35 @@ def require(condition, message):
 def pair(p):
     return (p['name'].lower(), p['version'])
 
+def scanner_pair(p, kind):
+    """Trivy's dpkg analyzer may emit upstream, epoch and revision separately.
+    Reconstruct the precise installed version; never match on name alone.
+    Node/Python versions are deliberately left untouched.
+    """
+    name, version = p['Name'], p['Version']
+    require(isinstance(name,str) and name and isinstance(version,str) and version and not any(c.isspace() for c in version), 'Invalid scanner package identity')
+    if kind == 'ubuntu':
+        epoch, release = p.get('Epoch',0), p.get('Release','')
+        require(type(epoch) is int and epoch >= 0, 'Invalid Debian epoch')
+        require(isinstance(release,str) and (not release or re.fullmatch(r'[a-zA-Z0-9.+~]+',release)), 'Invalid Debian revision')
+        if epoch:
+            version = str(epoch)+':'+version
+        if release:
+            version += '-'+release
+    return name.lower(), version
+
+
+# Canonical USN-9815-1 / OSV USN-9815-1 explicitly names both the CVE and
+# Noble fixed binary version. Require exact installed/scanned version plus
+# absence of the CVE, with full coverage. Unknown newer versions retain the
+# explicit hold until their vendor lineage is reviewed.
+REVIEWED_FIXES = {
+    'CVE-2026-91094': {'package':'dpkg','version':'1.22.6ubuntu6.7',
+                     'advisory':'https://ubuntu.com/security/notices/USN-9815-1',
+                     'corroboration':'https://osv.dev/vulnerability/USN-9815-1'},
+}
+
+
 def evaluate(report, inv, old, expected):
     base = runpy.run_path('scripts/vulnerability-gate.py')['evaluate'](report, expected)
     require(re.fullmatch('sha256:[0-9a-f]{64}', expected), 'Invalid image ID')
@@ -41,7 +70,7 @@ def evaluate(report, inv, old, expected):
     require({p['name'].lower() for p in required['python-pkg']} == {'numpy','pillow'}, 'Incomplete Python inventory')
     coverage = {}
     for kind, packages in required.items():
-        detected = {(p['Name'].lower(),p['Version']) for result in report['Results'] if result['Type']==kind for p in result.get('Packages',[])}
+        detected = {scanner_pair(p,kind) for result in report['Results'] if result['Type']==kind for p in result.get('Packages',[])}
         # Every actual installed OS package/version must appear in the scan.
         missing = sorted({pair(p) for p in packages}-detected)
         coverage[kind]={'runtimePackages':len(packages),'scannerPackages':len(detected),'missing':missing}
@@ -62,16 +91,23 @@ def evaluate(report, inv, old, expected):
             if cid in previous or any(isinstance(x,int) and x >= 3 for x in vendor.values()):
                 if v['Severity'] not in ('HIGH','CRITICAL'):
                     additional.append(row)
-    installed = {p['name'] for p in required['ubuntu']}
+    installed_versions = {pair(p) for p in required['ubuntu']}
+    installed = {name for name,_ in installed_versions}
+    verified_fixes = []
+    for cid, fix in REVIEWED_FIXES.items():
+        if not errors and not current.get(cid) and (fix['package'],fix['version']) in installed_versions:
+            # A complete scanner identity match is already required above.
+            verified_fixes.append(dict(id=cid, **fix, evidence='exact runtime and scanner package version; CVE absent in actual report'))
+    cleared = {f['id'] for f in verified_fixes}
     vendor_holds = [dict(id=cid, **data, installed=sorted(installed.intersection(data['packages'])), advisory='https://ubuntu.com/security/'+cid)
-                    for cid,data in HOLDS.items() if installed.intersection(data['packages'])]
+                    for cid,data in HOLDS.items() if installed.intersection(data['packages']) and cid not in cleared]
     comparison = [{'id':cid,'priorFindings':sum(v['VulnerabilityID']==cid for v in prior),
                    'candidateFindings':current[cid],
-                   'status':'reported' if current[cid] else 'not_reported_not_independently_proven_fixed'} for cid in sorted(previous)]
+                   'status':'reported' if current[cid] else ('vendor_fixed_version_verified' if cid in cleared else 'not_reported_not_independently_proven_fixed')} for cid in sorted(previous)]
     return {**base,'originalTrivyGatePassed':base['passed'],'coverage':coverage,'coverageErrors':errors,
             'previousHigh':78,'previousUniqueCVEs':26,'baselineImageId':old['summary']['imageId'],
             'historicalComparison':comparison,'additionalSeverityOrHistoricalBlocks':additional,
-            'vendorHolds':vendor_holds,'passed':base['passed'] and not errors and not additional and not vendor_holds,
+            'vendorHolds':vendor_holds,'vendorFixesVerified':verified_fixes,'passed':base['passed'] and not errors and not additional and not vendor_holds,
             'productionReady':False,
             'scope':'Unfiltered actual image scan, runtime coverage, historical CVE continuity and reviewed vendor holds; not independent production acceptance.'}
 

@@ -15,6 +15,7 @@ optional() {
     check "$1" "$2"
   fi
 }
+check dpkg 1.22.6ubuntu6.7                # USN-9815-1
 check util-linux 2.39.3-9ubuntu6.7        # USN-9444-1
 check libexpat1 2.6.1-2ubuntu0.8        # USN-9276-1
 check libsqlite3-0 3.45.1-1ubuntu2.12    # USN-9259-2

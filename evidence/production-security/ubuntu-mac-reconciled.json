@@ -1,0 +1,332 @@
+{
+  "imageId": "sha256:fe79dcf7352ff2e64dc25a6e4df6f4c2f95de674ae334172b0780d43faf10d72",
+  "createdAt": "2026-12-28T15:01:01.032207-05:00",
+  "severityCounts": {
+    "MEDIUM": 45,
+    "LOW": 5
+  },
+  "blockingComponents": {},
+  "passed": false,
+  "scope": "Unfiltered actual image scan, runtime coverage, historical CVE continuity and reviewed vendor holds; not independent production acceptance.",
+  "originalTrivyGatePassed": true,
+  "coverage": {
+    "ubuntu": {
+      "runtimePackages": 109,
+      "scannerPackages": 109,
+      "missing": []
+    },
+    "node-pkg": {
+      "runtimePackages": 2,
+      "scannerPackages": 38,
+      "missing": []
+    },
+    "python-pkg": {
+      "runtimePackages": 2,
+      "scannerPackages": 2,
+      "missing": []
+    }
+  },
+  "coverageErrors": [],
+  "previousHigh": 78,
+  "previousUniqueCVEs": 26,
+  "baselineImageId": "sha256:4c9ec533213efab23817f671a0a71bf9e601616192ca797fde3bb4dc793fd5d5",
+  "historicalComparison": [
+    {
+      "id": "CVE-2025-69720",
+      "priorFindings": 4,
+      "candidateFindings": [],
+      "status": "not_reported_not_independently_proven_fixed"
+    },
+    {
+      "id": "CVE-2026-113351",
+      "priorFindings": 1,
+      "candidateFindings": [],
+      "status": "not_reported_not_independently_proven_fixed"
+    },
+    {
+      "id": "CVE-2026-115506",
+      "priorFindings": 1,
+      "candidateFindings": [],
+      "status": "not_reported_not_independently_proven_fixed"
+    },
+    {
+      "id": "CVE-2026-117610",
+      "priorFindings": 1,
+      "candidateFindings": [],
+      "status": "not_reported_not_independently_proven_fixed"
+    },
+    {
+      "id": "CVE-2026-118370",
+      "priorFindings": 1,
+      "candidateFindings": [],
+      "status": "not_reported_not_independently_proven_fixed"
+    },
+    {
+      "id": "CVE-2026-119373",
+      "priorFindings": 1,
+      "candidateFindings": [],
+      "status": "not_reported_not_independently_proven_fixed"
+    },
+    {
+      "id": "CVE-2026-119374",
+      "priorFindings": 1,
+      "candidateFindings": [],
+      "status": "not_reported_not_independently_proven_fixed"
+    },
+    {
+      "id": "CVE-2026-119379",
+      "priorFindings": 1,
+      "candidateFindings": [],
+      "status": "not_reported_not_independently_proven_fixed"
+    },
+    {
+      "id": "CVE-2026-119586",
+      "priorFindings": 1,
+      "candidateFindings": [],
+      "status": "not_reported_not_independently_proven_fixed"
+    },
+    {
+      "id": "CVE-2026-137992",
+      "priorFindings": 1,
+      "candidateFindings": [],
+      "status": "not_reported_not_independently_proven_fixed"
+    },
+    {
+      "id": "CVE-2026-146838",
+      "priorFindings": 2,
+      "candidateFindings": [],
+      "status": "not_reported_not_independently_proven_fixed"
+    },
+    {
+      "id": "CVE-2026-15308",
+      "priorFindings": 4,
+      "candidateFindings": [],
+      "status": "not_reported_not_independently_proven_fixed"
+    },
+    {
+      "id": "CVE-2026-154739",
+      "priorFindings": 1,
+      "candidateFindings": [
+        {
+          "id": "CVE-2026-154739",
+          "package": "libsqlite3-0",
+          "installedVersion": "3.45.1-1ubuntu2.12",
+          "severity": "MEDIUM",
+          "fixedVersion": "",
+          "status": "affected"
+        }
+      ],
+      "status": "reported"
+    },
+    {
+      "id": "CVE-2026-154740",
+      "priorFindings": 1,
+      "candidateFindings": [
+        {
+          "id": "CVE-2026-154740",
+          "package": "libsqlite3-0",
+          "installedVersion": "3.45.1-1ubuntu2.12",
+          "severity": "MEDIUM",
+          "fixedVersion": "",
+          "status": "affected"
+        }
+      ],
+      "status": "reported"
+    },
+    {
+      "id": "CVE-2026-16742",
+      "priorFindings": 2,
+      "candidateFindings": [],
+      "status": "not_reported_not_independently_proven_fixed"
+    },
+    {
+      "id": "CVE-2026-19445",
+      "priorFindings": 4,
+      "candidateFindings": [],
+      "status": "not_reported_not_independently_proven_fixed"
+    },
+    {
+      "id": "CVE-2026-19553",
+      "priorFindings": 4,
+      "candidateFindings": [],
+      "status": "not_reported_not_independently_proven_fixed"
+    },
+    {
+      "id": "CVE-2026-54369",
+      "priorFindings": 1,
+      "candidateFindings": [],
+      "status": "not_reported_not_independently_proven_fixed"
+    },
+    {
+      "id": "CVE-2026-7210",
+      "priorFindings": 4,
+      "candidateFindings": [],
+      "status": "not_reported_not_independently_proven_fixed"
+    },
+    {
+      "id": "CVE-2026-76642",
+      "priorFindings": 9,
+      "candidateFindings": [],
+      "status": "not_reported_not_independently_proven_fixed"
+    },
+    {
+      "id": "CVE-2026-78408",
+      "priorFindings": 9,
+      "candidateFindings": [],
+      "status": "not_reported_not_independently_proven_fixed"
+    },
+    {
+      "id": "CVE-2026-78409",
+      "priorFindings": 9,
+      "candidateFindings": [],
+      "status": "not_reported_not_independently_proven_fixed"
+    },
+    {
+      "id": "CVE-2026-78410",
+      "priorFindings": 9,
+      "candidateFindings": [],
+      "status": "not_reported_not_independently_proven_fixed"
+    },
+    {
+      "id": "CVE-2026-82049",
+      "priorFindings": 4,
+      "candidateFindings": [],
+      "status": "not_reported_not_independently_proven_fixed"
+    },
+    {
+      "id": "CVE-2026-91094",
+      "priorFindings": 1,
+      "candidateFindings": [],
+      "status": "vendor_fixed_version_verified"
+    },
+    {
+      "id": "CVE-2026-9538",
+      "priorFindings": 1,
+      "candidateFindings": [],
+      "status": "not_reported_not_independently_proven_fixed"
+    }
+  ],
+  "additionalSeverityOrHistoricalBlocks": [
+    {
+      "id": "CVE-2026-88647",
+      "package": "libgnutls30t64",
+      "installedVersion": "3.8.3-1.1ubuntu3.6",
+      "severity": "MEDIUM",
+      "fixedVersion": "",
+      "status": "affected"
+    },
+    {
+      "id": "CVE-2026-95184",
+      "package": "libgnutls30t64",
+      "installedVersion": "3.8.3-1.1ubuntu3.6",
+      "severity": "MEDIUM",
+      "fixedVersion": "",
+      "status": "affected"
+    },
+    {
+      "id": "CVE-2026-145577",
+      "package": "libsqlite3-0",
+      "installedVersion": "3.45.1-1ubuntu2.12",
+      "severity": "MEDIUM",
+      "fixedVersion": "",
+      "status": "affected"
+    },
+    {
+      "id": "CVE-2026-154739",
+      "package": "libsqlite3-0",
+      "installedVersion": "3.45.1-1ubuntu2.12",
+      "severity": "MEDIUM",
+      "fixedVersion": "",
+      "status": "affected"
+    },
+    {
+      "id": "CVE-2026-154740",
+      "package": "libsqlite3-0",
+      "installedVersion": "3.45.1-1ubuntu2.12",
+      "severity": "MEDIUM",
+      "fixedVersion": "",
+      "status": "affected"
+    },
+    {
+      "id": "CVE-2026-95690",
+      "package": "libssl3t64",
+      "installedVersion": "3.0.13-0ubuntu3.18",
+      "severity": "MEDIUM",
+      "fixedVersion": "",
+      "status": "affected"
+    },
+    {
+      "id": "CVE-2026-95690",
+      "package": "openssl",
+      "installedVersion": "3.0.13-0ubuntu3.18",
+      "severity": "MEDIUM",
+      "fixedVersion": "",
+      "status": "affected"
+    }
+  ],
+  "vendorHolds": [
+    {
+      "id": "CVE-2026-78410",
+      "source": "util-linux",
+      "packages": [
+        "util-linux",
+        "mount",
+        "libmount1"
+      ],
+      "status": "vendor ignored, changes too intrusive",
+      "installed": [
+        "libmount1",
+        "mount",
+        "util-linux"
+      ],
+      "advisory": "https://ubuntu.com/security/CVE-2026-78410"
+    },
+    {
+      "id": "CVE-2026-154739",
+      "source": "sqlite3",
+      "packages": [
+        "libsqlite3-0",
+        "sqlite3"
+      ],
+      "status": "vendor vulnerable",
+      "installed": [
+        "libsqlite3-0"
+      ],
+      "advisory": "https://ubuntu.com/security/CVE-2026-154739"
+    },
+    {
+      "id": "CVE-2026-154740",
+      "source": "sqlite3",
+      "packages": [
+        "libsqlite3-0",
+        "sqlite3"
+      ],
+      "status": "vendor vulnerable",
+      "installed": [
+        "libsqlite3-0"
+      ],
+      "advisory": "https://ubuntu.com/security/CVE-2026-154740"
+    }
+  ],
+  "vendorFixesVerified": [
+    {
+      "id": "CVE-2026-91094",
+      "package": "dpkg",
+      "version": "1.22.6ubuntu6.7",
+      "advisory": "https://ubuntu.com/security/notices/USN-9815-1",
+      "corroboration": "https://osv.dev/vulnerability/USN-9815-1",
+      "evidence": "exact runtime and scanner package version; CVE absent in actual report"
+    }
+  ],
+  "productionReady": false,
+  "sourceSha256": {
+    "report": "84e3086b24df392ece00dcc27ae841dd301a4d7cb12ca17c49359119dc7cd34c",
+    "inventory": "547c929e1f78e93cf4f963d723d82671f6be994a758089e53c4a99c4c99c84c2",
+    "baseline": "915a2bd9b2fca0514e789dfc563b1e89bcc838f641af95549cb561c529691715"
+  },
+  "operatorSbomReceipt": {
+    "components": 150,
+    "sha256": "81fc1770a4be95d4892346ae785dac36264c0e2bf7cec62198d3c8910c1c8e52",
+    "scope": "Reported by operator; raw SBOM not supplied for independent byte verification."
+  }
+}

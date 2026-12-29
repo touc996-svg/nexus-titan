@@ -67,3 +67,46 @@ test('production image keeps package metadata, old security floors plus vendor b
  assert.match(ci,/if: always\(\)/)
  console.log('PASS: static security wiring assertions only; actual Docker/Trivy required')
 })
+
+test('actual Mac Ubuntu scan projection matches all 109 packages; reviewed dpkg fix requires exact coverage and no reported CVE',()=>{
+ const code=`
+import copy,hashlib,json,runpy
+from pathlib import Path
+m=runpy.run_path('scripts/production-container-gate.py')
+root=Path('evidence/production-security')
+invpath=root/'ubuntu-mac-runtime-inventory.json'
+assert hashlib.sha256(invpath.read_bytes()).hexdigest()=='547c929e1f78e93cf4f963d723d82671f6be994a758089e53c4a99c4c99c84c2'
+inv=json.loads(invpath.read_text())
+report=json.loads((root/'ubuntu-mac-scan-projection.json').read_text())
+old=json.load(open('evidence/priority-closeout/security/trivy-after-inventory.json'))
+run=lambda r=report,i=inv:m['evaluate'](r,i,old,inv['imageId'])
+out=run()
+assert out['originalTrivyGatePassed'] and not out['passed']
+assert out['coverage']['ubuntu']['runtimePackages']==109
+assert out['coverage']['ubuntu']['scannerPackages']==109
+assert not out['coverageErrors']
+assert len(out['additionalSeverityOrHistoricalBlocks'])==7
+assert len(out['vendorHolds'])==3
+assert [v['id'] for v in out['vendorFixesVerified']]==['CVE-2026-91094']
+os=next(r for r in report['Results'] if r['Type']=='ubuntu')
+def osresult(r): return next(x for x in r['Results'] if x['Type']=='ubuntu')
+for field,value in [('Epoch',999),('Release','999')]:
+    r=copy.deepcopy(report)
+    next(p for p in osresult(r)['Packages'] if p['Name']=='dpkg')[field]=value
+    assert 'ubuntu' in run(r)['coverageErrors'] and not run(r)['vendorFixesVerified']
+r=copy.deepcopy(report); osresult(r)['Packages'].pop()
+assert 'ubuntu' in run(r)['coverageErrors']
+r=copy.deepcopy(report); i=copy.deepcopy(inv)
+p=next(p for p in osresult(r)['Packages'] if p['Name']=='dpkg')
+p.update(Version='1.22.6ubuntu6.6',Epoch=0,Release='')
+next(p for p in i['system'] if p['name']=='dpkg')['version']='1.22.6ubuntu6.6'
+assert not run(r,i)['coverageErrors']
+assert not run(r,i)['vendorFixesVerified'] and len(run(r,i)['vendorHolds'])==4
+r=copy.deepcopy(report)
+osresult(r)['Vulnerabilities'].append(dict(VulnerabilityID='CVE-2026-91094',PkgName='dpkg',Severity='MEDIUM',InstalledVersion='1.22.6ubuntu6.7'))
+assert not run(r)['vendorFixesVerified'] and len(run(r)['vendorHolds'])==4
+print('PASS: real Mac scan projection, 109 exact package versions, dpkg vendor fix, retained supplemental findings and holds; mutation denials passed')
+`
+ const r=spawnSync(process.env.TITAN_PYTHON||'python3',['-c',code],{encoding:'utf8'})
+ assert.equal(r.status,0,r.stderr);console.log(r.stdout.trim())
+})

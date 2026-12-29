@@ -48,3 +48,25 @@ The command builds fresh, runs health/UID/GID/read-only/no-network/12 Python ML 
 Live Center latency, AWS deployment/HA and independent security assessment were not changed; no production performance or readiness claim. This increment targets image security and compatibility only. No Docker/Podman/Trivy executable or daemon available in the executor, so new scan, platform-specific binary/ABI, real candidate rollback and AWS deployment are unverified. The pre-existing Mac PostgreSQL RLS/restore/functional evidence remains unchanged.
 
 Full executor regression rerun: 330 Node tests and 12 Python ML tests passed, zero failures or skips (342 total). Subsequent security-gate wiring checks also passed. Historical 350/350 scoped local links and zero independent production-accepted capabilities unchanged.
+
+## Mac candidate reconciliation — 2026-12-28
+
+Subsequent real Mac arm64 image build and scan supplied by the operator supersede the earlier unexecuted-candidate description above. Candidate digest: `sha256:fe79dcf7352ff2e64dc25a6e4df6f4c2f95de674ae334172b0780d43faf10d72`. Raw Trivy 0.77.0 reports 0 HIGH, 0 CRITICAL, 45 MEDIUM, 5 LOW. Operator reports container health, UID/GID 1000 and 12 in-image Python tests passed. This does not prove all previous vulnerabilities fixed.
+
+The supplied raw scan SHA-256 is `84e3086b24df392ece00dcc27ae841dd301a4d7cb12ca17c49359119dc7cd34c`. The reconstructed operator runtime inventory byte digest matches the operator's recorded digest. Trivy separates Debian epoch, upstream version and release; comparing only Version against full dpkg output falsely rejected 93 packages. The corrected gate reconstructs the exact version, not a name-only match. Actual receipt: 109/109 installed Ubuntu packages match, 2/2 selected Node dependencies and 2/2 Python packages match, no coverage errors. This is not a complete coverage guarantee for native bundled dependencies. The minimized scan projection contains actual gate fields, not full raw scanner metadata; source bytes remain with the operator. The original raw report was separately evaluated; see ubuntu-mac-reconciled.json. The reported 150-component SBOM hash is an operator receipt only, not independent verification of the raw SBOM bytes.
+
+Canonical USN-9815-1 explicitly identifies dpkg CVE-2026-91094 as fixed in Noble 1.22.6ubuntu6.7 (https://ubuntu.com/security/notices/USN-9815-1; https://osv.dev/vulnerability/USN-9815-1). The exact version appears in both inventories and the CVE is absent from the actual scan. This supersedes the earlier dpkg hold only for the reviewed version with complete coverage and no reported CVE. A build-time minimum version is now enforced; unknown newer versions still need explicit review before the hold is cleared. No ignore rules or severity overrides were added.
+
+The stricter gate still returns FAIL: three explicit unresolved holds (CVE-2026-78410, CVE-2026-154739, CVE-2026-154740) and seven additional reported findings (six CVEs: CVE-2026-88647, CVE-2026-95184, CVE-2026-145577, CVE-2026-154739, CVE-2026-154740, CVE-2026-95690). With overlap, seven distinct CVEs remain blockers. Two historical HIGH CVEs remain reported at MEDIUM; the raw scanner's severity count alone is insufficient. No production promotion, AWS deployment or independent security certification. No new Docker build or scan was performed by this reconciliation patch. To replay locally using the original candidate artifacts, use:
+
+```sh
+python3 scripts/production-container-gate.py \
+  --report evidence/production-security/image/trivy-after.json \
+  --inventory evidence/production-security/image/runtime-inventory.json \
+  --baseline evidence/priority-closeout/security/trivy-after-inventory.json \
+  --sbom evidence/production-security/image/image.cdx.json \
+  --image-id "$(cat evidence/production-security/image/image-id.txt)" \
+  --out evidence/production-security/image/production-gate.json
+```
+
+Exit 1 is expected for the unresolved findings; do not bypass or alter the raw scan. Keep the 350 local evidence links and 650 backlog unchanged.
