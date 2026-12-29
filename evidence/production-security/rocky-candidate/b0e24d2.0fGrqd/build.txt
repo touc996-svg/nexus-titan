@@ -1,0 +1,141 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.cve-rocky
+#1 transferring dockerfile: 5.48kB done
+#1 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 0.7s
+
+#3 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#3 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#3 CACHED
+
+#4 [internal] load metadata for docker.io/library/node:24-trixie-slim
+#4 ...
+
+#5 [internal] load metadata for docker.io/library/rockylinux:9
+#5 DONE 0.2s
+
+#4 [internal] load metadata for docker.io/library/node:24-trixie-slim
+#4 DONE 0.3s
+
+#6 [internal] load .dockerignore
+#6 transferring context: 83B done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 DONE 0.0s
+
+#8 [node-deps 1/4] FROM docker.io/library/node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6
+#8 resolve docker.io/library/node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6 0.0s done
+#8 DONE 0.0s
+
+#9 [os-runtime 1/3] FROM docker.io/library/rockylinux:9@sha256:03303863808e9cd79f0c58c833db3e5f9cde9f2abe16804a267b05dc54af86e4
+#9 resolve docker.io/library/rockylinux:9@sha256:03303863808e9cd79f0c58c833db3e5f9cde9f2abe16804a267b05dc54af86e4 0.0s done
+#9 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 10.90kB 0.0s done
+#7 DONE 0.0s
+
+#10 [runtime 12/16] COPY scripts scripts
+#10 CACHED
+
+#11 [sqlite-builder 6/6] RUN bash /build/cve-rocky-rebuild.sh
+#11 CACHED
+
+#12 [sqlite-builder 3/6] COPY scripts/cve-rocky-rebuild.sh /build/cve-rocky-rebuild.sh
+#12 CACHED
+
+#13 [runtime  4/16] RUN if rpm -q npm >/dev/null 2>&1; then dnf -y --setopt=clean_requirements_on_remove=False remove npm; fi     && dnf clean all     && dnf -y --setopt=protected_packages= --setopt=clean_requirements_on_remove=False remove dnf gnutls     && ! rpm -q dnf >/dev/null 2>&1     && rpm -Va --nofiles     && /sbin/ldconfig     && rm -rf /var/cache/dnf     && test -x /usr/bin/node && test -x /usr/bin/python3.12     && ! rpm -q gnutls npm >/dev/null 2>&1     && test -z "$(rpm -qa --qf '%{NAME}\n' | grep -E '^(gnutls|libgnutls|npm$|dpkg$)' || true)"     && groupadd -g 1000 titan && useradd -u 1000 -g 1000 -M -s /sbin/nologin titan     && mkdir -p /app/data && chown 1000:1000 /app/data     && find / -xdev -type f -perm /6000 -exec chmod a-s {} +
+#13 CACHED
+
+#14 [node-deps 4/4] RUN npm ci --omit=dev --include=optional --ignore-scripts     && npm cache clean --force     && test -z "$(find node_modules -name '*.node' -print -quit)"
+#14 CACHED
+
+#15 [runtime  2/16] COPY --from=sqlite-builder /out/evidence /usr/local/share/titan/cve
+#15 CACHED
+
+#16 [python-deps 1/3] RUN dnf -y install python3.12-pip && dnf clean all && rm -rf /var/cache/dnf
+#16 CACHED
+
+#17 [runtime  1/16] WORKDIR /app
+#17 CACHED
+
+#18 [runtime 10/16] COPY public public
+#18 CACHED
+
+#19 [node-deps 2/4] WORKDIR /build
+#19 CACHED
+
+#20 [sqlite-builder 2/6] COPY scripts/cve-rocky-backport.py /build/cve-rocky-backport.py
+#20 CACHED
+
+#21 [runtime 13/16] COPY ml ml
+#21 CACHED
+
+#22 [runtime  7/16] COPY package.json package-lock.json ./
+#22 CACHED
+
+#23 [runtime 14/16] COPY datasets datasets
+#23 CACHED
+
+#24 [runtime  9/16] COPY migrations migrations
+#24 CACHED
+
+#25 [runtime 11/16] COPY docs docs
+#25 CACHED
+
+#26 [sqlite-builder 4/6] COPY scripts/cve_rocky_util_source.py /build/cve_rocky_util_source.py
+#26 CACHED
+
+#27 [sqlite-builder 1/6] RUN dnf -y install dnf-plugins-core rpm-build gcc make cpio tar xz patch git-core python3 /usr/bin/curl     && dnf config-manager --set-enabled crb && command -v curl
+#27 CACHED
+
+#28 [runtime  3/16] RUN --mount=type=bind,from=sqlite-builder,source=/out/rpms,target=/build-rpms,ro     cd /build-rpms && sha256sum -c /usr/local/share/titan/cve/local-rpms.sha256     && if rpm -q sqlite >/dev/null 2>&1; then rpm -Uvh ./sqlite-*.rpm; else rpm -Uvh ./sqlite-libs-*.rpm; fi     && test "$(rpm -q --qf '%{VERSION}-%{RELEASE}' sqlite-libs)" = '3.34.1-13.el9_9.titan1'     && rpm -V sqlite-libs
+#28 CACHED
+
+#29 [runtime  6/16] COPY --from=python-deps /opt/titan-venv /opt/titan-venv
+#29 CACHED
+
+#30 [node-deps 3/4] COPY package.json package-lock.json ./
+#30 CACHED
+
+#31 [python-deps 3/3] RUN python3.12 -m venv /opt/titan-venv     && /opt/titan-venv/bin/python -m pip install --no-cache-dir --only-binary=:all: -r /build/requirements.txt     && /opt/titan-venv/bin/python -m pip uninstall -y setuptools wheel pip     && /opt/titan-venv/bin/python -c 'import numpy,PIL; import importlib.util as u; assert u.find_spec("setuptools") is None and u.find_spec("pip") is None'
+#31 CACHED
+
+#32 [os-runtime 2/3] RUN . /etc/os-release && test "$ID" = rocky && test "${VERSION_ID%%.*}" = 9     && dnf -y --setopt=gpgcheck=1 upgrade --refresh     && dnf -y module enable nodejs:24     && dnf -y --setopt=gpgcheck=1 --setopt=install_weak_deps=False install nodejs python3.12 ca-certificates libstdc++ libatomic shadow-utils     && dnf clean all && rm -rf /var/cache/dnf
+#32 CACHED
+
+#33 [python-deps 2/3] COPY requirements.txt /build/requirements.txt
+#33 CACHED
+
+#34 [runtime 15/16] RUN node --input-type=module -e "await import('pg');await import('@simplewebauthn/server');await import('node:sqlite')"     && /opt/titan-venv/bin/python -c 'import numpy,PIL,sqlite3,ssl; import importlib.util as u; assert u.find_spec("setuptools") is None and u.find_spec("pip") is None'
+#34 CACHED
+
+#35 [runtime  8/16] COPY src src
+#35 CACHED
+
+#36 [os-runtime 3/3] RUN test "$(rpm -q --qf '%{EPOCHNUM}:%{VERSION}-%{RELEASE}' nodejs)" = '1:24.24.0-2.module+el9.9.0+40557+c6f058e9'     && test "$(rpm -q --qf '%{EPOCHNUM}:%{VERSION}-%{RELEASE}' nodejs-libs)" = '1:24.24.0-2.module+el9.9.0+40557+c6f058e9'     && test "$(rpm -q --qf '%{EPOCHNUM}:%{VERSION}-%{RELEASE}' openssl-libs)" = '1:3.5.10-1.el9_9'     && test "$(rpm -q --qf '%{VERSION}-%{RELEASE}' sqlite-libs)" = '3.34.1-13.el9_9'
+#36 CACHED
+
+#37 [sqlite-builder 5/6] COPY scripts/cve-sqlite-authorizer-probe.py /build/cve-sqlite-authorizer-probe.py
+#37 CACHED
+
+#38 [runtime  5/16] COPY --from=node-deps /build/node_modules /app/node_modules
+#38 CACHED
+
+#39 [runtime 16/16] RUN /opt/titan-venv/bin/python scripts/cve-rocky-runtime.py >/dev/null
+#39 CACHED
+
+#40 exporting to image
+#40 exporting layers done
+#40 exporting manifest sha256:be657fb2f1396413467af7e805f0f32c042d9a619364c6633c6ed9eb2fae62d8 done
+#40 exporting config sha256:125ce37dd40a90a17e54d26eff33cfcfe5b73244fb7c43f9f6f9cf6abf22c311 done
+#40 exporting attestation manifest sha256:e902885d8e19395c6ccca7cfec8e6a1df1f23a36d7b4397a6d61e811e6404414
+#40 exporting attestation manifest sha256:e902885d8e19395c6ccca7cfec8e6a1df1f23a36d7b4397a6d61e811e6404414 done
+#40 exporting manifest list sha256:f39b72dd65a91759f3e5daf535c0e72a9087d8ec244ba7dd50c62e5d7f36d391 done
+#40 naming to docker.io/library/nexus-titan-cve-rocky:b0e24d2 done
+#40 unpacking to docker.io/library/nexus-titan-cve-rocky:b0e24d2 done
+#40 DONE 0.1s
