@@ -1,5 +1,5 @@
 import {readReplyEvents,sentenceQueue,waitForFreshFrame,frameTooDark} from './reply-stream-client.js'
-import {VoiceEndpoint} from './voice-endpoint.js'
+import {VoiceEndpoint,LiveConversation,naturalLivePrompt,TALK_MAX_MS,TALK_MAX_TURNS} from './voice-endpoint.js'
 import {conversationPrompt} from './live-context.js'
 import {SpatialGraph,layout,architectureStages,drawArchitecture,architectureError} from './spatial.js'
 const $=id=>document.getElementById(id)
@@ -192,11 +192,58 @@ $('gemini-form').onsubmit=action(async()=>{const consent=$('gemini-consent').che
 // Local intelligence: capture only after explicit user action; no automatic cloud fallback.
 let playbackEpoch=0,activeStreamingId=null
 let liveStream=null,liveFile=null,liveKind=null,mediaEpoch=0,visionRequest=null,voiceRequest=null,chatRequest=null,chatUsesFrame=false,liveConfig={},voiceSession=null,turns=[]
+const liveTalk=new LiveConversation()
+let talkDeadline=null,talkRearm=null
+const talkContext=()=>({mode:$('turn-mode').value,epoch:mediaEpoch,visible:!document.hidden&&selectedCenter[2]==='live'})
+function talkControls(){const active=!!liveTalk.active;$('talk-start').disabled=active;$('talk-stop').disabled=!active;$('talk-consent').disabled=active}
+function stopConversation(message='Conversation stopped.'){
+ if(!liveTalk.stop())return
+ clearTimeout(talkDeadline);clearTimeout(talkRearm);talkDeadline=talkRearm=null
+ $('talk-consent').checked=false;$('voice-consent').checked=false;$('voice-direct-turn').checked=false;$('chat-consent').checked=false
+ cancelVoice(true);cancelChat(true);talkControls();$('talk-state').textContent=message
+}
+function talkMove(session,from,to){
+ if(!session)return true
+ if(liveTalk.active!==session)return false
+ if(!liveTalk.move(session,from,to,talkContext())){stopConversation('Conversation authorization ended. Start again to continue.');return false}
+ return true
+}
+function nextTalkTurn(session){
+ if(liveTalk.active!==session)return
+ if(session.turns>=TALK_MAX_TURNS){stopConversation('Six turns completed. Start a new session to continue.');return}
+ if(voiceSession||voiceRequest||chatRequest||visionRequest){stopConversation('Conversation could not safely resume. Start again.');return}
+ if(!talkMove(session,'ready','listening'))return
+ $('talk-state').textContent='Live conversation · turn '+session.turns+' / '+TALK_MAX_TURNS+' · listening'
+ startVoice(session)
+}
+function talkPlaybackDone(session){
+ if(!session||liveTalk.active!==session)return
+ if(!talkMove(session,'speaking','ready'))return
+ // Acoustic tail: never open the microphone during the assistant's playback.
+ talkRearm=setTimeout(()=>nextTalkTurn(session),300)
+}
+$('talk-start').onclick=()=>{
+ if(liveTalk.active)return
+ if(!$('talk-consent').checked){$('talk-state').textContent='Authorize a local conversation first.';return}
+ const context=talkContext()
+ if(!context.visible||voiceSession||voiceRequest||chatRequest||visionRequest||!liveConfig.speech?.configured||
+    (context.mode==='vision'?(!liveKind||!liveConfig.vision?.configured):!liveConfig.text?.configured)){
+  $('talk-state').textContent='Select an available local model and capture source; finish pending requests first.';return
+ }
+ const session=liveTalk.begin(context);$('talk-consent').checked=false;talkControls()
+ talkDeadline=setTimeout(()=>stopConversation('Three-minute authorization expired. Start again to continue.'),TALK_MAX_MS)
+ nextTalkTurn(session)
+}
+$('talk-stop').onclick=()=>stopConversation()
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopConversation('Conversation stopped when the tab became hidden.')})
+for(const id of ['voice-language','voice-echo','voice-stream','voice-endpoint','auto-speak','voice-early-speak']){
+ $(id).addEventListener('change',()=>stopConversation('Conversation settings changed. Authorize a new session.'))
+}
 const liveState=t=>{$('live-media-state').textContent=t}
 const voiceState=t=>{$('voice-state').textContent=t}
 const stopTracks=s=>s?.getTracks().forEach(t=>t.stop())
-function resetCapture(){mediaEpoch++;if(chatUsesFrame)cancelChat();if($('turn-mode').value==='vision')$('chat-consent').checked=false;stopTracks(liveStream);liveStream=null;liveFile?.close();liveFile=null;liveKind=null;$('live-video').srcObject=null;$('live-video').hidden=true;$('live-file-preview').hidden=true;$('live-file-preview').width=0;$('live-file-preview').height=0;$('live-file-preview').setAttribute('aria-label','Selected image preview');$('live-file').value='';$('vision-consent').checked=false;visionRequest?.abort();visionRequest=null;$('vision-run').disabled=!liveConfig.vision?.configured;liveState('No camera or screen active.')}
-function stopLive(){latestMediaTrace=null;$('media-trace-output').replaceChildren();resetCapture();cancelVoice();chatRequest?.abort();chatRequest=null;interruptPlayback();turns=[];$('chat-results').replaceChildren();$('vision-result').replaceChildren();$('voice-text').value='';$('vision-consent').checked=false;$('voice-consent').checked=false;$('chat-consent').checked=false;$('voice-speak').disabled=true;$('turn-mode').value='text';$('auto-speak').checked=false;$('voice-early-speak').checked=false;$('voice-direct-turn').checked=false;updateChatButton()}
+function resetCapture(){stopConversation('Capture source changed. Start a new conversation.');$('talk-consent').checked=false;mediaEpoch++;if(chatUsesFrame)cancelChat();if($('turn-mode').value==='vision')$('chat-consent').checked=false;stopTracks(liveStream);liveStream=null;liveFile?.close();liveFile=null;liveKind=null;$('live-video').srcObject=null;$('live-video').hidden=true;$('live-file-preview').hidden=true;$('live-file-preview').width=0;$('live-file-preview').height=0;$('live-file-preview').setAttribute('aria-label','Selected image preview');$('live-file').value='';$('vision-consent').checked=false;visionRequest?.abort();visionRequest=null;$('vision-run').disabled=!liveConfig.vision?.configured;liveState('No camera or screen active.')}
+function stopLive(){stopConversation();$('talk-consent').checked=false;latestMediaTrace=null;$('media-trace-output').replaceChildren();resetCapture();cancelVoice();chatRequest?.abort();chatRequest=null;interruptPlayback();turns=[];$('chat-results').replaceChildren();$('vision-result').replaceChildren();$('voice-text').value='';$('vision-consent').checked=false;$('voice-consent').checked=false;$('chat-consent').checked=false;$('voice-speak').disabled=true;$('turn-mode').value='text';$('auto-speak').checked=false;$('voice-early-speak').checked=false;$('voice-direct-turn').checked=false;updateChatButton()}
 async function localApi(path,body,signal){const r=await fetch('/api/'+path,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify(body),signal});const data=await r.json();if(!r.ok)throw Error(data.error||'Request failed');return data}
 const replyStreaming=()=>liveConfig.replyStreaming?.configured===true
 const voiceConfigured=()=>!!($('voice-stream').checked?liveConfig.streamingSpeech?.configured:liveConfig.speech?.configured)
@@ -215,27 +262,30 @@ $('live-file').onchange=async e=>{const f=e.target.files[0];resetCapture();if(!f
 const base64=blob=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(blob)})
 $('vision-cancel').onclick=()=>{visionRequest?.abort();visionRequest=null;$('vision-run').disabled=!liveConfig.vision?.configured;liveState('Analysis cancelled; capture preview remains local.')}
 $('vision-run').onclick=async()=>{
- if(visionRequest)return
+ if(visionRequest||liveTalk.active)return
  if(!$('vision-consent').checked||!liveKind){liveState('Select a source and explicitly authorize this frame.');return}
  const epoch=mediaEpoch,controller=new AbortController();visionRequest=controller;$('vision-consent').checked=false;$('vision-run').disabled=true;liveState('Analyzing captured frame…')
  try{const frame=await currentFrame(controller.signal);if(epoch!==mediaEpoch||controller.signal.aborted)return;const r=await localApi('live/vision',{confirm:true,...frame,prompt:$('vision-prompt').value},controller.signal);if(epoch!==mediaEpoch||visionRequest!==controller||r.frameId!==frame.frameId)return;latestMediaTrace=r.traceId??null;const out=$('vision-result');out.replaceChildren(els('h3','Analysis of captured frame'),els('p',r.text),els('p','Captured '+time(r.capturedAt)+' · '+r.source));detail(out,[['Model',r.model],['Latency (ms)',r.latencyMs],['Dimensions',r.width+' × '+r.height],['Frame receipt',r.frameDigest.slice(0,12)]]);out.append(button('Export frame receipt',()=>download(r,'titan-vision-receipt.json')));liveState('Analysis complete. Result refers to the captured frame, not the moving preview.')}catch(e){if(!controller.signal.aborted)liveState(e.message)}finally{if(visionRequest===controller){visionRequest=null;$('vision-run').disabled=!liveConfig.vision?.configured}}
 }
 let localPlayback=null,localPlaybackUrl=null,localPlaybackRequest=null
 function interruptPlayback(){playbackEpoch++;localPlaybackRequest?.abort();localPlaybackRequest=null;if(localPlayback){localPlayback.pause();localPlayback.removeAttribute('src');localPlayback=null}if(localPlaybackUrl){URL.revokeObjectURL(localPlaybackUrl);localPlaybackUrl=null}window.speechSynthesis?.cancel();$('voice-interrupt').disabled=true;$('voice-synthesis-status').textContent='Playback stopped.'}
-$('voice-interrupt').onclick=interruptPlayback
+$('voice-interrupt').onclick=()=>{if(liveTalk.active)stopConversation();else interruptPlayback()}
 function releaseVoice(session){if(!session)return;clearTimeout(session.timer);session.processor?.disconnect();session.source?.disconnect();session.gain?.disconnect();stopTracks(session.stream);session.context?.close().catch(()=>{})}
-function cancelVoice(){voiceRequest?.abort();voiceRequest=null;const session=voiceSession;voiceSession=null;if(session){session.controller?.abort();releaseVoice(session);if(session.streamId)localApi('live/stream/cancel',{id:session.streamId}).catch(()=>{})}if(activeStreamingId){localApi('live/stream/cancel',{id:activeStreamingId}).catch(()=>{});activeStreamingId=null}$('voice-partial').textContent='';$('voice-start').disabled=!voiceConfigured();$('voice-stop').disabled=true;interruptPlayback();$('voice-device-status').textContent='Microphone not active.';voiceState('Microphone off.')}
+function cancelVoice(internal=false){if(!internal&&liveTalk.active){stopConversation();return}voiceRequest?.abort();voiceRequest=null;const session=voiceSession;voiceSession=null;if(session){session.controller?.abort();releaseVoice(session);if(session.streamId)localApi('live/stream/cancel',{id:session.streamId}).catch(()=>{})}if(activeStreamingId){localApi('live/stream/cancel',{id:activeStreamingId}).catch(()=>{});activeStreamingId=null}$('voice-partial').textContent='';$('voice-start').disabled=!voiceConfigured();$('voice-stop').disabled=true;interruptPlayback();$('voice-device-status').textContent='Microphone not active.';voiceState('Microphone off.')}
 function wavFrom(samples,rate){
  const len=Math.min(240000,Math.floor(samples.length*16000/rate));const b=new ArrayBuffer(44+len*2),v=new DataView(b),write=(at,s)=>{for(let i=0;i<s.length;i++)v.setUint8(at+i,s.charCodeAt(i))}
  write(0,'RIFF');v.setUint32(4,b.byteLength-8,true);write(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);write(36,'data');v.setUint32(40,len*2,true)
  for(let i=0;i<len;i++){const start=Math.floor(i*rate/16000),end=Math.min(samples.length,Math.max(start+1,Math.floor((i+1)*rate/16000)));let sum=0;for(let j=start;j<end;j++)sum+=samples[j];v.setInt16(44+i*2,Math.round(Math.max(-1,Math.min(1,sum/(end-start)))*32767),true)}return new Blob([b],{type:'audio/wav'})
 }
-$('voice-start').onclick=async()=>{
- if(voiceSession||voiceRequest||!voiceConfigured())return;if(!$('voice-consent').checked){voiceState('Authorize this microphone turn first.');return}
- $('voice-consent').checked=false;if(chatRequest)cancelChat();interruptPlayback();const mode=$('turn-mode').value,direct=$('voice-direct-turn').checked
- if(direct&&(mode==='vision'?!liveKind||!liveConfig.vision?.configured:!liveConfig.text?.configured)){voiceState('Select a configured conversation model and source before direct send.');$('voice-direct-turn').checked=false;return}
+$('voice-start').onclick=()=>{if(!liveTalk.active)startVoice()}
+async function startVoice(talk=null){
+ if(talk&&(!liveTalk.valid(talk,talkContext())||talk.phase!=='listening')){stopConversation();return}
+ if(voiceSession||voiceRequest||!(talk?liveConfig.speech?.configured:voiceConfigured())){if(talk)stopConversation('Local microphone service unavailable.');return}
+ if(!talk&&!$('voice-consent').checked){voiceState('Authorize this microphone turn first.');return}
+ $('voice-consent').checked=false;if(chatRequest)cancelChat();interruptPlayback();const mode=$('turn-mode').value,direct=!!talk||$('voice-direct-turn').checked
+ if(direct&&(mode==='vision'?!liveKind||!liveConfig.vision?.configured:!liveConfig.text?.configured)){if(talk)stopConversation('Conversation source unavailable.');voiceState('Select a configured conversation model and source before direct send.');$('voice-direct-turn').checked=false;return}
  $('voice-direct-turn').checked=false
- const session={samples:[],count:0,direct,mode,epoch:mediaEpoch,streaming:$('voice-stream').checked,controller:new AbortController(),pending:Promise.resolve(),sent:0,sequence:0,endpoint:$('voice-endpoint').checked?new VoiceEndpoint():null};voiceSession=session;$('voice-start').disabled=true;voiceState('Requesting microphone permission…')
+ const session={samples:[],count:0,direct,mode,talk,epoch:mediaEpoch,streaming:!talk&&$('voice-stream').checked,controller:new AbortController(),pending:Promise.resolve(),sent:0,sequence:0,endpoint:talk||$('voice-endpoint').checked?new VoiceEndpoint():null};voiceSession=session;$('voice-start').disabled=true;voiceState('Requesting microphone permission…')
  try{const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:$('voice-echo').checked,noiseSuppression:true,channelCount:1},video:false});if(voiceSession!==session){stopTracks(stream);return}session.stream=stream
  if(session.streaming){
   const r=await localApi('live/stream/start',{confirm:true,language:'auto'},session.controller.signal)
@@ -266,6 +316,11 @@ function queueStreamChunk(session,flush=false){
 }
 async function finishVoice(reason='manual'){
  const session=voiceSession;if(!session||!session.context)return
+ if(session.talk){
+  if(!session.endpoint?.started){stopConversation('No speech detected. Start again when ready.');return}
+  if(!talkMove(session.talk,'listening','transcribing'))return
+  $('talk-state').textContent='Transcribing locally…'
+ }
  if(session.streaming){
   const rate=session.context.sampleRate
   voiceSession=null;releaseVoice(session);$('voice-stop').disabled=true;$('voice-start').disabled=true
@@ -282,12 +337,16 @@ async function finishVoice(reason='manual'){
   }catch(e){if(!session.controller.signal.aborted){cancelVoice();voiceState(e.message)}}finally{if(voiceRequest===session.controller){voiceRequest=null;$('voice-start').disabled=!voiceConfigured();$('voice-device-status').textContent='Microphone not active.'}}
   return
  }
- const rate=session.context.sampleRate,flat=new Float32Array(session.count);let at=0;for(const x of session.samples){flat.set(x,at);at+=x.length}cancelVoice();if(flat.length/rate<.2){voiceState('Recording too short. Try again.');return}
+ const rate=session.context.sampleRate,flat=new Float32Array(session.count);let at=0;for(const x of session.samples){flat.set(x,at);at+=x.length}cancelVoice(true);if(flat.length/rate<.2){if(session.talk)stopConversation('Recording too short. Start again.');voiceState('Recording too short. Try again.');return}
  const controller=new AbortController();voiceRequest=controller;$('voice-start').disabled=true;voiceState((reason==='speech-end'?'Speech endpoint detected · ':'')+'Transcribing with local speech service…')
  try{const r=await localApi('live/transcribe',{confirm:true,language:$('voice-language').value,audio:await base64(wavFrom(flat,rate))},controller.signal);if(voiceRequest!==controller)return;latestMediaTrace=r.traceId??null;$('voice-text').value=r.text;voiceState((reason==='speech-end'?'Speech endpoint detected · ':'')+'Transcript ready · '+fmt(r.latencyMs)+' ms. Review before sending.')
- if(session.direct&&selectedCenter[2]==='live'&&session.mode===$('turn-mode').value&&(session.mode!=='vision'||session.epoch===mediaEpoch)&&r.text.length<= (session.mode==='vision'?1000:3500)&&!$('chat-run').disabled){
+ if(session.talk){
+  if(typeof r.text!=='string'||!r.text.trim()||r.text.length>(session.mode==='vision'?1000:3500)||$('chat-run').disabled){stopConversation('No usable transcript or model unavailable. Start again.');return}
+  if(!talkMove(session.talk,'transcribing','thinking'))return
+  $('chat-consent').checked=true;sendChatTurn(session.talk)
+ }else if(session.direct&&selectedCenter[2]==='live'&&session.mode===$('turn-mode').value&&(session.mode!=='vision'||session.epoch===mediaEpoch)&&r.text.length<= (session.mode==='vision'?1000:3500)&&!$('chat-run').disabled){
   $('chat-consent').checked=true;$('chat-run').click()
- }}catch(e){if(!controller.signal.aborted)voiceState(e.message)}finally{if(voiceRequest===controller){voiceRequest=null;$('voice-start').disabled=!voiceConfigured()}}
+ }}catch(e){if(!controller.signal.aborted){if(session.talk)stopConversation('Transcription failed. Start again.');voiceState(e.message)}}finally{if(voiceRequest===controller){voiceRequest=null;$('voice-start').disabled=!voiceConfigured()}}
 }
 $('voice-stop').onclick=()=>finishVoice()
 $('voice-recover').onclick=()=>{cancelVoice();cancelChat();$('voice-consent').checked=false;$('chat-consent').checked=false;$('voice-direct-turn').checked=false;voiceState('Audio session reset. Authorize a new turn; conversation retained.')}
@@ -298,8 +357,8 @@ function updateChatButton(){
  $('chat-run').textContent=vision?'Ask about current view':'Send turn'
  $('voice-text').maxLength=vision?1000:3500
 }
-function cancelChat(){chatRequest?.abort();chatRequest=null;chatUsesFrame=false;clearPendingReply();updateChatButton();interruptPlayback()}
-$('turn-mode').onchange=()=>{cancelChat();$('chat-consent').checked=false;updateChatButton()}
+function cancelChat(internal=false){if(!internal&&liveTalk.active){stopConversation();return}chatRequest?.abort();chatRequest=null;chatUsesFrame=false;clearPendingReply();updateChatButton();interruptPlayback()}
+$('turn-mode').onchange=()=>{cancelChat();$('talk-consent').checked=false;$('chat-consent').checked=false;updateChatButton()}
 let pendingReply=null
 function clearPendingReply(){pendingReply?.remove();pendingReply=null}
 function renderTurns(){clearPendingReply();const t=$('chat-results');t.replaceChildren();for(const turn of turns){const e=els('article');e.append(els('strong','You'),els('p',turn.prompt),els('strong',turn.model),els('p',turn.text),els('small',fmt(turn.latencyMs)+' ms'+(turn.streamed?' · First text '+fmt(turn.phasesMs?.firstChunkMs)+' ms':'')));if(turn.doneReason==='length')e.append(els('small','Output reached the response limit. Ask a follow-up for more detail.'));if(turn.frameDigest){e.append(els('small','Visual turn · '+turn.source+' · '+time(turn.capturedAt)+' · '+turn.frameDigest.slice(0,12)),button('Export frame receipt',()=>download(turn,'titan-conversation-frame.json')))}t.append(e)}$('voice-speak').disabled=!turns.length}
@@ -348,7 +407,7 @@ function earlyVoice(){
 }
 async function liveReply(path,body,controller,question){
  if(!replyStreaming())return localApi(path,body,controller.signal)
- const speech=earlyVoice()
+ const speech=liveTalk.active?null:earlyVoice()
  const article=els('article');const progress=els('p','Waiting for first text…')
  article.append(els('strong','You'),els('p',question),els('strong','Streaming · provisional'),progress)
  pendingReply=article;$('chat-results').append(article)
@@ -365,52 +424,58 @@ async function liveReply(path,body,controller,question){
  finally{if(pendingReply===article){clearPendingReply()}}
 }
 
-async function speakLatest(){
+async function speakLatest(talk=null){
  if(!turns.length)return
+ if(talk&&(!liveTalk.valid(talk,talkContext())||talk.phase!=='speaking')){if(liveTalk.active===talk)stopConversation();return}
  const language=$('voice-language').value,voices=(window.speechSynthesis?.getVoices()||[]).filter(v=>v.localService),voice=voices.find(v=>language!=='auto'&&v.lang.toLowerCase().startsWith(language))||(language==='auto'?voices[0]:null)
  if(!voice){
-  if(!liveConfig.tts?.configured){$('voice-synthesis-status').textContent='No matching local device voice available; no remote voice used.';return}
+  if(!liveConfig.tts?.configured){if(talk)stopConversation('No local voice available. Text reply retained.');$('voice-synthesis-status').textContent='No matching local device voice available; no remote voice used.';return}
   interruptPlayback();const epoch=playbackEpoch,controller=new AbortController();localPlaybackRequest=controller;$('voice-interrupt').disabled=false;$('voice-synthesis-status').textContent='Synthesizing locally…'
   try{
    const r=await localApi('live/synthesize',{confirm:true,text:turns.at(-1).text.slice(0,500),language},controller.signal)
    if(epoch!==playbackEpoch)return
    const bytes=Uint8Array.from(atob(r.audio),c=>c.charCodeAt(0));localPlaybackUrl=URL.createObjectURL(new Blob([bytes],{type:r.mime}));const a=new Audio(localPlaybackUrl);localPlayback=a
    a.onplaying=()=>{if(epoch===playbackEpoch){voiceState('Speaking with local synthesis…');$('voice-synthesis-status').textContent='Local eSpeak NG voice playing.'}}
-   a.onended=()=>{if(epoch===playbackEpoch){interruptPlayback();voiceState('Playback complete.')}}
+   a.onended=()=>{if(epoch===playbackEpoch){interruptPlayback();voiceState('Playback complete.');talkPlaybackDone(talk)}}
+   a.onerror=()=>{if(epoch===playbackEpoch&&talk)stopConversation('Local playback failed. Start again.')}
    await a.play()
-  }catch(e){if(epoch===playbackEpoch){interruptPlayback();voiceState('Local playback unavailable: '+e.message)}}finally{if(localPlaybackRequest===controller)localPlaybackRequest=null}
+  }catch(e){if(epoch===playbackEpoch){if(talk)stopConversation('Local playback unavailable.');interruptPlayback();voiceState('Local playback unavailable: '+e.message)}}finally{if(localPlaybackRequest===controller)localPlaybackRequest=null}
   return
  }
  interruptPlayback();const epoch=playbackEpoch;const u=new SpeechSynthesisUtterance(turns.at(-1).text);u.voice=voice;u.lang=voice.lang
- u.onstart=()=>{if(epoch===playbackEpoch){$('voice-interrupt').disabled=false;voiceState('Speaking with a local device voice…')}};u.onend=()=>{if(epoch===playbackEpoch){$('voice-interrupt').disabled=true;voiceState('Playback complete.')}};u.onerror=()=>{if(epoch===playbackEpoch){$('voice-interrupt').disabled=true;voiceState('Local voice stopped or unavailable.')}}
+ u.onstart=()=>{if(epoch===playbackEpoch){$('voice-interrupt').disabled=false;voiceState('Speaking with a local device voice…')}};u.onend=()=>{if(epoch===playbackEpoch){$('voice-interrupt').disabled=true;voiceState('Playback complete.');talkPlaybackDone(talk)}};u.onerror=()=>{if(epoch===playbackEpoch){if(talk)stopConversation('Local voice stopped or unavailable.');$('voice-interrupt').disabled=true;voiceState('Local voice stopped or unavailable.')}}
  speechSynthesis.speak(u);$('voice-interrupt').disabled=false;$('voice-synthesis-status').textContent='Local voice: '+voice.name
 }
-$('chat-run').onclick=async()=>{
- if(chatRequest)return
+$('chat-run').onclick=()=>{if(!liveTalk.active)sendChatTurn()}
+async function sendChatTurn(talk=null){
+ if(talk&&(!liveTalk.valid(talk,talkContext())||talk.phase!=='thinking')){if(liveTalk.active===talk)stopConversation();return}
+ if(chatRequest){if(talk)stopConversation('Another response is pending.');return}
  const question=$('voice-text').value.trim(),visual=$('turn-mode').value==='vision'
- if(!question||!$('chat-consent').checked){voiceState('Enter a turn and explicitly authorize local inference.');return}
- if(question.length>(visual?1000:3500)){voiceState('Question exceeds the selected model input limit.');return}
- if(visual&&!liveKind){voiceState('Select a camera, screen or image first.');return}
- if(visual&&visionRequest){voiceState('Wait for the current visual analysis or cancel it.');return}
+ if(!question||!$('chat-consent').checked){if(talk)stopConversation();voiceState('Enter a turn and explicitly authorize local inference.');return}
+ if(question.length>(visual?1000:3500)){if(talk)stopConversation();voiceState('Question exceeds the selected model input limit.');return}
+ if(visual&&!liveKind){if(talk)stopConversation();voiceState('Select a camera, screen or image first.');return}
+ if(visual&&visionRequest){if(talk)stopConversation();voiceState('Wait for the current visual analysis or cancel it.');return}
  $('chat-consent').checked=false;interruptPlayback()
+ if(talk)$('talk-state').textContent='Thinking locally…'
  const controller=new AbortController();chatRequest=controller;chatUsesFrame=visual;updateChatButton();voiceState(visual?'Analyzing the current frame…':'Processing with local text model…')
  try{
   let r
   if(visual){
    const frame=await currentFrame(controller.signal)
-   r=await liveReply('live/vision',{confirm:true,...frame,prompt:question,maxTokens:replyStreaming()?128:256},controller,question)
+   if(talk&&!liveTalk.valid(talk,talkContext())){if(liveTalk.active===talk)stopConversation();return}
+   r=await liveReply('live/vision',{confirm:true,...frame,prompt:talk?naturalLivePrompt(question,{visual:true,history:turns}):question,maxTokens:talk?96:replyStreaming()?128:256},controller,question)
    if(r.frameId!==frame.frameId)throw Error('Frame receipt mismatch.')
   }else{
-   const prompt=conversationPrompt(question,turns)
-   r=await liveReply('live/chat',{confirm:true,prompt,maxTokens:replyStreaming()?192:256},controller,question)
+   const context=conversationPrompt(question,turns),prompt=talk?naturalLivePrompt(question,{textContext:context}):context
+   r=await liveReply('live/chat',{confirm:true,prompt,maxTokens:talk?128:replyStreaming()?192:256},controller,question)
   }
   if(chatRequest!==controller||controller.signal.aborted)return
   if(r.traceId)latestMediaTrace=r.traceId;turns.push({prompt:question,...r});turns=turns.slice(-20);renderTurns();$('voice-text').value='';voiceState(visual?'Visual response ready. Refers to one captured frame.':'Response ready. Speak or start another turn.')
-  if($('auto-speak').checked&&!r.earlySpeech)speakLatest()
- }catch(e){if(!controller.signal.aborted)voiceState(e.message)}
+  if(talk){if(talkMove(talk,'thinking','speaking')){$('talk-state').textContent='Speaking locally · microphone off';await speakLatest(talk)}}else if($('auto-speak').checked&&!r.earlySpeech)speakLatest()
+ }catch(e){if(!controller.signal.aborted){if(talk)stopConversation('Local response failed. Start again.');voiceState(e.message)}}
  finally{if(chatRequest===controller){chatRequest=null;chatUsesFrame=false;updateChatButton()}}
 }
-$('voice-speak').onclick=speakLatest
+$('voice-speak').onclick=()=>{if(!liveTalk.active)speakLatest()}
 $('voice-clear').onclick=()=>{cancelVoice();cancelChat();turns=[];renderTurns();$('voice-text').value='';$('chat-consent').checked=false;voiceState('Conversation cleared. No pending response.')}
 window.addEventListener('pagehide',stopLive)
 

@@ -16,3 +16,42 @@ export class VoiceEndpoint {
   return {rms,started:this.started,ended:this.finished,reason,elapsedMs:this.elapsedMs,silenceMs:this.silenceMs}
  }
 }
+// A browser-local, explicitly authorized, bounded half-duplex conversation.
+export const TALK_MAX_TURNS=6,TALK_MAX_MS=180000
+
+export class LiveConversation {
+ constructor({now=()=>performance.now()}={}){this.now=now;this.active=null}
+ begin({mode,epoch}){
+  if(this.active||!['text','vision'].includes(mode))throw Error('Conversation already active or invalid mode.')
+  const session={mode,epoch,deadline:this.now()+TALK_MAX_MS,turns:0,phase:'ready'}
+  this.active=session;return session
+ }
+ valid(session,{mode,epoch,visible}){
+  return !!session&&this.active===session&&visible===true&&session.mode===mode&&session.epoch===epoch&&this.now()<session.deadline
+ }
+ move(session,from,to,context){
+  if(!this.valid(session,context)||session.phase!==from||({ready:'listening',listening:'transcribing',transcribing:'thinking',thinking:'speaking',speaking:'ready'})[from]!==to)return false
+  if(to==='listening'){if(session.turns>=TALK_MAX_TURNS)return false;session.turns++}
+  session.phase=to;return true
+ }
+ stop(){const prior=this.active;this.active=null;return prior}
+}
+
+// Use the ordinary endpoint limits; keep the user's full question intact.
+const STYLE='Speak naturally, as a friendly person in a live conversation. Answer the question directly in the user’s language, usually in one or two short sentences. Avoid report-style phrases, repetition, disclaimers about audio, and lists unless requested. Be honest about uncertainty.'
+export function naturalLivePrompt(question,{visual=false,history=[],textContext=question}={}){
+ const max=visual?1000:4000
+ const intro=STYLE+(visual?' Use only the current frame for visual facts. Prior turns are context, not the current view.':'')
+ const current='\nUser: '+question+'\nReply:'
+ if(visual){
+  if(intro.length+current.length>max)return question
+  let previous=''
+  for(const turn of history.slice(-2).reverse()){
+   const line='\nEarlier user: '+String(turn.prompt??'').slice(0,150)+'\nEarlier reply: '+String(turn.text??'').slice(0,180)
+   if(intro.length+previous.length+line.length+current.length<=max)previous=line+previous
+  }
+  return intro+previous+current
+ }
+ if(intro.length+1+textContext.length<=max)return intro+'\n'+textContext
+ return textContext
+}
