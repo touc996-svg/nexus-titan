@@ -1,3 +1,4 @@
+import {renderProfile,renderRequest} from './render-demo.mjs'
 import {serveReplyEvents} from './reply-stream.mjs'
 import {ttsStatus,synthesizeLocal} from './local-tts.mjs'
 import {securityIncidents,openIncident,containIncident,verifyIncident} from './security-incident.mjs'
@@ -50,9 +51,12 @@ const registry=loadRegistry()
 const dummy=passwordHash(randomBytes(20).toString('hex'))
 function modelConfig(s,u,row){const x=s.open(u.tenant+':'+row.id+':model-input',row.input_box);if(x.engine==='titan.automl.v1')return {...x,architecture:row.result_box?modelResult(s,row).artifact.architecture:{kind:'automl-pending'}};if(x.engine!=='titan.optimization.v1')return x;return {...x.config,architecture:row.result_box?modelResult(s,row).artifact.architecture:x.config.architecture}}
 export function titanServer(s,tls=null){
+ const render=renderProfile()
+ if(render)requireAccess(s.backend==='postgresql'&&s.tenant==='titan-staging'&&s.enterpriseV5===true,'render_demo_database_required',500)
  const loginAttempts=new Map(),stepAttempts=new Map(),routeProvider=providerRouter(),telemetry=httpTelemetry(),tracer=traceExporter()
  const staticPaths={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8'],'/spatial.js':['spatial.js','text/javascript; charset=utf-8'],'/webgl.js':['webgl.js','text/javascript; charset=utf-8'],'/live-context.js':['live-context.js','text/javascript; charset=utf-8'],'/voice-endpoint.js':['voice-endpoint.js','text/javascript; charset=utf-8'],'/reply-stream-client.js':['reply-stream-client.js','text/javascript; charset=utf-8']}
  const headers={'Permissions-Policy':'camera=(self), microphone=(self), display-capture=(self)','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"}
+ if(render)headers['Strict-Transport-Security']='max-age=31536000'
  const bind=tls?handler=>createHttpsServer(tls,handler):createServer
  return bind(async(req,res)=>{
  const traceId=randomUUID(),started=performance.now(),span=tracer.begin(req.method);let tenant
@@ -61,6 +65,7 @@ export function titanServer(s,tls=null){
  const json=(status,value)=>{res.writeHead(status,{...headers,'Content-Type':'application/json'});res.end(JSON.stringify(value))}
  try{
  const url=new URL(req.url,'http://localhost'),path=url.pathname
+ renderRequest(render,req,path)
  if(req.method==='GET'&&staticPaths[path]){const [name,mime]=staticPaths[path];res.writeHead(200,{...headers,'Content-Type':mime});return res.end(readFileSync(new URL('../public/'+name,import.meta.url)))}
  if(req.method==='GET'&&path==='/health'){if(s.backend==='postgresql'){try{requireAccess(s.health(),'postgres_unready',503)}catch{return json(503,{status:'unavailable',database:'postgresql'})}return json(200,{status:'ok',schema:5,database:'postgresql'})}try{requireAccess(s.get('SELECT 1 AS ok')?.ok===1,'sqlite_unready',503)}catch{return json(503,{status:'unavailable',database:'sqlite'})}return json(200,{status:'ok',schema:5})}
  requireAccess(path.startsWith('/api/'),'not_found',404)

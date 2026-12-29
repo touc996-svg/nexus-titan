@@ -1,3 +1,4 @@
+import {renderDemoGuard} from './render-demo.mjs'
 import {Worker,MessageChannel,receiveMessageOnPort} from 'node:worker_threads'
 import {isAbsolute} from 'node:path'
 import {readFileSync,statSync} from 'node:fs'
@@ -29,7 +30,7 @@ export function pgTLSConfig(env=process.env){
 }
 function validateConfig(config){
  if(config?.neonStaging===true){
-  neonStageGuard();requireAccess(config.remoteTLS===true&&['host','port','database','user','tenant'].every(k=>config[k]===NEON_STAGING[k]),'postgres_neon_scope_rejected',500)
+  if(config.neonRenderDemo===true)renderDemoGuard();else neonStageGuard();requireAccess(config.remoteTLS===true&&['host','port','database','user','tenant'].every(k=>config[k]===NEON_STAGING[k]),'postgres_neon_scope_rejected',500)
  }
  if(config?.remoteTLS===true){
   requireAccess(typeof config.host==='string'&&config.host.length<=253&&/^(?=.+[a-zA-Z])(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z][a-zA-Z0-9-]{0,62}$/.test(config.host)&&typeof config.password==='string'&&config.password.length>=12&&typeof config.ca==='string'&&config.ca.length>0,'postgres_tls_configuration_required',500)

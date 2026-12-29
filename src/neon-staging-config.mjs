@@ -1,6 +1,7 @@
 // Explicitly pinned to the dedicated, synthetic-data staging project.
 // This is not a public deployment backend.
 import {rootCertificates,checkServerIdentity} from 'node:tls'
+import {renderDemoGuard} from './render-demo.mjs'
 export const NEON_STAGING=Object.freeze({
  project:'snowy-queen-99344789',host:'ep-dry-dew-blpdt7b3.c-17.us-east-1.aws.neon.tech',
  port:5432,database:'titan_staging',user:'titan_runtime_staging',admin:'titan_staging_admin',tenant:'titan-staging'
@@ -16,6 +17,14 @@ export function neonStageConfig(env=process.env){
  const password=env.TITAN_NEON_RUNTIME_PASSWORD
  if(typeof password!=='string'||password.length<12||password.length>1024)throw Error('postgres_neon_credentials_required')
  return {host,port,database,user,tenant,password,remoteTLS:true,neonStaging:true,ca:rootCertificates.join('\n')}
+}
+// Uses only the already dedicated synthetic staging project and its runtime role.
+export function neonRenderConfig(env=process.env){
+ renderDemoGuard(env)
+ const {host,port,database,user,tenant}=NEON_STAGING
+ const password=env.TITAN_NEON_RUNTIME_PASSWORD
+ if(typeof password!=='string'||password.length<12||password.length>1024)throw Error('postgres_neon_credentials_required')
+ return {host,port,database,user,tenant,password,remoteTLS:true,neonStaging:true,neonRenderDemo:true,ca:rootCertificates.join('\n')}
 }
 export function neonTLSOptions(host){
  if(host!==NEON_STAGING.host||process.env.NODE_TLS_REJECT_UNAUTHORIZED==='0')throw Error('postgres_neon_tls_configuration_rejected')

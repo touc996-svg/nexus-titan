@@ -1,0 +1,28 @@
+test_changed_vendor_note_rejects (__main__.Gate.test_changed_vendor_note_rejects) ... ok
+test_explicit_hold_at_low_severity_blocks (__main__.Gate.test_explicit_hold_at_low_severity_blocks) ... ok
+test_failed_authorizer_blocks (__main__.Gate.test_failed_authorizer_blocks) ... ok
+test_gnutls_sbom_conflict_blocks (__main__.Gate.test_gnutls_sbom_conflict_blocks) ... ok
+test_high_blocks (__main__.Gate.test_high_blocks) ... ok
+test_historical_reclassification_blocks (__main__.Gate.test_historical_reclassification_blocks) ... ok
+test_incomplete_history_blocks (__main__.Gate.test_incomplete_history_blocks) ... ok
+test_incomplete_util_vendor_patch_set_blocks (__main__.Gate.test_incomplete_util_vendor_patch_set_blocks) ... ok
+test_missing_backport_blocks (__main__.Gate.test_missing_backport_blocks) ... ok
+test_missing_rpm_blocks (__main__.Gate.test_missing_rpm_blocks) ... ok
+test_missing_util_source_blocks (__main__.Gate.test_missing_util_source_blocks) ... ok
+test_other_vendor_high_blocks (__main__.Gate.test_other_vendor_high_blocks) ... ok
+test_source_backport_context_guard (__main__.Gate.test_source_backport_context_guard) ... ok
+test_source_signature_mismatch_blocks (__main__.Gate.test_source_signature_mismatch_blocks) ... ok
+test_spec_version_guard (__main__.Gate.test_spec_version_guard) ... ok
+test_static_openssl_blocks (__main__.Gate.test_static_openssl_blocks) ... ok
+test_suppression_blocks (__main__.Gate.test_suppression_blocks) ... ok
+test_unreviewed_util_patch_digest_blocks (__main__.Gate.test_unreviewed_util_patch_digest_blocks) ... ok
+test_unreviewed_util_tree_digest_blocks (__main__.Gate.test_unreviewed_util_tree_digest_blocks) ... ok
+test_util_source_marker_rejects (__main__.Gate.test_util_source_marker_rejects) ... ok
+test_valid_fixture_never_certifies_production (__main__.Gate.test_valid_fixture_never_certifies_production) ... ok
+test_wrong_image_blocks (__main__.Gate.test_wrong_image_blocks) ... ok
+test_wrong_rpm_version_even_with_matching_scan_blocks (__main__.Gate.test_wrong_rpm_version_even_with_matching_scan_blocks) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.038s
+
+OK

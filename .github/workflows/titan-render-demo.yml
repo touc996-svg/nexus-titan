@@ -1,0 +1,116 @@
+name: TITAN Render demo - AMD64 acceptance
+on:
+  push:
+    branches: [titan-render-demo]
+  workflow_dispatch:
+    inputs:
+      free_budget_confirm:
+        description: "Confirm Actions included quota and hard spending stop; private GHCR only"
+        required: true
+        type: choice
+        options:
+          - 'NO'
+          - 'YES_FREE_QUOTA_ONLY'
+        default: 'NO'
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: titan-render-demo-amd64
+  cancel-in-progress: false
+jobs:
+  amd64:
+    if: (github.event_name == 'push' && vars.TITAN_RENDER_FREE_CI == 'YES_FREE_QUOTA_ONLY' && contains(github.event.head_commit.message, '[free-amd64]')) || (github.event_name == 'workflow_dispatch' && inputs.free_budget_confirm == 'YES_FREE_QUOTA_ONLY')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Install locked regression dependencies and verified scanner
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          npm ci --include=optional
+          python -m pip install -r requirements-dev.txt
+          echo "TITAN_PYTHON=$(command -v python)" >> "$GITHUB_ENV"
+          work=$(mktemp -d)
+          cd "$work"
+          asset=trivy_0.77.0_Linux-64bit.tar.gz
+          base=https://github.com/aquasecurity/trivy/releases/download/v0.77.0
+          curl --fail --silent --show-error --location "$base/$asset" -o "$asset"
+          curl --fail --silent --show-error --location "$base/trivy_0.77.0_checksums.txt" -o checksums.txt
+          grep -E "^[a-f0-9]{64} [ *]$asset$" checksums.txt > selected.sha256
+          sha256sum -c selected.sha256
+          tar -xzf "$asset" trivy
+          sudo install -m 0755 trivy /usr/local/bin/trivy
+      - name: Build isolated never-published historical rollback image
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=$(mktemp -d)
+          git archive 1a68cd912ce14f41cb3824d8890af0a35669c4a9 | tar -xf - -C "$base"
+          docker build --platform linux/amd64 -t titan-rollback-baseline:local "$base"
+          rm -rf "$base"
+      - name: Select evidence for this commit only
+        id: target
+        run: echo "short=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Original regressions, isolated runtime, unfiltered Trivy, strict CVE and rollback gates
+        shell: bash
+        run: |
+          set -euo pipefail
+          TITAN_FINAL_CONTAINER_CONFIRM=YES_DISPOSABLE_LOCAL_ONLY bash scripts/cve-rocky-acceptance.sh titan-rollback-baseline:local
+          tag="nexus-titan-cve-rocky:$(git rev-parse --short HEAD)"
+          test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$tag")" = linux/amd64
+          out=$(find evidence/production-security/rocky-candidate -maxdepth 1 -type d -name "$(git rev-parse --short HEAD).*")
+          test -d "$out"
+          python - "$out" "$(docker image inspect --format '{{.Id}}' "$tag")" <<'PY'
+          import json,sys,pathlib
+          p=pathlib.Path(sys.argv[1]); image=sys.argv[2]
+          raw=json.loads((p/'summary.json').read_text()); gate=json.loads((p/'cve-gate.json').read_text())
+          inv=json.loads((p/'runtime-inventory.json').read_text())
+          assert raw['passed'] is True and gate['passed'] is True and gate['cveCloseoutPassed'] is True
+          assert raw['imageId']==gate['imageId']==inv['imageId']==image
+          assert inv['architecture'] in ('x86_64','x64')
+          PY
+          echo "TITAN_ACCEPTED_IMAGE=$tag" >> "$GITHUB_ENV"
+          echo "TITAN_ACCEPTED_EVIDENCE=$out" >> "$GITHUB_ENV"
+      - name: Publish only the locally accepted amd64 image to private GHCR
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          repo="ghcr.io/${GITHUB_REPOSITORY,,}-render-demo"
+          tag="$repo:$GITHUB_SHA"
+          id=$(docker image inspect --format '{{.Id}}' "$TITAN_ACCEPTED_IMAGE")
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag "$id" "$tag"
+          docker push "$tag"
+          digest=$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$tag" | grep -F "$repo@sha256:")
+          [[ "$digest" =~ @sha256:[a-f0-9]{64}$ ]]
+          docker pull --platform linux/amd64 "$digest"
+          test "$(docker image inspect --format '{{.Id}}' "$digest")" = "$id"
+          printf '%s\n' "$digest" | tee "$TITAN_ACCEPTED_EVIDENCE/render-image.txt"
+          printf 'Validated AMD64 image: `%s`\n\nDeploy manually on Render Free only.\n' "$digest" >> "$GITHUB_STEP_SUMMARY"
+          docker logout ghcr.io
+      - name: Preserve actual AMD64 results (including failures)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: titan-render-amd64-evidence
+          path: evidence/production-security/rocky-candidate/${{ steps.target.outputs.short }}.*
+          retention-days: 3
+          if-no-files-found: warn
