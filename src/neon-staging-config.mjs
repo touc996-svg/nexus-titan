@@ -83,7 +83,7 @@ export async function configureNeonSession(client){
  await client.query("SET idle_in_transaction_session_timeout = '10000ms'")
  await client.query("SET statement_timeout = '5000ms'")
  await client.query("SET application_name = 'nexus-titan-tenant'")
- const settings=(await client.query("SELECT current_database() AS db, session_user AS login, current_user AS role, current_schemas(false) AS schemas, (SELECT setting FROM pg_settings WHERE name='lock_timeout') AS lock_ms, (SELECT setting FROM pg_settings WHERE name='idle_in_transaction_session_timeout') AS idle_ms, (SELECT setting FROM pg_settings WHERE name='statement_timeout') AS statement_ms")).rows[0]
+ const settings=(await client.query("SELECT current_database() AS db, session_user AS login, current_user AS role, current_schemas(false)::text[] AS schemas, (SELECT setting FROM pg_settings WHERE name='lock_timeout') AS lock_ms, (SELECT setting FROM pg_settings WHERE name='idle_in_transaction_session_timeout') AS idle_ms, (SELECT setting FROM pg_settings WHERE name='statement_timeout') AS statement_ms")).rows[0]
  if(!settings||settings.db!==NEON_STAGING.database||settings.login!==NEON_STAGING.user||settings.role!==NEON_STAGING.user||
     !Array.isArray(settings.schemas)||settings.schemas.join(',')!=='titan,pg_catalog'||Number(settings.lock_ms)!==4000||
     Number(settings.idle_ms)!==10000||Number(settings.statement_ms)!==5000)throw Error('postgres_neon_session_settings_rejected')
